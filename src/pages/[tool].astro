@@ -1,0 +1,111 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolApp from "../components/ToolApp.astro";
+import ToolCard from "../components/ToolCard.astro";
+import FAQ from "../components/FAQ.astro";
+import AdSlot from "../components/AdSlot.astro";
+import { tools } from "../data/tools";
+export function getStaticPaths() {
+  return tools.map((tool) => ({
+    params: { tool: tool.slug },
+    props: { tool },
+  }));
+}
+const { tool } = Astro.props;
+const schema = {
+  "@type": "WebApplication",
+  name: tool.name,
+  url: `https://wordnifty.com/${tool.slug}/`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any modern web browser",
+  browserRequirements: "Requires JavaScript and Web Workers",
+  description: tool.description,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+---
+
+<Layout
+  title={`${tool.name} — Free Online Tool | WordNifty`}
+  description={tool.description}
+  breadcrumb={tool.name}
+  schema={schema}
+>
+  <section class="container tool-intro">
+    <p class="eyebrow">{tool.title}</p><h1>{tool.name}</h1><p>
+      {tool.description}
+    </p>
+  </section>
+  <div class="container tool-layout">
+    <div><ToolApp tool={tool.slug} /></div><aside class="tool-sidebar">
+      <div class="sidebar-tip">
+        <span class:list={["tool-icon", tool.slug]} aria-hidden="true"
+          >{tool.icon}</span
+        ><h2>A little know-how.</h2><p>
+          {
+            tool.slug === "five-letter-word-helper"
+              ? "Got a letter twice? A gray copy can limit its count, even if another copy is green or yellow."
+              : tool.slug === "word-finder"
+                ? "A ? fills exactly one position. Try C?T to find CAT, COT, and CUT."
+                : tool.slug === "anagram-solver"
+                  ? "LISTEN, SILENT, and TINSEL share the very same letters. That’s an anagram."
+                  : "A blank tile opens up possibilities. Use ? or * when you have one to spare."
+          }
+        </p>
+      </div><div class="sidebar-links">
+        <h2>Try another angle</h2>{
+          tools
+            .filter((item) => item.slug !== tool.slug)
+            .map((item) => (
+              <a href={`/${item.slug}/`}>
+                {item.name}
+                <span aria-hidden="true">→</span>
+              </a>
+            ))
+        }
+      </div>
+    </aside>
+  </div>
+  <section class="container tool-guide">
+    <div>
+      <p class="eyebrow">GETTING STARTED</p><h2>How to use {tool.name}</h2><ol>
+        {tool.steps.map((step) => <li>{step}</li>)}
+      </ol>
+    </div><div class="example-box">
+      <span class="eyebrow">A QUICK EXAMPLE</span><h3>{tool.example}</h3><p>
+        {tool.exampleResult}
+      </p><p class="muted">
+        {
+          tool.slug === "five-letter-word-helper"
+            ? "Use the “Try CRANE” button to load an editable example round."
+            : "Try the example in the tool above to see the complete list."
+        }
+      </p>
+    </div>
+  </section>
+  <section class="container reading-section">
+    <h2>Understanding your results</h2><p>{tool.detail}</p><p>
+      Matches come from our <a href="/dictionary/">shared English dictionary</a
+      >, which includes uncommon words and regional spellings. A result’s
+      presence does not guarantee acceptance in a particular game. The first
+      search downloads the required word lists; subsequent searches reuse the
+      loaded data for the lifetime of this page.
+    </p>
+  </section>
+  <div class="container"><AdSlot /></div>
+  <section class="container section faq-section">
+    <div>
+      <p class="eyebrow">GOOD TO KNOW</p><h2>
+        Frequently asked<br />questions.
+      </h2>
+    </div><FAQ items={tool.faqs} />
+  </section>
+  <section class="container related-section">
+    <h2>Keep exploring</h2><div class="tool-grid three">
+      {
+        tools
+          .filter((item) => item.slug !== tool.slug)
+          .map((item) => <ToolCard tool={item} />)
+      }
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,51 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolCard from "../components/ToolCard.astro";
+import { tools } from "../data/tools";
+---
+
+<Layout
+  title="Free Word Puzzle Tools — WordNifty"
+  description="Explore free word puzzle tools. Unscramble letter tiles, find exact anagrams, fill crossword patterns, and narrow five-letter clues."
+  breadcrumb="All tools"
+>
+  <section class="container page-intro">
+    <p class="eyebrow">THE WORDNIFTY TOOLBOX</p><h1>
+      Good words.<br />The right tools.
+    </h1><p>
+      Whether you have a handful of letters or one missing piece,<br
+        class="desktop-break"
+      /> there’s a way to work it out.
+    </p>
+  </section>
+  <section class="container tool-directory">
+    <h2>Popular word tools</h2><div class="tool-grid">
+      {tools.map((tool) => <ToolCard tool={tool} />)}
+    </div>
+  </section>
+  <section class="container guide-box">
+    <h2>Which tool should I use?</h2><p>
+      Looking specifically for five-letter words? <a href="/5-letter-words/"
+        >Use the Five Letter Word Finder</a
+      > for fixed-length patterns, beginnings, endings, and excluded letters.
+    </p><div class="choice-grid">
+      <p>
+        <strong>A rack of letters?</strong><br /><a href="/word-unscrambler/"
+          >Word Unscrambler</a
+        > finds shorter words as well as full-length matches.
+      </p><p>
+        <strong>Need every letter?</strong><br /><a href="/anagram-solver/"
+          >Anagram Solver</a
+        > preserves your exact letter counts.
+      </p><p>
+        <strong>Know the positions?</strong><br /><a href="/word-finder/"
+          >Word Finder</a
+        > matches patterns such as C?T.
+      </p><p>
+        <strong>Have colored clues?</strong><br /><a
+          href="/five-letter-word-helper/">Five-Letter Helper</a
+        > combines feedback across rounds.
+      </p>
+    </div>
+  </section>
+</Layout>

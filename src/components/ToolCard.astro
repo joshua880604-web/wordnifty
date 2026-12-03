@@ -1,0 +1,19 @@
+---
+import type { tools } from "../data/tools";
+interface Props {
+  tool: (typeof tools)[number];
+  featured?: boolean;
+}
+const { tool, featured = false } = Astro.props;
+---
+
+<a class:list={["tool-card", { featured }]} href={`/${tool.slug}/`}>
+  <div class="card-top">
+    <span class:list={["tool-icon", tool.slug]} aria-hidden="true"
+      >{tool.icon}</span
+    ><span class="card-arrow" aria-hidden="true">→</span>
+  </div>
+  <h3>{tool.name}</h3><p>{tool.card}</p><span class="card-action"
+    >Explore tool <span aria-hidden="true">→</span></span
+  >
+</a>

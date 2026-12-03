@@ -1,0 +1,63 @@
+# Cloudflare Pages 部署与服务接入
+
+## 构建设置
+
+1. 将审核后的代码分支保存在 GitHub。当前开发分支为 feat/wordnifty-launch。
+2. 在 Cloudflare 控制台进入 Workers & Pages，创建 Pages 项目并连接 joshua880604-web/wordnifty 仓库。
+3. 选择经过审核、准备发布的分支作为 Production branch。分支审核和合并由仓库维护者决定。
+4. Framework preset 选择 Astro，Build command 填 `npm run build`，Build output directory 填 `dist`，Root directory 使用仓库根目录。
+5. 构建环境设置 NODE_VERSION 为 24，并可设置 ASTRO_TELEMETRY_DISABLED 为 1。项目也提供 .node-version。
+6. 首次发布前先检查 Cloudflare 的构建日志和 pages.dev 环境，确认四个核心工具、五字母检索、联系信息、字典分片与 404 行为。
+
+本项目输出纯静态文件，运行时无需数据库、应用服务器或 Cloudflare adapter。依赖安装需要包含 devDependencies，因为构建用到 Astro check、TypeScript 和 word-list。
+
+## 绑定 wordnifty.com
+
+1. 在 Pages 项目的 Custom domains 中添加 wordnifty.com，按照 Cloudflare 给出的指引完成验证。
+2. 如果 DNS 仍由阿里云管理，先核实根域名接入方案。根域通常涉及 Cloudflare zone 和 nameserver 配置。调整前保存现有 DNS 记录，并核实邮件的 MX、SPF、DKIM 和其他业务记录。
+3. 在阿里云或当前权威 DNS 服务处，仅由域名维护者按最终方案执行 DNS 或 nameserver 变更。
+4. 如需支持 www.wordnifty.com，也将其接入相同 Pages 项目。仓库 _redirects 提供 www 到非 www 的 301 规则。生效前需要两种主机名都已正确接入。
+5. 等待证书就绪后，确认 HTTPS、非 www canonical、重定向、robots 和 sitemap。
+
+Cloudflare 或 DNS 的实际控制台设置取决于账户中的现有 zone、域名和记录。本文提供接入顺序，当前交付范围为代码与部署准备。
+
+## 部署后验证
+
+- 正常页面返回 200，不存在的路径返回 404。dist 根目录的 404.html 用于 Cloudflare 静态错误响应。
+- www 主机名返回非 www 的 301，页面 canonical 指向 https://wordnifty.com 的规范路径。
+- 查看 sitemap.xml，确认生产域名、工具路由与信息页面，404 页面不进入 sitemap。
+- 使用浏览器检查控制台、词库下载、复制操作和移动屏宽布局。
+- 检查 _astro 哈希资源和 dictionary/words-* 的缓存头，manifest 使用重新验证策略。
+- Cloudflare _headers 和 _redirects 的实际响应行为需要在 Pages 部署后验证。本地 Astro preview 不执行 Cloudflare 平台规则。
+- 在真实移动设备和网络上使用 PageSpeed Insights 或 Web Vitals 测量 LCP、INP 和 CLS。
+
+## Google Search Console
+
+1. 在 Search Console 添加 wordnifty.com 的 Domain property，按 Google 提供的 TXT 记录完成 DNS 验证。
+2. 如采用 URL-prefix property 的 HTML meta 验证，将真实 token 放入 PUBLIC_GOOGLE_SITE_VERIFICATION 后重新构建部署。
+3. 提交 https://wordnifty.com/sitemap.xml，检查首页和工具页的 URL Inspection、抓取状态、canonical 和索引情况。
+4. 后续按实际查询与页面的展示、点击和索引数据调整内容。Semrush 数据是估计，Search Console 提供本站的实际搜索表现。
+
+## 可选 Google Analytics 4
+
+1. 创建真实 GA4 Web stream，将 Measurement ID 填入 PUBLIC_GA_ID。
+2. 更新隐私政策内容并重新部署。
+3. 站点只在用户点击 Allow analytics 后加载 gtag。用户可以在页脚 Privacy preferences 中调整选择。
+4. page_location 只发送 origin 和 pathname，排除 query 和 fragment。当前没有发送工具输入或自定义猜词事件。
+5. 部署后通过浏览器网络面板和 GA4 调试功能确认拒绝、接受和撤回选择的行为。
+
+## 可选 Google AdSense
+
+1. 用真实网站资料向 AdSense 申请并完成审核。站点可用、信息透明和许可清晰有助于申请准备，审核结果由 Google 决定。
+2. 使用获批账户的真实 Publisher ID 和内容广告单元 ID，配置 PUBLIC_ADSENSE_CLIENT 与 PUBLIC_ADSENSE_CONTENT_SLOT。先保留 PUBLIC_ENABLE_ADS=false。
+3. 按适用地区要求接入 Google-certified CMP，配置告知、选择和撤回操作。
+4. 在 CMP 官方支持的回调中，将其最终许可状态传入 `window.wordniftySetAdConsent(true)`。未许可或撤回时传入 false。该函数是站点集成桥接，CMP 的真实读取方式应遵循提供方文档。用户拒绝时保持脚本未加载。
+5. 配好 CMP、隐私说明、真实广告位并测试后，将 PUBLIC_ENABLE_ADS 设为 true，再构建部署。
+6. 如 AdSense 要求 ads.txt，使用账户提供的真实内容创建 public/ads.txt。仓库默认没有未知账户的声明。
+7. 广告组件位于工具说明内容之后，预留高度，远离输入框和查询按钮。启用后继续检查实际广告尺寸与 CLS。
+
+环境变量会在静态构建时写入页面。改变 PUBLIC_ 配置后需要重新构建。Publisher ID、slot、GA Measurement ID 和公开验证 token 属于公开标识。账户凭证应通过服务的安全设置管理。
+
+## 后续开发方向
+
+优先根据 Search Console 实际查询验证少量具体五字母条件页。Anagram 多词与短语模式已有关键词证据，未来需要独立算法和性能边界。语义 crossword 则需先解决合法可用的线索及答案数据。

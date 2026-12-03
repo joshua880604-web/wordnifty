@@ -1,0 +1,63 @@
+---
+import Article from "../layouts/Article.astro";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+const manifest = JSON.parse(
+  await readFile(resolve("public/dictionary/manifest.json"), "utf8"),
+);
+---
+
+<Article
+  title="Our English Dictionary — Sources & Licenses"
+  description="Learn about WordNifty’s English word list, MIT and CC0 licensing, spelling coverage, matching rules, and game dictionary limitations."
+  heading="The words behind the tools."
+>
+  <p>
+    Every WordNifty tool uses the same English dictionary. This build contains <strong
+      >{manifest.count.toLocaleString("en")} distinct words</strong
+    >, including {manifest.files["5"].count.toLocaleString("en")} five-letter entries.
+    Counts describe this source and our normalization rules.
+  </p>
+  <h2>Source and commercial-use licensing</h2><p>
+    We use <a href="https://github.com/sindresorhus/word-list" rel="external"
+      >word-list</a
+    > version 4.1.0, distributed under the MIT License. Its English data comes from
+    <a href="https://github.com/atebits/Words" rel="external">atebits/Words</a>,
+    which is published under CC0 1.0 Universal. Both allow commercial reuse. The
+    MIT copyright and permission notice are retained with the distributed data.
+  </p>
+  <ul>
+    <li>
+      <a href="/licenses/word-list-MIT.txt">Read the word-list MIT notice</a>
+    </li><li>
+      <a href="/licenses/atebits-Words-CC0.txt">Read the upstream CC0 text</a>
+    </li>
+  </ul>
+  <h2>What is included</h2><p>
+    The source combines US, UK, and Australian spellings and includes inflected
+    and uncommon words. One-letter entries are excluded by the source. Some
+    offensive terms are filtered upstream, although the list is not a guarantee
+    of content suitability.
+  </p>
+  <h2>How we normalize and search</h2><p>
+    Build preparation keeps distinct A–Z entries from 2 to 45 letters, converts
+    them to lowercase, and removes duplicates. Input spaces are ignored.
+    Accents, hyphens, digits, and other characters are rejected by the query
+    tools. Blank tiles use ? or * where the tool supports them.
+  </p><p>
+    Length shards download only when needed. Indexes for letter positions,
+    letter presence, exact anagram signatures, and tile traversal are created
+    and reused on your device. A worker handles matching while the page stays
+    available for input.
+  </p>
+  <h2>Game acceptance and missing words</h2><p>
+    This is a general English list. It is not an official tournament dictionary
+    or a daily game answer list. Check the rules and dictionary used by your
+    game. A match shows that a word is present in our source, and does not
+    confirm that your game accepts it.
+  </p><p>
+    Report missing or unexpected entries through <a href="/contact/">Contact</a
+    >. Dictionary updates should retain their provenance and licensing
+    information.
+  </p>
+</Article>

@@ -1,0 +1,28 @@
+---
+import { integrations } from "../lib/config";
+---
+
+{
+  integrations.adsense && integrations.contentSlot && (
+    <aside
+      class="ad-container"
+      aria-label="Advertisement"
+      data-ad-client={integrations.adsense}
+      data-ad-slot={integrations.contentSlot}
+    >
+      <>
+        <span data-ad-label hidden>
+          Advertisement
+        </span>
+        <ins
+          class="adsbygoogle"
+          style="display:block;width:100%;height:250px"
+          data-ad-client={integrations.adsense}
+          data-ad-slot={integrations.contentSlot}
+          data-ad-format="rectangle"
+          data-full-width-responsive="false"
+        />
+      </>
+    </aside>
+  )
+}

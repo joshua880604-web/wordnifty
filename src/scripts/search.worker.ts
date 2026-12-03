@@ -1,0 +1,131 @@
+/// <reference lib="webworker" />
+import { Dictionary } from "../lib/dictionary";
+import { unscramble } from "../lib/unscramble";
+import { anagram } from "../lib/anagram";
+import { wordFinder } from "../lib/word-finder";
+import { fiveLetterHelper, type Round } from "../lib/five-letter-helper";
+import { letters, validateFilters, type Filters } from "../lib/filters";
+import type { ToolSlug } from "../data/tools";
+
+type Manifest = {
+  count: number;
+  files: Record<string, { file: string; count: number }>;
+};
+const dictionary = new Dictionary();
+const loading = new Map<number, Promise<void>>();
+let manifestPromise: Promise<Manifest> | undefined;
+function getManifest() {
+  manifestPromise ??= fetch("/dictionary/manifest.json")
+    .then((response) => {
+      if (!response.ok)
+        throw new Error(
+          "Could not load the word list. Check your connection and try again.",
+        );
+      return response.json();
+    })
+    .catch((error) => {
+      manifestPromise = undefined;
+      throw error;
+    });
+  return manifestPromise;
+}
+async function load(length: number, manifest: Manifest) {
+  const shard = manifest.files[length];
+  if (!shard || dictionary.byLength.has(length)) return;
+  if (!loading.has(length)) {
+    loading.set(
+      length,
+      fetch(`/dictionary/${shard.file}`)
+        .then(async (response) => {
+          if (!response.ok)
+            throw new Error(
+              "Word list download failed. Check your connection and try again.",
+            );
+          const words = await response.json();
+          if (
+            !Array.isArray(words) ||
+            words.length !== shard.count ||
+            words.some(
+              (word) =>
+                typeof word !== "string" ||
+                word.length !== length ||
+                !/^[a-z]+$/.test(word),
+            )
+          )
+            throw new Error(
+              "Word list is incomplete. Please reload and try again.",
+            );
+          dictionary.add(length, words);
+        })
+        .finally(() => {
+          loading.delete(length);
+        }),
+    );
+  }
+  await loading.get(length);
+}
+self.onmessage = async (
+  event: MessageEvent<{
+    id: number;
+    tool: ToolSlug;
+    input: string;
+    filters: Filters;
+    rounds: Round[];
+  }>,
+) => {
+  const { id, tool, input, filters, rounds } = event.data;
+  try {
+    const normalized = validateFilters(filters);
+    const value = letters(input, tool !== "anagram-solver");
+    if (tool === "anagram-solver" && value.length > 20)
+      throw new Error("Enter up to 20 letters.");
+    if (
+      tool === "word-unscrambler" &&
+      (value.length > 20 || (value.match(/[?*]/g)?.length ?? 0) > 2)
+    )
+      throw new Error("Enter up to 20 letters with at most two blank tiles.");
+    if (
+      tool === "word-finder" &&
+      value &&
+      ((normalized.min && value.length < normalized.min) ||
+        (normalized.max && value.length > normalized.max))
+    )
+      throw new Error(
+        "Pattern length must agree with the selected word length.",
+      );
+    const manifest = await getManifest();
+    const lengths = Object.keys(manifest.files)
+      .map(Number)
+      .filter((length) => {
+        if (tool === "five-letter-word-helper") return length === 5;
+        if (tool === "anagram-solver") return length === value.length;
+        if (tool === "word-finder" && value) return length === value.length;
+        return (
+          length >= (normalized.min ?? 2) &&
+          length <=
+            Math.min(
+              normalized.max ?? 45,
+              tool === "word-unscrambler" ? value.length : 45,
+            )
+        );
+      });
+    await Promise.all(lengths.map((length) => load(length, manifest)));
+    let words: string[];
+    if (tool === "word-unscrambler")
+      words = unscramble(dictionary, input, filters);
+    else if (tool === "anagram-solver")
+      words = anagram(dictionary, input, filters.sort);
+    else if (tool === "word-finder")
+      words = wordFinder(dictionary, input, filters);
+    else words = fiveLetterHelper(dictionary, rounds);
+    self.postMessage({ id, words, total: manifest.count });
+  } catch (error) {
+    self.postMessage({
+      id,
+      error:
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again.",
+    });
+  }
+};

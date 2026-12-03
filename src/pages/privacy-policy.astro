@@ -1,0 +1,66 @@
+---
+import Article from "../layouts/Article.astro";
+import { integrations } from "../lib/config";
+---
+
+<Article
+  title="Privacy Policy"
+  description="How WordNifty processes word searches locally, handles hosting logs, optional analytics, advertising consent, and privacy requests."
+  heading="Privacy policy"
+>
+  <p class="muted">Last updated December 3, 2026.</p>
+  <h2>Your searches</h2><p>
+    Word matching runs in your browser. WordNifty has no query database or user
+    accounts. The word lists and site files are downloaded from our hosting
+    service. Letters passed from the homepage use a URL fragment, which is not
+    included in the HTTP request.
+  </p>
+  <h2>Hosting and technical information</h2><p>
+    Our hosting provider may process IP addresses, requested URLs, browser
+    information, timestamps, and security events to deliver and protect the
+    site. Its handling and retention of technical logs are governed by its
+    services and policies. We do not use tool inputs to create advertising
+    profiles.
+  </p>
+  <h2>Optional analytics</h2><p>
+    {
+      integrations.analytics
+        ? "This build supports Google Analytics. Its script loads only after you choose Allow analytics. The page URL sent by our integration excludes query strings and fragments."
+        : "Google Analytics is not configured in this build. No analytics script is loaded by the default site configuration."
+    } When analytics is configured, a consent choice is saved as wordnifty-analytics-v1
+    in local storage. You can change it using Privacy preferences in the footer.
+    Declining keeps analytics disabled.
+  </p>
+  <h2>Advertising and consent</h2><p>
+    {
+      integrations.adsense
+        ? "Advertising is configured for this build. Ad scripts are gated behind an affirmative decision supplied by the site’s consent management integration."
+        : "Advertising is not enabled in this build. The default site loads no advertising scripts."
+    } If advertising is enabled, Google and its partners may process cookies, device
+    identifiers, and browsing information according to the choices available through
+    the consent manager. A Google-certified consent management platform must be configured
+    where required before serving ads.
+  </p>
+  <h2>Browser storage and copying</h2><p>
+    Downloaded site assets and dictionary shards may be retained in your
+    browser’s cache. Search state remains in page memory and is cleared when the
+    page is closed or reset. Copy buttons request clipboard write access when
+    you use them. Clearing site storage removes stored consent choices.
+  </p>
+  <h2>Email and external links</h2><p>
+    If you contact us, we receive the information you send and use it to respond
+    and investigate. Email is processed by the email service involved. Links to
+    external sources take you to sites with their own privacy practices.
+  </p>
+  <h2>Your choices and requests</h2><p>
+    You can decline optional analytics, change configured consent choices, clear
+    browser storage, and contact <a href={`mailto:${integrations.contactEmail}`}
+      >{integrations.contactEmail}</a
+    > about personal information you have provided. Depending on your location, you
+    may have rights to access, correct, or delete that information.
+  </p>
+  <h2>Updates</h2><p>
+    This page will be updated when the services or data practices change. Review
+    it before enabling new third-party integrations in a deployment.
+  </p>
+</Article>

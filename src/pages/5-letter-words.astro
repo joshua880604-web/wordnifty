@@ -1,0 +1,92 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolApp from "../components/ToolApp.astro";
+import FAQ from "../components/FAQ.astro";
+const questions = [
+  [
+    "How do I find five-letter words with a letter in the middle?",
+    "Enter ??A?? to put A in the third position. Each question mark stands for exactly one unknown letter. You can combine this pattern with other filters.",
+  ],
+  [
+    "How many five-letter words are there?",
+    "The count depends on the dictionary, regional spellings, and which inflections it accepts. This tool shows the number of matches in WordNifty’s licensed dictionary, including uncommon words. It is not a count of every possible English word.",
+  ],
+  [
+    "How do I find words without vowels?",
+    "Type AEIOU into Exclude letters to remove those five vowel characters. Y is retained unless you exclude it too. This is a spelling filter, so it does not determine how a word is pronounced.",
+  ],
+  [
+    "Can this tool use colored tile feedback?",
+    "Use the Five-Letter Word Helper for green, yellow, and gray clues across multiple guesses. It also applies repeated-letter count constraints.",
+  ],
+] as const;
+---
+
+<Layout
+  title="5 Letter Words — Find by Letters & Position | WordNifty"
+  description="Find five-letter words by known positions, starting and ending letters, included letters, or exclusions. Free, local search with a licensed English dictionary."
+  breadcrumb="5 Letter Words"
+  schema={{
+    "@type": "WebApplication",
+    name: "Five Letter Word Finder",
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Modern web browser",
+    url: "https://wordnifty.com/5-letter-words/",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  }}
+>
+  <section class="container tool-intro">
+    <p class="eyebrow">FIVE LETTERS. PLENTY OF POSSIBILITIES.</p><h1>
+      5 Letter Words
+    </h1><p>
+      Find five-letter words that fit what you know. Combine a pattern, starting
+      letters, ending letters, and exclusions.
+    </p>
+  </section>
+  <div class="container tool-layout">
+    <ToolApp tool="word-finder" fixedLength={5} /><aside class="tool-sidebar">
+      <div class="sidebar-tip">
+        <span class="tool-icon" aria-hidden="true">A?E</span><h2>
+          Put a letter in its place.
+        </h2><p>
+          Use ??A?? for A in the middle. Try starting with A, ending in E, or
+          including both J and Z. Every condition is applied together.
+        </p>
+      </div><div class="sidebar-links">
+        <h2>Have colored clues?</h2><a href="/five-letter-word-helper/"
+          >Five-Letter Word Helper →</a
+        ><a href="/word-finder/">Search other word lengths →</a>
+      </div>
+    </aside>
+  </div>
+  <section class="container tool-guide">
+    <div>
+      <p class="eyebrow">FIND YOUR FIT</p><h2>
+        How to find five-letter words
+      </h2><ol>
+        <li>
+          Leave the pattern empty to browse, or enter known positions with ? for
+          missing letters.
+        </li><li>
+          Use Starts with or Ends with for a consecutive beginning or ending.
+          Contains letters allows any order and respects repeated letters.
+        </li><li>
+          Use Contains sequence for consecutive letters. Add excluded letters to
+          narrow the list further.
+        </li>
+      </ol>
+    </div><div class="example-box">
+      <p class="eyebrow">TRY THESE CONDITIONS</p><h3>??A??</h3><p>
+        A in the third position. Add “E” to Ends with to find words satisfying
+        both clues.
+      </p><p class="muted">
+        The dictionary is broader than most daily puzzle answer lists.
+      </p>
+    </div>
+  </section>
+  <section class="container section faq-section">
+    <div>
+      <p class="eyebrow">GOOD TO KNOW</p><h2>Five-letter questions.</h2>
+    </div><FAQ items={questions} />
+  </section>
+</Layout>

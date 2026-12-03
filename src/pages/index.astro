@@ -1,0 +1,218 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ToolCard from "../components/ToolCard.astro";
+import FAQ from "../components/FAQ.astro";
+import { tools } from "../data/tools";
+const faq = [
+  [
+    "Are WordNifty tools free?",
+    "Yes. All four tools are free to use, with no registration or daily query limits.",
+  ],
+  [
+    "Do I need to install anything?",
+    "No. Open a tool in a modern browser and start typing. The dictionary downloads as needed, and the search runs on your device.",
+  ],
+  [
+    "Which word games can these tools help with?",
+    "Use them for anagrams, crossword patterns, letter-tile puzzles, and five-letter clues. Dictionary acceptance differs between games.",
+  ],
+  [
+    "Are my letters saved?",
+    "Your letters and guesses are processed in your browser. WordNifty does not send your search input to an application server or save it in an account.",
+  ],
+] as const;
+---
+
+<Layout
+  title="WordNifty — Free Word Tools for Games & Puzzles"
+  description="Find your next great word with WordNifty. Free word unscrambler, anagram solver, word finder, and five-letter helper. Smart Words. Easy Tools."
+>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> SMART WORDS. EASY TOOLS.</p><h1>
+          A little help.<br />A lot of <span class="highlight"
+            >possibilities.</span
+          >
+        </h1><p class="hero-description">
+          Free tools for word games, letters and puzzles.<br
+            class="desktop-break"
+          /> Find the right word. Make your next move.
+        </p><a class="hero-link" href="#popular"
+          >Explore the tools <span aria-hidden="true">↓</span></a
+        ><div class="hero-trust">
+          <span>✓ Free to use</span><span>✓ No sign-up</span><span
+            >✓ Made for word lovers</span
+          >
+        </div>
+      </div>
+      <div class="quick-card">
+        <div class="quick-heading">
+          <span class="tool-icon" aria-hidden="true">Aa</span><div>
+            <h2>Good words start here.</h2><p>
+              Give your letters a little direction.
+            </p>
+          </div>
+        </div><form action="/word-unscrambler/" method="get">
+          <label for="quick-letters">What letters do you have?</label><input
+            id="quick-letters"
+            name="letters"
+            placeholder="e.g. T A C"
+            maxlength="40"
+            required
+            pattern="[A-Za-z?*\s]+"
+            title="English letters, spaces, and ? or * for blank tiles"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+          /><p class="quick-hint">Use ? or * for a blank tile.</p><button
+            class="button primary"
+            type="submit"
+            >Unscramble letters <span aria-hidden="true">→</span></button
+          >
+        </form><div class="quick-example">
+          <span>Try a little word magic</span><a
+            href="/word-unscrambler/#letters=TAC"
+            aria-label="Unscramble TAC"
+            ><span class="mini-tile">T</span><span class="mini-tile">A</span
+            ><span class="mini-tile">C</span><span
+              class="example-arrow"
+              aria-hidden="true">→</span
+            ><strong>CAT</strong></a
+          >
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section container" id="popular">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">YOUR NEXT WORD STARTS HERE</p><h2>
+          A tool for every word puzzle.
+        </h2>
+      </div><a class="text-link" href="/tools/"
+        >All word tools <span aria-hidden="true">→</span></a
+      >
+    </div><div class="tool-grid">
+      {tools.map((tool) => <ToolCard tool={tool} />)}
+    </div>
+  </section>
+  <div class="container five-letter-link">
+    <a href="/5-letter-words/"
+      >Find five-letter words by letters and position <span aria-hidden="true"
+        >→</span
+      ></a
+    >
+  </div>
+  <section class="featured-section">
+    <div class="container featured-grid">
+      <div class="featured-art" aria-hidden="true">
+        <div class="tile-line">
+          <span>S</span><span>M</span><span class="mint">A</span><span>R</span
+          ><span>T</span>
+        </div><div class="tile-line shifted">
+          <span>W</span><span class="mint">O</span><span>R</span><span>D</span
+          ><span>S</span>
+        </div><span class="art-caption"
+          >A few letters. A fresh perspective.</span
+        >
+      </div><div class="featured-copy">
+        <p class="eyebrow">IN THE SPOTLIGHT</p><h2>
+          Stuck on five letters?<br />Follow the clues.
+        </h2><p>
+          Turn your green, yellow, and gray tiles into a shorter list of
+          possibilities. Bring every round along. We’ll handle the repeated
+          letters.
+        </p><a class="button primary" href="/five-letter-word-helper/"
+          >Try the Five-Letter Helper <span aria-hidden="true">→</span></a
+        ><a class="subtle-link" href="/word-finder/"
+          >Working on a crossword? Try Word Finder →</a
+        >
+      </div>
+    </div>
+  </section>
+  <section class="section container how-section">
+    <div class="section-heading centered">
+      <p class="eyebrow">LESS GUESSWORK. MORE GOOD WORDS.</p><h2>
+        From “hmm” to “aha.”
+      </h2>
+    </div><div class="steps-grid">
+      <div>
+        <span class="step-icon" aria-hidden="true">Aa</span><h3>
+          Bring your letters
+        </h3><p>
+          A mixed-up rack, a missing letter, or a few colorful clues. Start with
+          what you know.
+        </p>
+      </div><div>
+        <span class="step-icon" aria-hidden="true">≡</span><h3>
+          Make it your own
+        </h3><p>
+          Choose a word length or add a filter. Narrow the search to words that
+          fit your puzzle.
+        </p>
+      </div><div>
+        <span class="step-icon" aria-hidden="true">→</span><h3>
+          Find your next move
+        </h3><p>
+          Explore the matches and copy a word. Then get back to the part you
+          love — playing.
+        </p>
+      </div>
+    </div>
+  </section>
+  <section class="container why-section">
+    <div>
+      <p class="eyebrow">WHY WORDNIFTY?</p><h2>
+        A clearer path to<br />your next great word.
+      </h2><p>
+        Word puzzles should be a pleasure. We bring practical tools, readable
+        results, and a little breathing room to the moments when the letters
+        won’t quite click.
+      </p><a class="text-link" href="/about/">A little more about us →</a>
+    </div><div class="benefit-grid">
+      <div>
+        <span aria-hidden="true">+</span><h3>Quick by design</h3><p>
+          Local search, without an API round trip for every guess.
+        </p>
+      </div><div>
+        <span aria-hidden="true">◎</span><h3>Your letters stay yours</h3><p>
+          No account to create. Your queries run in your browser.
+        </p>
+      </div><div>
+        <span aria-hidden="true">Aa</span><h3>Room to explore</h3><p>
+          A broad English dictionary, with spelling variants.
+        </p>
+      </div><div>
+        <span aria-hidden="true">Aa</span><h3>Ready wherever you play</h3><p>
+          Comfortable on a phone, tablet, or desktop.
+        </p>
+      </div>
+    </div>
+  </section>
+  <section class="section container faq-section">
+    <div>
+      <p class="eyebrow">A FEW GOOD QUESTIONS</p><h2>
+        Curious? You’re<br />in good company.
+      </h2><p>More questions? <a href="/contact/">Get in touch.</a></p>
+    </div><FAQ items={faq} />
+  </section>
+  <section class="bottom-cta container">
+    <div>
+      <h2>There’s a good word in there.</h2><p>Let’s find it together.</p>
+    </div><a class="button primary" href="/tools/"
+      >Find your word tool <span aria-hidden="true">→</span></a
+    >
+  </section>
+</Layout>
+
+<script>
+  const quickForm = document.querySelector<HTMLFormElement>(".quick-card form");
+  quickForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const letters = String(new FormData(quickForm).get("letters") ?? "");
+    location.assign(
+      "/word-unscrambler/#" + new URLSearchParams({ letters }).toString(),
+    );
+  });
+</script>

@@ -1,0 +1,37 @@
+---
+import Article from "../layouts/Article.astro";
+import { integrations } from "../lib/config";
+---
+
+<Article
+  title="Contact WordNifty"
+  description="Contact WordNifty with word tool feedback, dictionary questions, accessibility issues, or privacy requests."
+  heading="Let’s talk words."
+>
+  <p>
+    Have a suggestion, found a problem, or need to ask about privacy? Email us
+    at <a href={`mailto:${integrations.contactEmail}`}
+      >{integrations.contactEmail}</a
+    >.
+  </p>
+  <h2>Help us reproduce a tool issue</h2><p>
+    Include the tool name, the letters or pattern you entered, your filters, and
+    the result you expected. For the Five-Letter Word Helper, include the
+    guesses and the color of each tile. Your browser and device can help us
+    investigate display issues.
+  </p>
+  <h2>Dictionary questions</h2><p>
+    A word can be absent from our list or accepted by one game and rejected by
+    another. Please include the word and, if available, a reference from an
+    established English dictionary. Our <a href="/dictionary/"
+      >dictionary page</a
+    > explains the source and scope.
+  </p>
+  <h2>Privacy and accessibility</h2><p>
+    Use the same email address for privacy requests or accessibility feedback.
+    Share only the information needed to explain the request.
+  </p>
+  <a class="button secondary" href={`mailto:${integrations.contactEmail}`}
+    >Email WordNifty →</a
+  >
+</Article>

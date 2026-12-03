@@ -1,0 +1,19 @@
+---
+import Layout from "./Layout.astro";
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+}
+const { title, description, heading } = Astro.props;
+---
+
+<Layout
+  title={`${title} | WordNifty`}
+  description={description}
+  breadcrumb={heading}
+>
+  <article class="container prose-page">
+    <p class="eyebrow">WORDNIFTY</p><h1>{heading}</h1><slot />
+  </article>
+</Layout>

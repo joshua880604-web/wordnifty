@@ -1,0 +1,260 @@
+---
+import type { ToolSlug } from "../data/tools";
+interface Props {
+  tool: ToolSlug;
+  fixedLength?: number;
+}
+const { tool, fixedLength } = Astro.props;
+const helper = tool === "five-letter-word-helper";
+const finder = tool === "word-finder";
+const anagram = tool === "anagram-solver";
+const example = fixedLength
+  ? "??A??"
+  : helper
+    ? "CRANE"
+    : finder
+      ? "C?T"
+      : anagram
+        ? "LISTEN"
+        : "TAC";
+---
+
+<section
+  class="tool-app"
+  data-tool={tool}
+  data-fixed-length={fixedLength}
+  aria-label="Word search tool"
+>
+  <form class="search-form">
+    <div class="input-heading">
+      <h2>{helper ? "Your puzzle clues" : "Let’s find your next word"}</h2><span
+        class="local-note"><span></span> Runs on your device</span
+      >
+    </div>
+    <label class="main-label" for="letters"
+      >{
+        helper
+          ? "Enter a five-letter guess"
+          : finder
+            ? "Your pattern"
+            : "Your letters"
+      }</label
+    >
+    <div class="input-row">
+      <input
+        id="letters"
+        name="letters"
+        type="text"
+        placeholder={helper
+          ? "CRANE"
+          : finder
+            ? fixedLength
+              ? "e.g. ??A??"
+              : "e.g. C?T"
+            : anagram
+              ? "e.g. LISTEN"
+              : "e.g. T A C"}
+        maxlength={finder ? 45 : helper ? 5 : 40}
+        autocomplete="off"
+        autocapitalize="characters"
+        spellcheck="false"
+        aria-describedby="input-help"
+      />
+      <button class="button primary" type="submit"
+        >{helper ? "Add round" : anagram ? "Find anagrams" : "Find words"}
+        <span aria-hidden="true">→</span></button
+      >
+    </div>
+    <div class="input-help" id="input-help">
+      {
+        helper
+          ? "Add a guess, then click its tiles to match your feedback."
+          : finder
+            ? "Use ? for each unknown position. Results update as you type."
+            : anagram
+              ? "Every result uses all your letters. Spaces are ignored."
+              : "Up to 20 letters. Use ? or * for a blank tile."
+      }
+      <button type="button" class="text-button example-button"
+        >Try {example}</button
+      >
+    </div>
+    {
+      helper ? (
+        <>
+          <div class="tile-key">
+            <>
+              <span>
+                <i class="green" />
+                Correct position
+              </span>
+              <span>
+                <i class="yellow" />
+                Wrong position
+              </span>
+              <span>
+                <i class="gray" />
+                Absent / extra copy
+              </span>
+            </>
+          </div>
+          <div class="rounds" aria-label="Guess rounds" />
+        </>
+      ) : (
+        !anagram && (
+          <details class="filters" open={finder}>
+            <summary>
+              Refine your search <span aria-hidden="true">+</span>
+            </summary>
+            <div class="filter-grid">
+              {finder ? (
+                <label>
+                  Word length
+                  <input
+                    name="length"
+                    value={fixedLength}
+                    readonly={!!fixedLength}
+                    type="number"
+                    min="2"
+                    max="45"
+                    placeholder="Any length"
+                  />
+                </label>
+              ) : (
+                <>
+                  <label>
+                    Min. length
+                    <input
+                      name="min"
+                      type="number"
+                      min="2"
+                      max="20"
+                      placeholder="2"
+                    />
+                  </label>
+                  <label>
+                    Max. length
+                    <input
+                      name="max"
+                      type="number"
+                      min="2"
+                      max="20"
+                      placeholder="20"
+                    />
+                  </label>
+                </>
+              )}
+              <label>
+                Starts with
+                <input
+                  name="starts"
+                  type="text"
+                  placeholder="e.g. C"
+                  maxlength="45"
+                  autocomplete="off"
+                />
+              </label>
+              <label>
+                Ends with
+                <input
+                  name="ends"
+                  type="text"
+                  placeholder="e.g. T"
+                  maxlength="45"
+                  autocomplete="off"
+                />
+              </label>
+              <label>
+                Contains letters
+                <input
+                  name="contains"
+                  type="text"
+                  placeholder="e.g. AE"
+                  maxlength="45"
+                  autocomplete="off"
+                />
+              </label>
+              {finder && (
+                <label>
+                  Contains sequence
+                  <input
+                    name="sequence"
+                    type="text"
+                    placeholder="e.g. AB together"
+                    maxlength="45"
+                    autocomplete="off"
+                  />
+                </label>
+              )}
+              {finder && (
+                <label>
+                  Exclude letters
+                  <input
+                    name="excludes"
+                    type="text"
+                    placeholder="e.g. XYZ"
+                    maxlength="26"
+                    autocomplete="off"
+                  />
+                </label>
+              )}
+            </div>
+          </details>
+        )
+      )
+    }
+    <div class="form-bottom">
+      <span
+        >{
+          helper
+            ? "Each tile cycles gray → yellow → green."
+            : "No sign-up. No daily limits. Just words."
+        }</span
+      ><button class="text-button reset-button" type="button"
+        >{helper ? "Reset all rounds" : "Clear all"}</button
+      >
+    </div>
+  </form>
+  <noscript
+    ><p class="notice">
+      Enable JavaScript to use the word tools. The word list and matching run
+      locally in your browser.
+    </p></noscript
+  >
+  <div class="result-panel" aria-busy="false">
+    <div class="result-toolbar">
+      <h2 class="result-title">Your words will appear here</h2><div
+        class="result-actions"
+      >
+        <label class="sort-label"
+          >Sort by <select name="sort" aria-label="Sort results"
+            ><option value="length">Length</option><option value="alpha"
+              >A–Z</option
+            ></select
+          ></label
+        ><button type="button" class="button small copy-all" disabled
+          >Copy all</button
+        >
+      </div>
+    </div>
+    <p class="result-status" role="status" aria-live="polite">
+      {
+        helper
+          ? "Add your first guess to narrow down the possibilities."
+          : "Enter your letters above and see what you can discover."
+      }
+    </p>
+    <div class="word-results" aria-label="Matching words"></div>
+    <button class="button secondary more-results" type="button" hidden
+      >Show more words</button
+    >
+    <p class="dictionary-note">
+      English word list · US, UK & Australian spellings · <a href="/dictionary/"
+        >About the dictionary</a
+      >
+    </p>
+  </div>
+</section>
+<script>
+  import "../scripts/tool-app";
+</script>

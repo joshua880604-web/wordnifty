@@ -1,0 +1,283 @@
+import { test, expect } from "@playwright/test";
+
+const routes = [
+  "/",
+  "/tools/",
+  "/word-unscrambler/",
+  "/anagram-solver/",
+  "/word-finder/",
+  "/5-letter-words/",
+  "/five-letter-word-helper/",
+  "/about/",
+  "/contact/",
+  "/dictionary/",
+  "/privacy-policy/",
+  "/terms/",
+  "/disclaimer/",
+];
+
+test("pages, metadata, internal links, structured data, and sitemap", async ({
+  page,
+  request,
+}) => {
+  const titles = new Set<string>();
+  const descriptions = new Set<string>();
+  const internal = new Set<string>();
+  for (const route of routes) {
+    const response = await page.goto(route);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("h1")).toHaveCount(1);
+    const title = await page.title();
+    expect(titles.has(title)).toBe(false);
+    titles.add(title);
+    const description = await page
+      .locator('meta[name="description"]')
+      .getAttribute("content");
+    expect(description!.length).toBeGreaterThan(50);
+    expect(descriptions.has(description!)).toBe(false);
+    descriptions.add(description!);
+    await expect(page.locator("link[rel=canonical]")).toHaveAttribute(
+      "href",
+      `https://wordnifty.com${route}`,
+    );
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      "https://wordnifty.com/social-card.png",
+    );
+    const structured = JSON.parse(
+      await page.locator('script[type="application/ld+json"]').innerText(),
+    );
+    expect(
+      structured["@graph"].some(
+        (node: Record<string, unknown>) => node["@type"] === "BreadcrumbList",
+      ),
+    ).toBe(true);
+    if (
+      route.includes("solver") ||
+      route.includes("finder") ||
+      route.includes("helper") ||
+      route.includes("unscrambler") ||
+      route === "/5-letter-words/"
+    ) {
+      expect(
+        structured["@graph"].some(
+          (node: Record<string, unknown>) => node["@type"] === "WebApplication",
+        ),
+      ).toBe(true);
+    }
+    const links = await page
+      .locator("a[href]")
+      .evaluateAll((elements) =>
+        elements.map((element) => element.getAttribute("href")!),
+      );
+    for (const href of links)
+      if (href.startsWith("/") && !href.startsWith("//"))
+        internal.add(href.split(/[?#]/)[0]);
+    expect(await page.locator('script[src*="google"]').count()).toBe(0);
+    expect(await page.locator(".ad-container").count()).toBe(0);
+  }
+  for (const href of internal)
+    expect((await request.get(href)).status(), href).toBe(200);
+  const xml = await (await request.get("/sitemap.xml")).text();
+  expect([...xml.matchAll(/<loc>/g)]).toHaveLength(routes.length);
+  for (const route of routes)
+    expect(xml).toContain(`<loc>https://wordnifty.com${route}</loc>`);
+  expect(xml).not.toContain("/404/");
+  expect((await request.get("/404/")).status()).toBe(200);
+  expect((await request.get("/robots.txt")).status()).toBe(200);
+  expect((await request.get("/this-page-does-not-exist/")).status()).toBe(404);
+  const image = await request.get("/social-card.png");
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toContain("image/png");
+});
+
+test("home entry passes letters in fragment and finds words", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByLabel("What letters do you have?").fill("TAC");
+  await page.getByRole("button", { name: "Unscramble letters" }).click();
+  await expect(page).toHaveURL(/word-unscrambler\/#letters=TAC/);
+  await expect(
+    page.getByRole("button", { name: "Copy ACT", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Copy CAT", exact: true }),
+  ).toBeVisible();
+});
+
+test("unscrambler filters, wildcard, copy, invalid input, and reset", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/word-unscrambler/");
+  await page.getByLabel("Your letters", { exact: true }).fill("C?T");
+  await page.locator(".filters summary").click();
+  await page.getByLabel("Min. length").fill("3");
+  await page.getByLabel("Starts with").fill("C");
+  await page.getByLabel("Ends with").fill("T");
+  await page.getByRole("button", { name: "Find words" }).click();
+  await expect(
+    page.getByRole("button", { name: "Copy CAT", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Copy CAT", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("CAT copied.");
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("CAT");
+  await page.getByRole("button", { name: "Copy all", exact: true }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
+    "CAT",
+  );
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await expect(page.locator(".word-chip")).toHaveCount(0);
+  await page.getByLabel("Your letters", { exact: true }).fill("CAT123");
+  await page.getByRole("button", { name: "Find words" }).click();
+  await expect(page.getByRole("status")).toContainText("Use English letters");
+});
+
+test("anagram uses every letter and displays no partial words", async ({
+  page,
+}) => {
+  await page.goto("/anagram-solver/");
+  await page.getByLabel("Your letters", { exact: true }).fill("LISTEN");
+  await page.getByRole("button", { name: "Find anagrams" }).click();
+  await expect(
+    page.getByRole("button", { name: "Copy SILENT", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Copy ENLIST", exact: true }),
+  ).toBeVisible();
+  const values = await page.locator(".word-chip").allTextContents();
+  expect(values.every((word) => [...word].sort().join("") === "EILNST")).toBe(
+    true,
+  );
+});
+
+test("finder updates live and combines filters", async ({ page }) => {
+  await page.goto("/word-finder/");
+  await page.getByLabel("Your pattern").fill("C?T");
+  await expect(
+    page.getByRole("button", { name: "Copy CAT", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Copy COT", exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Exclude letters").fill("OU");
+  await expect(
+    page.getByRole("button", { name: "Copy COT", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Copy CAT", exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Word length", { exact: true }).fill("5");
+  await expect(page.getByRole("status")).toContainText(
+    "Pattern length must agree",
+  );
+});
+
+test("five-letter finder fixes length and supports sequence filtering", async ({
+  page,
+}) => {
+  await page.goto("/5-letter-words/");
+  await expect(page.getByLabel("Word length", { exact: true })).toHaveValue(
+    "5",
+  );
+  await expect(page.getByLabel("Word length", { exact: true })).toHaveAttribute(
+    "readonly",
+  );
+  await page.getByLabel("Your pattern").fill("??A??");
+  await page.getByLabel("Ends with").fill("E");
+  await expect(page.locator(".result-panel")).toHaveAttribute(
+    "aria-busy",
+    "false",
+  );
+  await expect(page.locator(".result-title")).toContainText("words found");
+  await expect(page.locator(".word-chip").first()).toBeVisible();
+  const values = await page.locator(".word-chip").allTextContents();
+  expect(
+    values.every(
+      (word) => word.length === 5 && word[2] === "A" && word.endsWith("E"),
+    ),
+  ).toBe(true);
+  await page.getByLabel("Your pattern").fill("");
+  await page.getByLabel("Ends with").fill("");
+  await page.getByLabel("Contains sequence").fill("AB");
+  await expect(page.locator(".result-panel")).toHaveAttribute(
+    "aria-busy",
+    "false",
+  );
+  const sequenceValues = await page.locator(".word-chip").allTextContents();
+  expect(sequenceValues.length).toBeGreaterThan(0);
+  expect(sequenceValues.every((word) => word.includes("AB"))).toBe(true);
+});
+
+test("multi-round colored clues handle duplicates and reset", async ({
+  page,
+}) => {
+  await page.goto("/five-letter-word-helper/");
+  await page.getByLabel("Enter a five-letter guess").fill("ALLEE");
+  await page.getByRole("button", { name: "Add round" }).click();
+  for (const [index, clicks] of [
+    [0, 2],
+    [1, 1],
+    [4, 2],
+  ]) {
+    for (let i = 0; i < clicks; i++)
+      await page.locator(".feedback-tile").nth(index).click();
+  }
+  await expect(
+    page.getByRole("button", { name: "Copy APPLE", exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Enter a five-letter guess").fill("APPLE");
+  await page.getByRole("button", { name: "Add round" }).click();
+  for (let index = 5; index < 10; index++) {
+    await page.locator(".feedback-tile").nth(index).click();
+    await page.locator(".feedback-tile").nth(index).click();
+  }
+  await expect(page.locator(".word-chip")).toHaveCount(1);
+  await expect(page.locator(".word-chip")).toHaveText("APPLE");
+  await page.getByRole("button", { name: "Remove round 2" }).click();
+  await expect(page.locator(".guess-round")).toHaveCount(1);
+  await page.getByRole("button", { name: "Reset all rounds" }).click();
+  await expect(page.locator(".guess-round")).toHaveCount(0);
+  await expect(page.locator(".word-chip")).toHaveCount(0);
+});
+
+for (const width of [360, 768, 1280]) {
+  test(`responsive layout and navigation at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of [
+      "/",
+      "/word-unscrambler/",
+      "/five-letter-word-helper/",
+      "/5-letter-words/",
+    ]) {
+      await page.goto(route);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      ).toBe(true);
+    }
+    await page.goto("/");
+    if (width <= 780) {
+      await page.locator(".mobile-nav summary").click();
+      await page
+        .getByRole("navigation", { name: "Mobile navigation" })
+        .getByRole("link", { name: "Anagram Solver" })
+        .click();
+    } else {
+      await page
+        .getByRole("navigation", { name: "Main navigation" })
+        .getByRole("link", { name: "Anagram Solver" })
+        .click();
+    }
+    await expect(page).toHaveURL(/\/anagram-solver\/$/);
+    await page.getByLabel("Your letters", { exact: true }).focus();
+    await page.keyboard.type("LISTEN");
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("button", { name: "Copy SILENT", exact: true }),
+    ).toBeVisible();
+  });
+}
