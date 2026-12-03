@@ -71,7 +71,6 @@ tests/              算法与Playwright浏览器检查
 public/
   licenses/         MIT与CC0许可原文
   _headers          Cloudflare Pages响应头与缓存
-  _redirects        非www域名规范化
   robots.txt
   dictionary/       构建生成的长度分片与manifest，Git忽略
 docs/               部署、词库与测试说明
@@ -80,6 +79,8 @@ docs/               部署、词库与测试说明
 ## 运行边界
 
 词库包含罕见词、词形变化与区域拼写，不是官方比赛词典或每日答案列表。工具结果的接受范围由对应游戏决定。首页向工具传递的字母位于 URL fragment，后续查询不调用应用后端或外部查词 API。首次搜索需要下载相应长度的字典文件。
+
+www 到非 www 的域名规范化通过 Cloudflare 域名的 Redirect Rules 设置，具体匹配表达式见部署说明。
 
 联系页使用用户提供的公开邮箱 joshua880604@gmail.com，可通过 PUBLIC_CONTACT_EMAIL 覆盖。GA、Search Console 和 AdSense 使用 .env.example 中的配置入口。未配置时不加载广告和追踪脚本。
 

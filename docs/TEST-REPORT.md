@@ -45,4 +45,6 @@
 
 ## 验证边界
 
-Cloudflare Pages 的实际响应头、域名重定向、DNS、证书和公开部署需在用户发布后验证。当前没有上线站点数据，Core Web Vitals 需要在真实移动设备和网络上继续测量。GA、AdSense 和真实 CMP 尚未配置，真实服务接入后的追踪与广告行为需要另行验证。广泛词库与特定游戏的接受范围可能不同。
+部署后通过普通浏览器实际打开 https://wordnifty.pages.dev/ 和 https://wordnifty.com/，并分别从首页输入 TAC，确认查词返回 ACT、CAT、AT、TA。公开 DNS 的权威服务器指向 Cloudflare。www.wordnifty.com 可加载站点，但浏览器未跳到非 www。核对 Cloudflare 官方文档后，已移除无效的域名级 _redirects 规则，并在部署说明中提供域名 Redirect Rules 配置。该规则仍需账户维护者在 Cloudflare 设置后复核。
+
+线上缓存与安全响应头、www 到非 www 的 HTTP 301 和 Location 仍待复核。Core Web Vitals 尚无真实访客数据，需要在真实移动设备和网络上测量。GA、AdSense 和真实 CMP 尚未配置，真实服务接入后的追踪与广告行为需要另行验证。广泛词库与特定游戏的接受范围可能不同。

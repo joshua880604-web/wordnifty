@@ -16,10 +16,28 @@
 1. 在 Pages 项目的 Custom domains 中添加 wordnifty.com，按照 Cloudflare 给出的指引完成验证。
 2. 如果 DNS 仍由阿里云管理，先核实根域名接入方案。根域通常涉及 Cloudflare zone 和 nameserver 配置。调整前保存现有 DNS 记录，并核实邮件的 MX、SPF、DKIM 和其他业务记录。
 3. 在阿里云或当前权威 DNS 服务处，仅由域名维护者按最终方案执行 DNS 或 nameserver 变更。
-4. 如需支持 www.wordnifty.com，也将其接入相同 Pages 项目。仓库 _redirects 提供 www 到非 www 的 301 规则。生效前需要两种主机名都已正确接入。
+4. 如需支持 www.wordnifty.com，也将其接入相同 Pages 项目，并按下节配置域名级 301 跳转。
 5. 等待证书就绪后，确认 HTTPS、非 www canonical、重定向、robots 和 sitemap。
 
 Cloudflare 或 DNS 的实际控制台设置取决于账户中的现有 zone、域名和记录。本文提供接入顺序，当前交付范围为代码与部署准备。
+
+## www 到非 www 的 301 跳转
+
+在 Cloudflare 中打开 wordnifty.com 域名，进入 Rules 的 Overview 页面，点击 Create rule，再选择 Redirect Rule。
+
+| 项目 | 配置 |
+| --- | --- |
+| Rule name | www to non-www |
+| 匹配方式 | Custom filter expression |
+| 匹配表达式 | `(http.host eq "www.wordnifty.com")` |
+| URL redirect 类型 | Dynamic |
+| 目标表达式 | `concat("https://wordnifty.com", http.request.uri.path)` |
+| Status code | 301 |
+| Preserve query string | 开启 |
+
+规则保留路径及查询参数，例如 www 主机下的 /word-finder/ 会跳到 https://wordnifty.com/word-finder/。生效后验证首页与工具路径的状态码和 Location。
+
+Cloudflare Pages 的 _redirects 文件支持路径规则。域名级规则应由上述 Cloudflare Redirect Rules 处理。官方格式与支持范围见 [Cloudflare Pages Redirects](https://developers.cloudflare.com/pages/configuration/redirects/)。
 
 ## 部署后验证
 
@@ -28,7 +46,7 @@ Cloudflare 或 DNS 的实际控制台设置取决于账户中的现有 zone、�
 - 查看 sitemap.xml，确认生产域名、工具路由与信息页面，404 页面不进入 sitemap。
 - 使用浏览器检查控制台、词库下载、复制操作和移动屏宽布局。
 - 检查 _astro 哈希资源和 dictionary/words-* 的缓存头，manifest 使用重新验证策略。
-- Cloudflare _headers 和 _redirects 的实际响应行为需要在 Pages 部署后验证。本地 Astro preview 不执行 Cloudflare 平台规则。
+- Cloudflare _headers 和域名 Redirect Rules 的实际响应行为需要在 Pages 部署后验证。本地 Astro preview 不执行 Cloudflare 平台规则。
 - 在真实移动设备和网络上使用 PageSpeed Insights 或 Web Vitals 测量 LCP、INP 和 CLS。
 
 ## Google Search Console
