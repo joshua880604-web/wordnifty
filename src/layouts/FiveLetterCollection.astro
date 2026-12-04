@@ -1,0 +1,119 @@
+---
+import Layout from "./Layout.astro";
+import ToolApp from "../components/ToolApp.astro";
+import WordList from "../components/WordList.astro";
+import FAQ from "../components/FAQ.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  introduction: string;
+  starts?: string;
+  ends?: string;
+  examples: string[];
+  questions: readonly (readonly [string, string])[];
+}
+const {
+  title,
+  description,
+  heading,
+  introduction,
+  starts,
+  ends,
+  examples,
+  questions,
+} = Astro.props;
+const words = await fiveLetterWords("", { starts, ends });
+if (examples.some((word) => !words.includes(word.toLowerCase())))
+  throw new Error(
+    `An example does not match the dictionary collection: ${heading}`,
+  );
+---
+
+<Layout
+  title={title}
+  description={description}
+  breadcrumb={heading}
+  schema={{
+    "@type": "WebApplication",
+    name: heading,
+    applicationCategory: "UtilitiesApplication",
+    operatingSystem: "Modern web browser",
+    url: new URL(Astro.url.pathname, Astro.site).href,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  }}
+>
+  <section class="container tool-intro">
+    <p class="eyebrow">ONE CLUE. A CLEARER WORD LIST.</p>
+    <h1>{heading}</h1>
+    <p>{introduction}</p>
+    <p class="collection-summary">
+      <strong>{words.length.toLocaleString("en")} matching words</strong> in our
+      dictionary.{" "}
+      <a href="#word-list">Browse the alphabetical list ↓</a>
+    </p>
+    <ul class="word-examples" aria-label="Example words">
+      {examples.map((word) => <li>{word}</li>)}
+    </ul>
+  </section>
+  <div class="container tool-layout">
+    <ToolApp
+      tool="word-finder"
+      fixedLength={5}
+      defaultStarts={starts}
+      defaultEnds={ends}
+    />
+    <aside class="tool-sidebar">
+      <div class="sidebar-tip">
+        <span class="tool-icon" aria-hidden="true">A?E</span>
+        <h2>Keep narrowing the list.</h2>
+        <p>
+          The starting or ending letter is already filled in. Add known
+          positions, required letters, or exclusions. All conditions apply
+          together.
+        </p>
+      </div>
+      <div class="sidebar-links">
+        <h2>Explore five-letter words</h2>
+        <a href="/5-letter-words/">All five-letter words →</a>
+        {
+          starts ? (
+            <a href="/5-letter-words-ending-in-e/">Words ending in E →</a>
+          ) : (
+            <a href="/5-letter-words-starting-with-a/">
+              Words starting with A →
+            </a>
+          )
+        }
+        <a href="/five-letter-word-helper/"
+          >Use green, yellow, and gray clues →</a
+        >
+      </div>
+    </aside>
+  </div>
+  <section class="container collection-guide">
+    <slot />
+  </section>
+  <section
+    class="container section collection-list"
+    id="word-list"
+    aria-labelledby="word-list-heading"
+  >
+    <p class="eyebrow">BROWSE THE DICTIONARY</p>
+    <h2 id="word-list-heading">{heading}: full list</h2>
+    <p>
+      Open a letter group to browse all {words.length.toLocaleString("en")} matches
+      alphabetically. These entries include regional spellings, inflections, and
+      uncommon words. A match in our <a href="/dictionary/"
+        >general English dictionary</a
+      > does not confirm acceptance by your game.
+    </p>
+    <WordList words={words} prefixLength={starts ? 2 : 1} />
+  </section>
+  <section class="container section faq-section">
+    <div><p class="eyebrow">GOOD TO KNOW</p><h2>Your next clue.</h2></div>
+    <FAQ items={questions} />
+  </section>
+</Layout>

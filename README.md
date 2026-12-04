@@ -44,7 +44,8 @@ build 包含词库生成、Astro TypeScript 检查、静态构建与 404 路径�
 - `/anagram-solver/` 精确使用全部字母查找单词重排。
 - `/word-finder/` 联合匹配位置、词长、首尾、任意顺序包含、连续片段与排除。
 - `/five-letter-word-helper/` 支持六轮颜色反馈与重复字母数量约束。
-- `/5-letter-words/` 提供固定五字母的通用筛选入口。
+- `/5-letter-words/` 提供固定五字母的通用筛选入口、静态词例与三种快捷条件。
+- `/5-letter-words-starting-with-a/`、`/5-letter-words-ending-in-e/` 提供完整静态词表、默认筛选与具体条件说明。词表与浏览器搜索共用生成词库。
 - `/about/`、`/contact/`、`/dictionary/`、`/privacy-policy/`、`/terms/`、`/disclaimer/` 提供信息与来源。
 - `/404/` 展示找不到页面的说明，根目录 404.html 供静态主机返回实际 404。
 
@@ -84,4 +85,4 @@ www 到非 www 的域名规范化通过 Cloudflare 域名的 Redirect Rules 设�
 
 联系页使用用户提供的公开邮箱 joshua880604@gmail.com，可通过 PUBLIC_CONTACT_EMAIL 覆盖。GA、Search Console 和 AdSense 使用 .env.example 中的配置入口。未配置时不加载广告和追踪脚本。
 
-详细上线步骤见 [部署说明](docs/DEPLOYMENT.md)，词库出处见 [词库与许可](docs/DICTIONARY.md)，实际验证结果见 [测试报告](docs/TEST-REPORT.md)。
+详细上线步骤见 [部署说明](docs/DEPLOYMENT.md)，词库出处见 [词库与许可](docs/DICTIONARY.md)，实际验证结果见 [测试报告](docs/TEST-REPORT.md)，本轮关键词取舍与后续观察见 [SEO 优化说明](docs/SEO-OPTIMIZATION.md)。

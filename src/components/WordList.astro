@@ -1,0 +1,35 @@
+---
+interface Props {
+  words: string[];
+  prefixLength?: number;
+}
+const { words, prefixLength = 1 } = Astro.props;
+const groups = new Map<string, string[]>();
+for (const word of words) {
+  const prefix = word.slice(0, prefixLength).toUpperCase();
+  const group = groups.get(prefix) ?? [];
+  group.push(word);
+  groups.set(prefix, group);
+}
+---
+
+<div class="dictionary-groups">
+  {
+    [...groups].map(([prefix, entries]) => (
+      <details class="dictionary-group">
+        <summary>
+          Starts with {prefix}
+          <span>{entries.length.toLocaleString("en")} words</span>
+        </summary>
+        <ul
+          class="static-word-list"
+          aria-label={`Words starting with ${prefix}`}
+        >
+          {entries.map((word) => (
+            <li>{word.toUpperCase()}</li>
+          ))}
+        </ul>
+      </details>
+    ))
+  }
+</div>

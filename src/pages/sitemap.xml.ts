@@ -6,6 +6,8 @@ export const GET: APIRoute = () => {
     "tools",
     ...tools.map((tool) => tool.slug),
     "5-letter-words",
+    "5-letter-words-starting-with-a",
+    "5-letter-words-ending-in-e",
     "about",
     "contact",
     "dictionary",

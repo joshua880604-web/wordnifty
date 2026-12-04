@@ -3,13 +3,19 @@ import type { ToolSlug } from "../data/tools";
 interface Props {
   tool: ToolSlug;
   fixedLength?: number;
+  defaultStarts?: string;
+  defaultEnds?: string;
 }
-const { tool, fixedLength } = Astro.props;
+const { tool, fixedLength, defaultStarts = "", defaultEnds = "" } = Astro.props;
 const helper = tool === "five-letter-word-helper";
 const finder = tool === "word-finder";
 const anagram = tool === "anagram-solver";
 const example = fixedLength
-  ? "??A??"
+  ? defaultStarts
+    ? "A??LE"
+    : defaultEnds
+      ? "??A?E"
+      : "??A??"
   : helper
     ? "CRANE"
     : finder
@@ -23,6 +29,7 @@ const example = fixedLength
   class="tool-app"
   data-tool={tool}
   data-fixed-length={fixedLength}
+  data-example={example}
   aria-label="Word search tool"
 >
   <form class="search-form">
@@ -49,7 +56,7 @@ const example = fixedLength
           ? "CRANE"
           : finder
             ? fixedLength
-              ? "e.g. ??A??"
+              ? `e.g. ${example}`
               : "e.g. C?T"
             : anagram
               ? "e.g. LISTEN"
@@ -79,6 +86,26 @@ const example = fixedLength
         >Try {example}</button
       >
     </div>
+    {
+      finder && fixedLength === 5 && (
+        <div
+          class="finder-presets"
+          role="group"
+          aria-label="Quick five-letter searches"
+        >
+          <span>Quick searches</span>
+          <button type="button" data-finder-preset="starts">
+            Starts with A
+          </button>
+          <button type="button" data-finder-preset="ends">
+            Ends in E
+          </button>
+          <button type="button" data-finder-preset="middle">
+            A in the middle
+          </button>
+        </div>
+      )
+    }
     {
       helper ? (
         <>
@@ -148,6 +175,7 @@ const example = fixedLength
                 Starts with
                 <input
                   name="starts"
+                  value={defaultStarts}
                   type="text"
                   placeholder="e.g. C"
                   maxlength="45"
@@ -158,6 +186,7 @@ const example = fixedLength
                 Ends with
                 <input
                   name="ends"
+                  value={defaultEnds}
                   type="text"
                   placeholder="e.g. T"
                   maxlength="45"
@@ -211,7 +240,13 @@ const example = fixedLength
             : "No sign-up. No daily limits. Just words."
         }</span
       ><button class="text-button reset-button" type="button"
-        >{helper ? "Reset all rounds" : "Clear all"}</button
+        >{
+          helper
+            ? "Reset all rounds"
+            : fixedLength
+              ? "Reset filters"
+              : "Clear all"
+        }</button
       >
     </div>
   </form>

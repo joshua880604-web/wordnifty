@@ -78,4 +78,4 @@ Cloudflare Pages 的 _redirects 文件支持路径规则。域名级规则应由
 
 ## 后续开发方向
 
-优先根据 Search Console 实际查询验证少量具体五字母条件页。Anagram 多词与短语模式已有关键词证据，未来需要独立算法和性能边界。语义 crossword 则需先解决合法可用的线索及答案数据。
+当前包含 A 开头与 E 结尾两个五字母条件页，提供静态完整词表与筛选工具。后续根据 Search Console 实际查询、抓取情况和页面表现决定扩展顺序，具体依据见 [SEO 优化说明](SEO-OPTIMIZATION.md)。Anagram 多词与短语模式已有关键词证据，未来需要独立算法和性能边界。语义 crossword 则需先解决合法可用的线索及答案数据。

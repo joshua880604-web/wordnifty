@@ -231,10 +231,12 @@ if (app) {
     form.reset();
     rounds = [];
     if (tool === "five-letter-word-helper") renderRounds();
-    clearResults("Cleared. Ready for a fresh set of letters.");
+    if (root.dataset.fixedLength) search();
+    else clearResults("Cleared. Ready for a fresh set of letters.");
     input.focus();
   });
   root.querySelector(".example-button")!.addEventListener("click", () => {
+    clearTimeout(timer);
     form.reset();
     if (tool === "five-letter-word-helper") {
       rounds = [
@@ -244,16 +246,34 @@ if (app) {
         },
       ];
       renderRounds();
-    } else
-      input.value = root.dataset.fixedLength
-        ? "??A??"
-        : tool === "word-finder"
-          ? "C?T"
-          : tool === "anagram-solver"
-            ? "LISTEN"
-            : "TAC";
+    } else input.value = root.dataset.example!;
     search();
   });
+  root
+    .querySelectorAll<HTMLButtonElement>("[data-finder-preset]")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        clearTimeout(timer);
+        form.reset();
+        for (const name of [
+          "letters",
+          "starts",
+          "ends",
+          "contains",
+          "sequence",
+          "excludes",
+        ])
+          (form.elements.namedItem(name) as HTMLInputElement).value = "";
+        if (button.dataset.finderPreset === "middle") input.value = "??A??";
+        else {
+          const name =
+            button.dataset.finderPreset === "starts" ? "starts" : "ends";
+          (form.elements.namedItem(name) as HTMLInputElement).value =
+            name === "starts" ? "A" : "E";
+        }
+        search();
+      });
+    });
   if (root.dataset.fixedLength) search();
   if (tool === "word-unscrambler") {
     const query =

@@ -2,6 +2,23 @@
 import Layout from "../layouts/Layout.astro";
 import ToolApp from "../components/ToolApp.astro";
 import FAQ from "../components/FAQ.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+const allWords = await fiveLetterWords();
+const collections = [
+  {
+    heading: "Starting with A",
+    href: "/5-letter-words-starting-with-a/",
+    words: await fiveLetterWords("", { starts: "A" }),
+    examples: ["ABOUT", "ACTOR", "ADAPT", "AGREE", "ALARM", "APPLE"],
+  },
+  {
+    heading: "Ending in E",
+    href: "/5-letter-words-ending-in-e/",
+    words: await fiveLetterWords("", { ends: "E" }),
+    examples: ["ABOVE", "APPLE", "BRAVE", "CRANE", "HOUSE", "STONE"],
+  },
+];
+const middleWords = await fiveLetterWords("??A??");
 const questions = [
   [
     "How do I find five-letter words with a letter in the middle?",
@@ -9,7 +26,7 @@ const questions = [
   ],
   [
     "How many five-letter words are there?",
-    "The count depends on the dictionary, regional spellings, and which inflections it accepts. This tool shows the number of matches in WordNifty’s licensed dictionary, including uncommon words. It is not a count of every possible English word.",
+    `This build of WordNifty contains ${allWords.length.toLocaleString("en")} five-letter entries. The count depends on the dictionary, regional spellings, and accepted inflections, and includes uncommon words. It is not a count of every possible English word.`,
   ],
   [
     "How do I find words without vowels?",
@@ -42,6 +59,11 @@ const questions = [
       Find five-letter words that fit what you know. Combine a pattern, starting
       letters, ending letters, and exclusions.
     </p>
+    <p class="collection-summary">
+      <strong>{allWords.length.toLocaleString("en")} five-letter entries</strong
+      > in our <a href="/dictionary/">English dictionary</a>, including regional
+      and uncommon words.
+    </p>
   </section>
   <div class="container tool-layout">
     <ToolApp tool="word-finder" fixedLength={5} /><aside class="tool-sidebar">
@@ -59,6 +81,52 @@ const questions = [
       </div>
     </aside>
   </div>
+  <section class="container section" aria-labelledby="browse-heading">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">START WITH A CLUE</p><h2 id="browse-heading">
+          Browse five-letter words
+        </h2>
+      </div>
+    </div>
+    <div class="word-collection-grid">
+      {
+        collections.map((collection) => (
+          <article class="word-collection-card">
+            <h3>
+              <a href={collection.href}>{collection.heading} →</a>
+            </h3>
+            <p>
+              {collection.words.length.toLocaleString("en")} matches in our
+              dictionary.
+            </p>
+            <ul
+              class="word-examples"
+              aria-label={`${collection.heading} examples`}
+            >
+              {collection.examples.map((word) => (
+                <li>{word}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+      <article class="word-collection-card">
+        <h3>A in the middle</h3>
+        <p>
+          {middleWords.length.toLocaleString("en")} matches. Choose “A in the middle”
+          under Quick searches, or enter <strong>??A??</strong> in the pattern field.
+        </p>
+        <ul class="word-examples" aria-label="A in the middle examples">
+          {
+            ["BRAIN", "CRANE", "GRACE", "PLANT", "SHAPE", "TRAIN"].map(
+              (word) => <li>{word}</li>,
+            )
+          }
+        </ul>
+      </article>
+    </div>
+  </section>
   <section class="container tool-guide">
     <div>
       <p class="eyebrow">FIND YOUR FIT</p><h2>

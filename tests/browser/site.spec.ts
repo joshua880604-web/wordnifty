@@ -1,4 +1,6 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import wordListPath from "word-list";
 
 const routes = [
   "/",
@@ -7,6 +9,8 @@ const routes = [
   "/anagram-solver/",
   "/word-finder/",
   "/5-letter-words/",
+  "/5-letter-words-starting-with-a/",
+  "/5-letter-words-ending-in-e/",
   "/five-letter-word-helper/",
   "/about/",
   "/contact/",
@@ -57,7 +61,7 @@ test("pages, metadata, internal links, structured data, and sitemap", async ({
       route.includes("finder") ||
       route.includes("helper") ||
       route.includes("unscrambler") ||
-      route === "/5-letter-words/"
+      route.startsWith("/5-letter-words")
     ) {
       expect(
         structured["@graph"].some(
@@ -185,6 +189,11 @@ test("five-letter finder fixes length and supports sequence filtering", async ({
   await expect(page.getByLabel("Word length", { exact: true })).toHaveAttribute(
     "readonly",
   );
+  await page
+    .getByRole("button", { name: "A in the middle", exact: true })
+    .click();
+  await expect(page.getByLabel("Your pattern")).toHaveValue("??A??");
+  await expect(page.locator(".result-title")).toHaveText("1,219 words found");
   await page.getByLabel("Your pattern").fill("??A??");
   await page.getByLabel("Ends with").fill("E");
   await expect(page.locator(".result-panel")).toHaveAttribute(
@@ -210,6 +219,117 @@ test("five-letter finder fixes length and supports sequence filtering", async ({
   expect(sequenceValues.length).toBeGreaterThan(0);
   expect(sequenceValues.every((word) => word.includes("AB"))).toBe(true);
 });
+
+test("condition lists are complete and usable without JavaScript", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  const sourceWords = [
+    ...new Set(
+      readFileSync(wordListPath, "utf8")
+        .split("\n")
+        .map((word) => word.trim().toLowerCase()),
+    ),
+  ]
+    .filter((word) => /^[a-z]{5}$/.test(word))
+    .sort();
+  for (const [route, accepts] of [
+    [
+      "/5-letter-words-starting-with-a/",
+      (word: string) => word.startsWith("a"),
+    ],
+    ["/5-letter-words-ending-in-e/", (word: string) => word.endsWith("e")],
+  ] as const) {
+    const response = await page.goto(`http://127.0.0.1:4321${route}`);
+    expect(response?.status()).toBe(200);
+    const expected = sourceWords
+      .filter(accepts)
+      .map((word) => word.toUpperCase());
+    expect(
+      await page.locator(".static-word-list li").allTextContents(),
+    ).toEqual(expected);
+    await expect(page.locator(".collection-summary strong")).toHaveText(
+      `${expected.length.toLocaleString("en")} matching words`,
+    );
+    await page.locator(".dictionary-group summary").first().click();
+    await expect(page.locator(".static-word-list li").first()).toBeVisible();
+  }
+  await page.goto("http://127.0.0.1:4321/5-letter-words/");
+  await expect(page.locator(".collection-summary strong")).toHaveText(
+    "12,578 five-letter entries",
+  );
+  await expect(
+    page.getByRole("link", { name: "Starting with A →", exact: true }),
+  ).toBeVisible();
+  await context.close();
+});
+
+for (const condition of [
+  {
+    route: "/5-letter-words-starting-with-a/",
+    field: "Starts with",
+    value: "A",
+    count: "717",
+    example: "A??LE",
+    word: "APPLE",
+  },
+  {
+    route: "/5-letter-words-ending-in-e/",
+    field: "Ends with",
+    value: "E",
+    count: "1,485",
+    example: "??A?E",
+    word: "CRANE",
+  },
+]) {
+  test(`${condition.route} applies defaults, switches presets, and resets`, async ({
+    page,
+  }) => {
+    await page.goto(condition.route);
+    await expect(page.getByLabel(condition.field, { exact: true })).toHaveValue(
+      condition.value,
+    );
+    await expect(page.locator(".result-title")).toHaveText(
+      `${condition.count} words found`,
+    );
+    await page
+      .getByRole("button", { name: `Try ${condition.example}`, exact: true })
+      .click();
+    await expect(
+      page.getByRole("button", { name: `Copy ${condition.word}`, exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: "A in the middle", exact: true })
+      .click();
+    await expect(page.getByLabel("Starts with", { exact: true })).toHaveValue(
+      "",
+    );
+    await expect(page.getByLabel("Ends with", { exact: true })).toHaveValue("");
+    await expect(page.locator(".result-title")).toHaveText("1,219 words found");
+    await page.getByRole("button", { name: "Ends in E", exact: true }).click();
+    await expect(page.getByLabel("Your pattern")).toHaveValue("");
+    await expect(page.getByLabel("Ends with", { exact: true })).toHaveValue(
+      "E",
+    );
+    await expect(page.locator(".result-title")).toHaveText("1,485 words found");
+    await page
+      .getByRole("button", { name: "Starts with A", exact: true })
+      .click();
+    await expect(page.getByLabel("Ends with", { exact: true })).toHaveValue("");
+    await expect(page.locator(".result-title")).toHaveText("717 words found");
+    await page
+      .getByRole("button", { name: "Reset filters", exact: true })
+      .click();
+    await expect(page.getByLabel(condition.field, { exact: true })).toHaveValue(
+      condition.value,
+    );
+    await expect(page.getByLabel("Your pattern")).toHaveValue("");
+    await expect(page.locator(".result-title")).toHaveText(
+      `${condition.count} words found`,
+    );
+  });
+}
 
 test("multi-round colored clues handle duplicates and reset", async ({
   page,
@@ -251,6 +371,8 @@ for (const width of [360, 768, 1280]) {
       "/word-unscrambler/",
       "/five-letter-word-helper/",
       "/5-letter-words/",
+      "/5-letter-words-starting-with-a/",
+      "/5-letter-words-ending-in-e/",
     ]) {
       await page.goto(route);
       expect(

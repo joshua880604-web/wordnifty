@@ -1935,6 +1935,133 @@ p {
   background: #fafafa;
   border-color: var(--line);
 }
+.finder-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0;
+  font-size: 12px;
+}
+.finder-presets > span {
+  color: var(--muted);
+  margin-right: 4px;
+}
+.finder-presets button {
+  padding: 8px 11px;
+  border: 1px solid #dbe4df;
+  border-radius: 20px;
+  background: #f3f8f5;
+  color: var(--navy);
+  font-size: 12px;
+  min-height: 44px;
+}
+.finder-presets button:hover {
+  background: #dceee3;
+}
+.tool-intro p.collection-summary {
+  font-size: 13px;
+  margin-top: 18px;
+}
+.collection-summary a {
+  display: inline-block;
+}
+.word-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+}
+.word-examples li {
+  padding: 7px 10px;
+  border-radius: 5px;
+  background: #eff6f2;
+  color: var(--navy);
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  font-weight: 650;
+}
+.word-collection-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.word-collection-card {
+  padding: 25px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.word-collection-card h3 {
+  font-size: 19px;
+  margin: 0 0 12px;
+}
+.word-collection-card h3 a {
+  text-decoration: none;
+}
+.word-collection-card p {
+  font-size: 13px;
+  margin: 0;
+}
+.collection-guide {
+  padding-top: 55px;
+}
+.collection-guide h2,
+.collection-list h2 {
+  font-size: 26px;
+}
+.collection-guide p,
+.collection-guide li,
+.collection-list > p {
+  max-width: 850px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.collection-guide ul {
+  padding-left: 22px;
+}
+.collection-guide li {
+  margin-bottom: 12px;
+  padding-left: 6px;
+}
+.collection-list {
+  scroll-margin-top: 24px;
+}
+.dictionary-groups {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.dictionary-group {
+  border-bottom: 1px solid var(--line);
+}
+.dictionary-group summary {
+  padding: 18px 0;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.dictionary-group summary span {
+  float: right;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 13px;
+}
+.static-word-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 4px 0 20px;
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.6px;
+}
+@media (max-width: 780px) {
+  .word-collection-grid {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 520px) {
   .input-help {
     font-size: 12px;

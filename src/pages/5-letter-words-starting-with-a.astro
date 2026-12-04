@@ -1,0 +1,66 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  [
+    "What are some five-letter words starting with A?",
+    "ABOUT, ABOVE, ACTOR, ADAPT, APPLE, and AWARE are examples in our dictionary. Use the alphabetical list for all matches, or add more clues to the finder.",
+  ],
+  [
+    "How do I find five-letter words starting with A and ending in E?",
+    "Leave A in Starts with and enter E in Ends with. Examples include ABIDE, ADOBE, AGREE, ALIVE, ANGLE, and APPLE. For a known fourth letter L, try the pattern A??LE.",
+  ],
+  [
+    "Can a word starting with A contain another A?",
+    "Yes. The starting condition only fixes the first position. To require at least two copies of A anywhere in the word, enter AA in Contains letters. ADAPT, ALARM, and AROMA meet both conditions.",
+  ],
+  [
+    "Are all these words possible daily puzzle answers?",
+    "This is a broad English dictionary with uncommon words and regional spellings. Daily puzzles may accept only a subset. Use your game’s feedback and rules to narrow the results.",
+  ],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with A — Word List & Finder | WordNifty"
+  description="Browse five-letter words starting with A, including ABOUT, ACTOR, and APPLE. Filter the full dictionary list by ending letters, known positions, and exclusions."
+  heading="5 Letter Words Starting with A"
+  introduction="Have A in the first position? Browse words such as ABOUT, ACTOR, and APPLE, then use your other letters to narrow the choices."
+  starts="A"
+  examples={[
+    "ABOUT",
+    "ABOVE",
+    "ACTOR",
+    "ADAPT",
+    "AGREE",
+    "ALARM",
+    "APPLE",
+    "AWARE",
+  ]}
+  questions={questions}
+>
+  <h2>Use the first letter with your other clues</h2>
+  <p>
+    A starting letter leaves four positions to solve. In the finder above, A is
+    already in Starts with. Leave the pattern empty to see every match, or enter
+    exactly five positions with ? for each unknown.
+  </p>
+  <ul>
+    <li>
+      <strong>A??LE</strong> fixes A first, L fourth, and E last. It includes ADDLE,
+      AISLE, AMBLE, AMPLE, and APPLE.
+    </li>
+    <li>
+      <strong>Ends with E</strong> combines with the starting A. Adding Contains
+      letters G includes AGILE, AGREE, and ANGLE.
+    </li>
+    <li>
+      <strong>Contains letters AA</strong> requires at least two As in total, including
+      the starting A. Use Exclude letters only for letters you know are absent.
+    </li>
+  </ul>
+  <p>
+    For green, yellow, and gray feedback, the <a
+      href="/five-letter-word-helper/">Five-Letter Word Helper</a
+    > can track positions and repeated-letter limits across guesses.
+  </p>
+</FiveLetterCollection>

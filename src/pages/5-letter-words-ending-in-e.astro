@@ -1,0 +1,67 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  [
+    "What are some five-letter words ending in E?",
+    "ABOVE, APPLE, BRAVE, CRANE, HOUSE, and STONE are examples. The full alphabetical list includes every matching entry from our dictionary.",
+  ],
+  [
+    "How do I find five-letter words with A in the middle and E at the end?",
+    "Enter ??A?E as the pattern and leave E in Ends with. The middle letter is the third of five positions. Matches include BLAME, BRAVE, CRANE, GRACE, and SHAPE.",
+  ],
+  [
+    "How do I require two copies of E?",
+    "Enter EE in Contains letters while keeping E in Ends with. The ending E counts as one of those copies. EERIE, GEESE, and THESE are examples with at least two Es.",
+  ],
+  [
+    "Does E at the end always mean a silent E?",
+    "No. This list filters spelling rather than pronunciation. Many entries, such as STONE, have a silent final E, while words such as AGAVE and some borrowed or regional words follow different pronunciation patterns.",
+  ],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Ending in E — Word List & Finder | WordNifty"
+  description="Find five-letter words ending in E, such as APPLE, BRAVE, and CRANE. Browse the full alphabetical word list or filter by starting letters and known positions."
+  heading="5 Letter Words Ending in E"
+  introduction="Know the last letter is E? Browse examples such as APPLE, BRAVE, and CRANE, or combine that ending with the letters and positions you already know."
+  ends="E"
+  examples={[
+    "ABOVE",
+    "APPLE",
+    "BRAVE",
+    "CRANE",
+    "GRACE",
+    "HOUSE",
+    "SHAPE",
+    "STONE",
+  ]}
+  questions={questions}
+>
+  <h2>Work backward from the final E</h2>
+  <p>
+    E is already entered in Ends with. You can leave the pattern blank, or use
+    ????E to show the same ending as a five-position pattern. Known letters can
+    go in any of the first four positions.
+  </p>
+  <ul>
+    <li>
+      <strong>??A?E</strong> puts A in the middle and E at the end. Examples include
+      BRAVE, CRANE, GRACE, and SHAPE.
+    </li>
+    <li>
+      <strong>Starts with ST</strong> narrows the list to the consecutive opening
+      ST. STAGE, STAKE, STALE, STARE, STATE, and STONE are examples.
+    </li>
+    <li>
+      <strong>Contains letters EE</strong> requires at least two Es anywhere in the
+      word. The final E is included in that total.
+    </li>
+  </ul>
+  <p>
+    A gray E beside a green E can mean that only one copy is allowed. For that
+    kind of repeated-letter feedback, use the <a
+      href="/five-letter-word-helper/">Five-Letter Word Helper</a
+    > to apply the complete guess history.
+  </p>
+</FiveLetterCollection>
