@@ -3,6 +3,7 @@ import type { ToolSlug } from "../data/tools";
 import type { Round, Feedback } from "../lib/five-letter-helper";
 import type { Filters } from "../lib/filters";
 import { searchExamples } from "../data/search-examples";
+import { trackToolSearch, trackToolCopy } from "./analytics";
 
 const app = document.querySelector<HTMLElement>(".tool-app");
 if (app) {
@@ -23,6 +24,7 @@ if (app) {
   let visible = 0;
   let rounds: Round[] = [];
   let timer: ReturnType<typeof setTimeout>;
+  let lastSearchSignature = "";
 
   function renderWords() {
     const end = Math.min(visible + 120, words.length);
@@ -34,16 +36,19 @@ if (app) {
       button.className = "word-chip";
       button.textContent = word.toUpperCase();
       button.setAttribute("aria-label", `Copy ${word.toUpperCase()}`);
-      button.addEventListener("click", () => copy(word.toUpperCase()));
+      button.addEventListener("click", () =>
+        copy(word.toUpperCase(), "single", 1),
+      );
       fragment.append(button);
     }
     results.append(fragment);
     more.hidden = visible >= words.length;
     more.textContent = `Show more words (${(words.length - visible).toLocaleString("en")} remaining)`;
   }
-  async function copy(text: string) {
+  async function copy(text: string, type: "single" | "all", count: number) {
     try {
       await navigator.clipboard.writeText(text);
+      trackToolCopy(tool, type, count);
       status.textContent = text.includes("\n")
         ? "All matching words copied."
         : `${text} copied.`;
@@ -53,6 +58,7 @@ if (app) {
     }
   }
   function clearResults(message: string) {
+    lastSearchSignature = "";
     request++;
     words = [];
     visible = 0;
@@ -78,6 +84,13 @@ if (app) {
       if (data.get(field)) filters[field] = Number(data.get(field));
     if (data.get("length"))
       filters.min = filters.max = Number(data.get("length"));
+    // Used only on this page to avoid counting a sort as a new search.
+    // The signature is never passed to the analytics integration.
+    const signature = JSON.stringify({
+      input: input.value,
+      filters: { ...filters, sort: undefined },
+      rounds,
+    });
     const hasClues =
       input.value.trim() ||
       Object.entries(filters).some(([key, value]) => key !== "sort" && value);
@@ -107,6 +120,10 @@ if (app) {
         return;
       }
       words = event.data.words;
+      if (signature !== lastSearchSignature) {
+        lastSearchSignature = signature;
+        trackToolSearch(tool, words.length);
+      }
       results.replaceChildren();
       visible = 0;
       heading.textContent = `${words.length.toLocaleString("en")} ${tool === "five-letter-word-helper" ? "candidates" : words.length === 1 ? "word found" : "words found"}`;
@@ -225,10 +242,15 @@ if (app) {
   sort.addEventListener("change", search);
   more.addEventListener("click", renderWords);
   copyAll.addEventListener("click", () =>
-    copy(words.map((word) => word.toUpperCase()).join("\n")),
+    copy(
+      words.map((word) => word.toUpperCase()).join("\n"),
+      "all",
+      words.length,
+    ),
   );
   root.querySelector(".reset-button")!.addEventListener("click", () => {
     clearTimeout(timer);
+    lastSearchSignature = "";
     form.reset();
     rounds = [];
     if (tool === "five-letter-word-helper") renderRounds();

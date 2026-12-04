@@ -8,7 +8,7 @@ import { integrations } from "../lib/config";
   description="How WordNifty processes word searches locally, handles hosting logs, optional analytics, advertising consent, and privacy requests."
   heading="Privacy policy"
 >
-  <p class="muted">Last updated December 3, 2026.</p>
+  <p class="muted">Last updated December 4, 2026.</p>
   <h2>Your searches</h2><p>
     Word matching runs in your browser. WordNifty has no query database or user
     accounts. The word lists and site files are downloaded from our hosting
@@ -25,12 +25,38 @@ import { integrations } from "../lib/config";
   <h2>Optional analytics</h2><p>
     {
       integrations.analytics
-        ? "This build supports Google Analytics. Its script loads only after you choose Allow analytics. The page URL sent by our integration excludes query strings and fragments."
+        ? "Google Analytics is configured for this website. Its script loads only after you choose Allow analytics. Our integration removes query strings and fragments from the page and referrer URLs it supplies."
         : "Google Analytics is not configured in this build. No analytics script is loaded by the default site configuration."
     } When analytics is configured, a consent choice is saved as wordnifty-analytics-v1
     in local storage. You can change it using Privacy preferences in the footer.
     Declining keeps analytics disabled.
   </p>
+  {
+    integrations.analytics && (
+      <>
+        <p>
+          After consent, we record page views, completed tool searches, searches
+          with no matches, and successful copy actions. Tool events identify the
+          tool and group result or copy counts into ranges. We do not send
+          entered letters, patterns, filter text, guesses, tile feedback, copied
+          words, or search signatures in these events.
+        </p>
+        <p>
+          Google Analytics may process browser and device information and use
+          analytics cookies to measure visits. Our integration disables Google
+          signals and advertising personalization signals. Enhanced measurement
+          is turned off in the configured web stream; tool interactions are
+          measured using the events described above.
+        </p>
+        <p>
+          You can withdraw consent through Privacy preferences. This stops our
+          analytics events, removes accessible first-party Google Analytics
+          cookies, and reloads the page with analytics disabled. Activities
+          completed before consent are not replayed after you allow analytics.
+        </p>
+      </>
+    )
+  }
   <h2>Advertising and consent</h2><p>
     {
       integrations.adsense

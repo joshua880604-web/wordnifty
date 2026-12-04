@@ -1,8 +1,7 @@
 const env = import.meta.env;
+const analyticsId = env.PUBLIC_GA_ID ?? "G-Q7MFDDPF03";
 export const integrations = {
-  analytics: /^G-[A-Z0-9]+$/.test(env.PUBLIC_GA_ID ?? "")
-    ? env.PUBLIC_GA_ID
-    : "",
+  analytics: /^G-[A-Z0-9]+$/.test(analyticsId) ? analyticsId : "",
   adsense:
     env.PUBLIC_ENABLE_ADS === "true" &&
     /^ca-pub-\d{16}$/.test(env.PUBLIC_ADSENSE_CLIENT ?? "")

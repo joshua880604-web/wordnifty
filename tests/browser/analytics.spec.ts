@@ -1,0 +1,221 @@
+import { test, expect, type Page } from "@playwright/test";
+
+const measurementId = "G-Q7MFDDPF03";
+async function commands(page: Page) {
+  return page.evaluate(() =>
+    (window.dataLayer ?? []).map((entry) =>
+      Array.from(entry as ArrayLike<unknown>),
+    ),
+  );
+}
+async function events(page: Page, name: string) {
+  return (await commands(page)).filter(
+    (entry) => entry[0] === "event" && entry[1] === name,
+  );
+}
+
+test.beforeEach(async ({ context }) => {
+  await context.route(
+    /https:\/\/([^/]+\.)?(googletagmanager\.com|google-analytics\.com)\//,
+    async (route) => {
+      if (route.request().url().includes("/gtag/js?"))
+        await route.fulfill({
+          contentType: "application/javascript",
+          body: "/* Isolated test tag: no analytics transport. */",
+        });
+      else await route.abort();
+    },
+  );
+});
+
+test("analytics waits for consent, persists a decline, and redacts URLs", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 900 });
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (/googletagmanager|google-analytics/.test(request.url()))
+      requests.push(request.url());
+  });
+  await page.goto("/word-unscrambler/?letters=TAC#letters=CAT", {
+    referer: "http://127.0.0.1:4321/guides/?referrer_secret=PRIVATE_REFERRER",
+  });
+  await expect(
+    page.getByRole("button", { name: "Copy CAT", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Analytics preferences", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Allow analytics", exact: true }),
+  ).toBeInViewport();
+  await expect(
+    page.getByRole("button", { name: "Decline", exact: true }),
+  ).toBeInViewport();
+  expect(requests).toEqual([]);
+  expect(await commands(page)).toEqual([]);
+  await page.getByRole("button", { name: "Decline", exact: true }).click();
+  await page.reload();
+  await expect(page.locator(".consent-banner")).toBeHidden();
+  expect(
+    await page.evaluate(() => localStorage.getItem("wordnifty-analytics-v1")),
+  ).toBe("deny");
+  expect(requests).toEqual([]);
+  await page
+    .getByRole("button", { name: "Privacy preferences", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Allow analytics", exact: true })
+    .click();
+  await expect.poll(() => requests.length).toBe(1);
+  expect(requests[0]).toBe(
+    `https://www.googletagmanager.com/gtag/js?id=${measurementId}`,
+  );
+  const configured = (await commands(page)).find(
+    (entry) => entry[0] === "config",
+  );
+  expect(configured?.[1]).toBe(measurementId);
+  expect(configured?.[2]).toMatchObject({
+    send_page_view: false,
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+  });
+  expect(await events(page, "page_view")).toHaveLength(1);
+  const pageView = (await events(page, "page_view"))[0][2] as Record<
+    string,
+    unknown
+  >;
+  expect(pageView.page_location).toBe(
+    "http://127.0.0.1:4321/word-unscrambler/",
+  );
+  expect(String(pageView.page_referrer)).not.toMatch(/[?#]/);
+  expect(JSON.stringify(await commands(page))).not.toContain(
+    "PRIVATE_REFERRER",
+  );
+  expect(JSON.stringify(await commands(page))).not.toContain("letters=");
+  expect(await events(page, "tool_search")).toEqual([]);
+});
+
+test("tool events contain only allowed aggregates and do not count sorting twice", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/word-finder/#private=PRIVATE_FRAGMENT");
+  await page
+    .getByRole("button", { name: "Allow analytics", exact: true })
+    .click();
+  await page.getByLabel("Your pattern").fill("C?T");
+  await expect(
+    page.getByRole("button", { name: "Copy CAT", exact: true }),
+  ).toBeVisible();
+  expect(await events(page, "tool_search")).toHaveLength(1);
+  expect((await events(page, "tool_search"))[0][2]).toMatchObject({
+    tool_name: "word-finder",
+    result_group: "2_to_10",
+  });
+  await page.getByLabel("Sort results", { exact: true }).selectOption("alpha");
+  await expect(page.locator(".result-panel")).toHaveAttribute(
+    "aria-busy",
+    "false",
+  );
+  expect(await events(page, "tool_search")).toHaveLength(1);
+  await page.getByRole("button", { name: "Copy CAT", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("CAT copied.");
+  await page.getByRole("button", { name: "Copy all", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText(
+    "All matching words copied.",
+  );
+  const copied = (await events(page, "tool_copy")).map((entry) => entry[2]);
+  expect(copied).toHaveLength(2);
+  expect(copied[0]).toMatchObject({ copy_type: "single", copy_group: "1" });
+  expect(copied[1]).toMatchObject({ copy_type: "all", copy_group: "2_to_10" });
+  await page.getByLabel("Your pattern").fill("ZZZZZ");
+  await expect(page.locator(".result-title")).toHaveText("0 words found");
+  expect(await events(page, "tool_search")).toHaveLength(2);
+  expect(await events(page, "tool_no_results")).toHaveLength(1);
+  for (const entry of (await commands(page)).filter(
+    (entry) => entry[0] === "event" && entry[1] !== "page_view",
+  )) {
+    const parameters = entry[2] as Record<string, unknown>;
+    expect(
+      Object.keys(parameters).every((key) =>
+        [
+          "page_location",
+          "page_referrer",
+          "send_to",
+          "tool_name",
+          "result_group",
+          "copy_type",
+          "copy_group",
+        ].includes(key),
+      ),
+    ).toBe(true);
+    expect(parameters.page_location).toBe("http://127.0.0.1:4321/word-finder/");
+  }
+  const payload = JSON.stringify(await commands(page));
+  for (const value of ["C?T", "ZZZZZ", "CAT", "PRIVATE_FRAGMENT"])
+    expect(payload).not.toContain(value);
+});
+
+test("stored consent loads once and withdrawing removes analytics cookies and requests", async ({
+  page,
+  context,
+}) => {
+  await context.addInitScript(() => {
+    if (!localStorage.getItem("wordnifty-analytics-v1"))
+      localStorage.setItem("wordnifty-analytics-v1", "allow");
+  });
+  const tags: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("googletagmanager.com/gtag/js"))
+      tags.push(request.url());
+  });
+  await page.goto("/");
+  await expect(page.locator("#wordnifty-ga")).toHaveCount(1);
+  await expect(page.locator(".consent-banner")).toBeHidden();
+  await page
+    .getByRole("button", { name: "Privacy preferences", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Allow analytics", exact: true })
+    .click();
+  expect(await events(page, "page_view")).toHaveLength(1);
+  expect(tags).toHaveLength(1);
+  await context.addCookies([
+    { name: "_ga", value: "test-client", domain: "127.0.0.1", path: "/" },
+    {
+      name: "_ga_Q7MFDDPF03",
+      value: "test-session",
+      domain: "127.0.0.1",
+      path: "/",
+    },
+    { name: "wordnifty-test", value: "retain", domain: "127.0.0.1", path: "/" },
+  ]);
+  await page
+    .getByRole("button", { name: "Privacy preferences", exact: true })
+    .click();
+  await Promise.all([
+    page.waitForEvent("load"),
+    page.getByRole("button", { name: "Decline", exact: true }).click(),
+  ]);
+  await expect(page.locator("#wordnifty-ga")).toHaveCount(0);
+  expect(
+    await page.evaluate(() => localStorage.getItem("wordnifty-analytics-v1")),
+  ).toBe("deny");
+  expect(
+    (await context.cookies()).filter((cookie) =>
+      /^_ga(?:_|$)/.test(cookie.name),
+    ),
+  ).toEqual([]);
+  expect(
+    (await context.cookies()).some(
+      (cookie) => cookie.name === "wordnifty-test",
+    ),
+  ).toBe(true);
+  expect(tags).toHaveLength(1);
+  expect(await commands(page)).toEqual([]);
+  expect(
+    await page.evaluate((id) => window[`ga-disable-${id}`], measurementId),
+  ).toBe(true);
+});

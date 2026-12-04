@@ -56,13 +56,13 @@ Cloudflare Pages 的 _redirects 文件支持路径规则。域名级规则应由
 3. 提交 https://wordnifty.com/sitemap.xml，检查首页和工具页的 URL Inspection、抓取状态、canonical 和索引情况。
 4. 后续按实际查询与页面的展示、点击和索引数据调整内容。Semrush 数据是估计，Search Console 提供本站的实际搜索表现。
 
-## 可选 Google Analytics 4
+## Google Analytics 4
 
-1. 创建真实 GA4 Web stream，将 Measurement ID 填入 PUBLIC_GA_ID。
-2. 更新隐私政策内容并重新部署。
-3. 站点只在用户点击 Allow analytics 后加载 gtag。用户可以在页脚 Privacy preferences 中调整选择。
-4. page_location 只发送 origin 和 pathname，排除 query 和 fragment。当前没有发送工具输入或自定义猜词事件。
-5. 部署后通过浏览器网络面板和 GA4 调试功能确认拒绝、接受和撤回选择的行为。
+1. 已接入用户提供的公开衡量 ID `G-Q7MFDDPF03`，可用 PUBLIC_GA_ID 覆盖。显式设置为空可禁用分析。
+2. GA4 网站数据流的增强型衡量保持关闭，由站点发送 page_view、tool_search、tool_no_results、tool_copy。
+3. 站点只在访客允许后加载 gtag。访客可以在页脚 Privacy preferences 调整选择；撤回会停用、清理可访问的第一方 GA Cookie 并重新加载。
+4. 页面与来源网址去除 query 和 fragment。工具事件只包含工具类型、数量区间和复制类型，不发送输入或猜测内容。隐私政策已更新。
+5. 部署后检查网络请求，并在用户自己的 GA4 实时报告中确认接收。事件定义、自定义维度与测试范围见 [GA4 接入说明](ANALYTICS.md)。
 
 ## 可选 Google AdSense
 

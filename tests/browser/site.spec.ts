@@ -2,6 +2,16 @@ import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import wordListPath from "word-list";
 
+// Functional tests do not send test traffic to the production GA4 property.
+// Consent and analytics are exercised separately with a stubbed Google tag.
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => {
+    try {
+      localStorage.setItem("wordnifty-analytics-v1", "deny");
+    } catch {}
+  });
+});
+
 const routes = [
   "/",
   "/tools/",
