@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import wordListPath from "word-list";
 
 // Functional tests do not send test traffic to the production GA4 property.
@@ -234,6 +234,86 @@ test("finder updates live and combines filters", async ({ page }) => {
   await page.getByLabel("Word length", { exact: true }).fill("5");
   await expect(page.getByRole("status")).toContainText(
     "Pattern length must agree",
+  );
+});
+
+test("worker skips matching queries superseded during a shard download", async ({
+  page,
+}) => {
+  let release: () => void = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/dictionary/words-5-*.json", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/");
+  const file = readdirSync("dist/_astro").find((name) =>
+    /^search\.worker-.*\.js$/.test(name),
+  )!;
+  const fiveRequested = page.waitForRequest(/\/dictionary\/words-5-/);
+  await page.evaluate((url) => {
+    const worker = new Worker(url);
+    const responses: { id: number; words: string[] }[] = [];
+    const state = window as unknown as {
+      workerProbe: Worker;
+      workerResponses: typeof responses;
+    };
+    state.workerProbe = worker;
+    state.workerResponses = responses;
+    worker.onmessage = (event) => responses.push(event.data);
+    worker.postMessage({
+      id: 1,
+      tool: "word-finder",
+      input: "",
+      filters: { min: 5, max: 5, starts: "A" },
+      rounds: [],
+    });
+  }, `/_astro/${file}`);
+  await fiveRequested;
+  await page.evaluate(() =>
+    (window as unknown as { workerProbe: Worker }).workerProbe.postMessage({
+      id: 2,
+      tool: "word-finder",
+      input: "C?T",
+      filters: {},
+      rounds: [],
+    }),
+  );
+  await page.waitForFunction(() =>
+    (
+      window as unknown as { workerResponses: { id: number }[] }
+    ).workerResponses.some((entry) => entry.id === 2),
+  );
+  await page.evaluate(() =>
+    (window as unknown as { workerProbe: Worker }).workerProbe.postMessage({
+      id: 3,
+      tool: "word-finder",
+      input: "APPLE",
+      filters: {},
+      rounds: [],
+    }),
+  );
+  release();
+  await page.waitForFunction(() =>
+    (
+      window as unknown as { workerResponses: { id: number }[] }
+    ).workerResponses.some((entry) => entry.id === 3),
+  );
+  const responses = await page.evaluate(
+    () =>
+      (
+        window as unknown as {
+          workerResponses: { id: number; words: string[] }[];
+        }
+      ).workerResponses,
+  );
+  expect(responses.map((entry) => entry.id)).toEqual([2, 3]);
+  expect(responses[0].words).toEqual(["cat", "cit", "cot", "cut"]);
+  expect(responses[1].words).toEqual(["apple"]);
+  await page.evaluate(() =>
+    (window as unknown as { workerProbe: Worker }).workerProbe.terminate(),
   );
 });
 

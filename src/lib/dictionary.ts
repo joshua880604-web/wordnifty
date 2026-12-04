@@ -8,7 +8,7 @@ export const signature = (word: string) => [...word].sort().join("");
 export class Dictionary {
   readonly byLength = new Map<number, string[]>();
   private letters = new Map<number, Map<string, Set<string>>>();
-  private positions = new Map<number, Map<string, Set<string>>>();
+  private positions = new Map<number, Map<number, Map<string, Set<string>>>>();
   private anagrams = new Map<number, Map<string, string[]>>();
   private tries = new Map<number, TrieNode>();
 
@@ -48,36 +48,48 @@ export class Dictionary {
   }
 
   withLetter(length: number, letter: string): Set<string> {
+    if (!/^[a-z]$/.test(letter)) return new Set();
     if (!this.letters.has(length)) {
-      const index = new Map<string, Set<string>>();
-      for (const word of this.byLength.get(length) ?? []) {
-        for (const character of new Set(word)) {
-          const posting = index.get(character) ?? new Set<string>();
-          posting.add(word);
-          index.set(character, posting);
-        }
-      }
-      this.letters.set(length, index);
+      this.letters.set(length, new Map());
     }
-    return this.letters.get(length)!.get(letter) ?? new Set();
+    const index = this.letters.get(length)!;
+    if (!index.has(letter)) {
+      index.set(
+        letter,
+        new Set(
+          (this.byLength.get(length) ?? []).filter((word) =>
+            word.includes(letter),
+          ),
+        ),
+      );
+    }
+    return index.get(letter)!;
   }
 
   atPosition(length: number, position: number, letter: string): Set<string> {
+    if (
+      !Number.isInteger(position) ||
+      position < 0 ||
+      position >= length ||
+      !/^[a-z]$/.test(letter)
+    )
+      return new Set();
     if (!this.positions.has(length)) {
+      this.positions.set(length, new Map());
+    }
+    const columns = this.positions.get(length)!;
+    if (!columns.has(position)) {
+      // A prefix or suffix query needs only its requested columns.
       const index = new Map<string, Set<string>>();
       for (const word of this.byLength.get(length) ?? []) {
-        for (let i = 0; i < length; i++) {
-          const key = `${i}:${word[i]}`;
-          const posting = index.get(key) ?? new Set<string>();
-          posting.add(word);
-          index.set(key, posting);
-        }
+        const character = word[position];
+        const posting = index.get(character) ?? new Set<string>();
+        posting.add(word);
+        index.set(character, posting);
       }
-      this.positions.set(length, index);
+      columns.set(position, index);
     }
-    return (
-      this.positions.get(length)!.get(`${position}:${letter}`) ?? new Set()
-    );
+    return columns.get(position)!.get(letter) ?? new Set();
   }
 
   trie(length: number): TrieNode {

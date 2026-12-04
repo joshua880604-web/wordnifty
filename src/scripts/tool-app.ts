@@ -126,7 +126,7 @@ if (app) {
       }
       results.replaceChildren();
       visible = 0;
-      heading.textContent = `${words.length.toLocaleString("en")} ${tool === "five-letter-word-helper" ? "candidates" : words.length === 1 ? "word found" : "words found"}`;
+      heading.textContent = `${words.length.toLocaleString("en")} ${tool === "five-letter-word-helper" ? (words.length === 1 ? "candidate" : "candidates") : words.length === 1 ? "word found" : "words found"}`;
       status.textContent = words.length
         ? "Click any word to copy it. All results match your current clues."
         : "No matches. Check your letters or try relaxing a filter.";

@@ -135,7 +135,7 @@ const example =
               </span>
             </>
           </div>
-          <div class="rounds" aria-label="Guess rounds" />
+          <div class="rounds" role="group" aria-label="Guess rounds" />
         </>
       ) : (
         !anagram && (
@@ -289,7 +289,7 @@ const example =
           : "Enter your letters above and see what you can discover."
       }
     </p>
-    <div class="word-results" aria-label="Matching words"></div>
+    <div class="word-results" role="group" aria-label="Matching words"></div>
     <button class="button secondary more-results" type="button" hidden
       >Show more words</button
     >

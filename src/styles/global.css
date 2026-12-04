@@ -4,7 +4,7 @@
   --mint-light: #e9f8f1;
   --bg: #f7f8fa;
   --text: #334155;
-  --muted: #64748b;
+  --muted: #59677a;
   --line: #e3e8ed;
   --white: #fff;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
@@ -478,11 +478,11 @@ p {
 }
 .tool-icon.word-finder {
   background: #edf3fc;
-  color: #47729d;
+  color: #365e86;
 }
 .tool-icon.five-letter-word-helper {
   background: #fbf2e5;
-  color: #94672d;
+  color: #7f5724;
   font-size: 11px;
   letter-spacing: 1px;
 }
@@ -557,7 +557,7 @@ p {
 }
 .art-caption {
   font-size: 10px;
-  color: #60776a;
+  color: #4e6558;
   margin-top: 21px;
 }
 .featured-copy h2 {

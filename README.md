@@ -32,6 +32,7 @@ npm run dev
 npm test
 npm run build
 npm run test:e2e
+npm run benchmark:search
 npm run preview
 ```
 
@@ -88,4 +89,4 @@ www 到非 www 的域名规范化通过 Cloudflare 域名的 Redirect Rules 设�
 
 联系页使用用户提供的公开邮箱 joshua880604@gmail.com，可通过 PUBLIC_CONTACT_EMAIL 覆盖。GA4 默认使用用户提供的 G-Q7MFDDPF03，仅在访客允许后加载并发送经过筛选的页面和工具事件；PUBLIC_GA_ID 可覆盖，显式设置为空可禁用。Search Console 和 AdSense 使用 .env.example 中的配置入口，广告当前未启用。详情见 [GA4 接入说明](docs/ANALYTICS.md)。
 
-详细上线步骤见 [部署说明](docs/DEPLOYMENT.md)，词库出处见 [词库与许可](docs/DICTIONARY.md)，实际验证结果见 [测试报告](docs/TEST-REPORT.md)，本轮关键词取舍与后续观察见 [SEO 优化说明](docs/SEO-OPTIMIZATION.md)。
+详细上线步骤见 [部署说明](docs/DEPLOYMENT.md)，词库出处见 [词库与许可](docs/DICTIONARY.md)，实际验证结果见 [测试报告](docs/TEST-REPORT.md)，测量条件与查词基准见 [性能说明](docs/PERFORMANCE.md)，本轮关键词取舍与后续观察见 [SEO 优化说明](docs/SEO-OPTIMIZATION.md)。

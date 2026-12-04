@@ -12,6 +12,7 @@
     "preview": "astro preview --host 0.0.0.0",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "benchmark:search": "node --expose-gc scripts/benchmark-search.mjs",
     "check": "astro check",
     "predev": "node scripts/prepare-dictionary.mjs"
   },

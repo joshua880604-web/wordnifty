@@ -251,6 +251,33 @@ describe("Five-Letter Word Helper", () => {
 });
 
 describe("Shared source and indexes", () => {
+  it("keeps position columns and letter lookups independent, including cached misses", () => {
+    const local = new Dictionary(["apple", "ample", "abbey", "bobby", "eerie"]);
+    expect([...local.atPosition(5, 0, "a")]).toEqual([
+      "abbey",
+      "ample",
+      "apple",
+    ]);
+    expect([...local.atPosition(5, 4, "e")]).toEqual([
+      "ample",
+      "apple",
+      "eerie",
+    ]);
+    expect([...local.withLetter(5, "b")]).toEqual(["abbey", "bobby"]);
+    expect([...local.withLetter(5, "e")]).toEqual([
+      "abbey",
+      "ample",
+      "apple",
+      "eerie",
+    ]);
+    expect([...local.withLetter(5, "z")]).toEqual([]);
+    expect([...local.withLetter(5, "")]).toEqual([]);
+    expect([...local.withLetter(5, "ab")]).toEqual([]);
+    local.add(5, ["zebra"]);
+    expect([...local.withLetter(5, "z")]).toEqual(["zebra"]);
+    expect([...local.atPosition(5, 0, "z")]).toEqual(["zebra"]);
+    expect([...local.atPosition(5, 4, "e")]).toEqual([]);
+  });
   it("rebuilds indexes after a length bucket is refreshed", () => {
     const local = new Dictionary(["cat"]);
     expect(anagram(local, "tac")).toEqual(["cat"]);

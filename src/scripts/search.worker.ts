@@ -14,6 +14,7 @@ type Manifest = {
 const dictionary = new Dictionary();
 const loading = new Map<number, Promise<void>>();
 let manifestPromise: Promise<Manifest> | undefined;
+let latestRequest = 0;
 function getManifest() {
   manifestPromise ??= fetch("/dictionary/manifest.json")
     .then((response) => {
@@ -74,6 +75,7 @@ self.onmessage = async (
   }>,
 ) => {
   const { id, tool, input, filters, rounds } = event.data;
+  latestRequest = id;
   try {
     const normalized = validateFilters(filters);
     const value = letters(input, tool !== "anagram-solver");
@@ -94,6 +96,7 @@ self.onmessage = async (
         "Pattern length must agree with the selected word length.",
       );
     const manifest = await getManifest();
+    if (id !== latestRequest) return;
     const lengths = Object.keys(manifest.files)
       .map(Number)
       .filter((length) => {
@@ -110,6 +113,8 @@ self.onmessage = async (
         );
       });
     await Promise.all(lengths.map((length) => load(length, manifest)));
+    // A newer query can arrive while a dictionary shard is downloading.
+    if (id !== latestRequest) return;
     let words: string[];
     if (tool === "word-unscrambler")
       words = unscramble(dictionary, input, filters);
@@ -120,6 +125,7 @@ self.onmessage = async (
     else words = fiveLetterHelper(dictionary, rounds);
     self.postMessage({ id, words, total: manifest.count });
   } catch (error) {
+    if (id !== latestRequest) return;
     self.postMessage({
       id,
       error:
