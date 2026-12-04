@@ -1993,10 +1993,12 @@ p {
   border: 1px solid var(--line);
   border-radius: 10px;
 }
+.word-collection-card h3,
 .word-collection-card h4 {
   font-size: 19px;
   margin: 0 0 12px;
 }
+.word-collection-card h3 a,
 .word-collection-card h4 a {
   text-decoration: none;
 }
@@ -2145,9 +2147,217 @@ p {
   font-size: 13px;
   letter-spacing: 0.6px;
 }
+.guide-directory {
+  padding-bottom: 50px;
+}
+.guide-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.guide-comparison {
+  padding-bottom: 65px;
+}
+.guide-comparison > p {
+  max-width: 850px;
+  font-size: 14px;
+  line-height: 1.9;
+}
+.guide-page {
+  padding-block: 42px 70px;
+}
+.guide-intro {
+  max-width: 850px;
+  padding-bottom: 38px;
+}
+.guide-intro h1 {
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  margin-bottom: 20px;
+}
+.guide-intro > p:not(.eyebrow) {
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.9;
+}
+.guide-tool-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font-size: 13px;
+}
+.guide-tool-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.guide-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 235px;
+  gap: 50px;
+  align-items: start;
+}
+.guide-contents {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 20px;
+  padding: 20px;
+  background: #f3f8f5;
+  border: 1px solid #dbe4df;
+  border-radius: 9px;
+}
+.guide-contents h2 {
+  font-size: 15px;
+  margin: 0 0 12px;
+}
+.guide-contents nav {
+  display: grid;
+  gap: 4px;
+}
+.guide-contents a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.guide-index-link {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #dbe4df;
+}
+.guide-copy {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+.guide-copy section {
+  scroll-margin-top: 24px;
+}
+.guide-copy h2 {
+  font-size: 26px;
+  margin: 38px 0 16px;
+}
+.guide-copy section:first-child h2 {
+  margin-top: 0;
+}
+.guide-copy p,
+.guide-copy li {
+  font-size: 15px;
+  line-height: 1.9;
+}
+.guide-copy ul,
+.guide-copy ol {
+  padding-left: 22px;
+}
+.guide-copy li {
+  margin-bottom: 12px;
+}
+.guide-example-link {
+  margin: 8px 12px 14px 0;
+  white-space: normal;
+  text-align: left;
+}
+.guide-table-wrap {
+  overflow-x: auto;
+  margin-block: 24px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.guide-table-wrap table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.guide-table-wrap th,
+.guide-table-wrap td {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.guide-table-wrap th {
+  background: #f3f8f5;
+  font-size: 12px;
+}
+.guide-table-wrap tr:last-child td {
+  border-bottom: 0;
+}
+.feedback-example {
+  margin: 26px 0;
+  padding: 20px;
+  border: 1px solid #dbe4df;
+  border-radius: 9px;
+  background: #f7faf8;
+}
+.feedback-example figcaption {
+  font-size: 13px;
+  line-height: 1.8;
+}
+.guide-copy .feedback-example-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+.guide-copy .feedback-example-tiles li {
+  margin: 0;
+}
+.feedback-example-letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  border-radius: 5px;
+  font-size: 22px;
+  font-weight: 700;
+}
+.feedback-example-letter.green {
+  background: #2f704f;
+  color: #fff;
+}
+.feedback-example-letter.yellow {
+  background: #ecd480;
+  color: #372f13;
+}
+.feedback-example-letter.gray {
+  background: #e1e6e4;
+  color: #38453e;
+}
+.feedback-example-label {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  text-align: center;
+  text-transform: capitalize;
+}
+.guide-related {
+  margin-top: 55px;
+  padding-top: 35px;
+  border-top: 1px solid var(--line);
+}
 @media (max-width: 780px) {
   .word-collection-grid {
     grid-template-columns: 1fr;
+  }
+  .guide-card-grid,
+  .guide-layout {
+    grid-template-columns: 1fr;
+  }
+  .guide-layout {
+    gap: 30px;
+  }
+  .guide-contents {
+    grid-column: 1;
+    grid-row: 1;
+    position: static;
+  }
+  .guide-copy {
+    grid-row: 2;
   }
 }
 @media (max-width: 520px) {

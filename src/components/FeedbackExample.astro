@@ -1,0 +1,31 @@
+---
+import { scoreGuess } from "../lib/five-letter-helper";
+interface Props {
+  answer: string;
+  guess: string;
+}
+const { answer, guess } = Astro.props;
+const feedback = scoreGuess(answer.toLowerCase(), guess.toLowerCase());
+---
+
+<figure class="feedback-example">
+  <figcaption>
+    Guess <strong>{guess.toUpperCase()}</strong> against the example answer <strong
+      >{answer.toUpperCase()}</strong>
+  </figcaption>
+  <ol
+    class="feedback-example-tiles"
+    aria-label={`${guess.toUpperCase()} feedback`}
+  >
+    {
+      [...guess.toUpperCase()].map((letter, index) => (
+        <li>
+          <span class:list={["feedback-example-letter", feedback[index]]}>
+            {letter}
+          </span>
+          <span class="feedback-example-label">{feedback[index]}</span>
+        </li>
+      ))
+    }
+  </ol>
+</figure>

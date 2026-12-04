@@ -1,0 +1,74 @@
+---
+import Layout from "./Layout.astro";
+import { guides, getGuide } from "../data/guides";
+import { tools } from "../data/tools";
+interface Props {
+  slug: string;
+}
+const guide = getGuide(Astro.props.slug);
+const related = guides.filter((entry) => entry.slug !== guide.slug);
+---
+
+<Layout
+  title={`${guide.title} | WordNifty`}
+  description={guide.description}
+  breadcrumb={guide.title}
+  parentBreadcrumb={{ name: "Guides", path: "/guides/" }}
+  schema={{
+    "@type": "TechArticle",
+    headline: guide.title,
+    description: guide.description,
+    mainEntityOfPage: new URL(Astro.url.pathname, Astro.site).href,
+    author: {
+      "@type": "Organization",
+      name: "WordNifty",
+      url: "https://wordnifty.com/",
+    },
+  }}
+>
+  <article class="container guide-page">
+    <header class="guide-intro">
+      <p class="eyebrow">WORDNIFTY GUIDES</p>
+      <h1>{guide.title}</h1>
+      <p>{guide.summary}</p>
+      <nav class="guide-tool-links" aria-label="Tools used in this guide">
+        {
+          tools
+            .filter((tool) => guide.tools.includes(tool.slug))
+            .map((tool) => <a href={`/${tool.slug}/`}>{tool.name} →</a>)
+        }
+      </nav>
+    </header>
+    <div class="guide-layout">
+      <aside class="guide-contents">
+        <h2>On this page</h2>
+        <nav aria-label="On this page">
+          {
+            guide.sections.map((section) => (
+              <a href={`#${section.id}`}>{section.label}</a>
+            ))
+          }
+        </nav>
+        <a class="guide-index-link" href="/guides/">All word puzzle guides →</a>
+      </aside>
+      <div class="guide-copy"><slot /></div>
+    </div>
+    <section class="guide-related" aria-labelledby="related-guides-heading">
+      <h2 id="related-guides-heading">Keep learning</h2>
+      <div class="word-collection-grid">
+        {
+          related.map((entry) => (
+            <article class="word-collection-card">
+              <>
+                <h3>
+                  <a href={`/guides/${entry.slug}/`}>{entry.title} →</a>
+                </h3>
+                <p>{entry.summary}</p>
+              </>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+  </article>
+</Layout>

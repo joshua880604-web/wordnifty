@@ -13,6 +13,10 @@ const routes = [
   "/5-letter-words-starting-with-s/",
   "/5-letter-words-ending-in-e/",
   "/5-letter-words-ending-in-er/",
+  "/guides/",
+  "/guides/how-to-unscramble-words/",
+  "/guides/word-finder-patterns-and-filters/",
+  "/guides/repeated-letters-and-color-clues/",
   "/five-letter-word-helper/",
   "/about/",
   "/contact/",
@@ -75,12 +79,37 @@ test("pages, metadata, internal links, structured data, and sitemap", async ({
           .getByRole("link", { name: "5 Letter Words", exact: true }),
       ).toHaveAttribute("href", "/5-letter-words/");
     }
+    if (route.startsWith("/guides/") && route !== "/guides/") {
+      expect(
+        structured["@graph"].some(
+          (node: Record<string, unknown>) => node["@type"] === "TechArticle",
+        ),
+      ).toBe(true);
+      const breadcrumb = structured["@graph"].find(
+        (node: Record<string, unknown>) => node["@type"] === "BreadcrumbList",
+      );
+      expect(
+        breadcrumb.itemListElement.map((item: { item: string }) => item.item),
+      ).toEqual([
+        "https://wordnifty.com/",
+        "https://wordnifty.com/guides/",
+        `https://wordnifty.com${route}`,
+      ]);
+      for (const href of await page
+        .getByRole("navigation", { name: "On this page", exact: true })
+        .locator("a")
+        .evaluateAll((links) =>
+          links.map((link) => link.getAttribute("href")!),
+        ))
+        await expect(page.locator(href)).toHaveCount(1);
+    }
     if (
-      route.includes("solver") ||
-      route.includes("finder") ||
-      route.includes("helper") ||
-      route.includes("unscrambler") ||
-      route.startsWith("/5-letter-words")
+      !route.startsWith("/guides/") &&
+      (route.includes("solver") ||
+        route.includes("finder") ||
+        route.includes("helper") ||
+        route.includes("unscrambler") ||
+        route.startsWith("/5-letter-words"))
     ) {
       expect(
         structured["@graph"].some(
@@ -418,6 +447,174 @@ test("five-letter navigation connects categories, collections, and the finder", 
   await expect(page.locator(".result-title")).toHaveText("1,219 words found");
 });
 
+test("unscrambling guide loads tile, blank, and exact-anagram examples", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("navigation", { name: "Main navigation", exact: true })
+    .getByRole("link", { name: "Guides", exact: true })
+    .click();
+  await page
+    .getByRole("link", { name: "How to Unscramble Words →", exact: true })
+    .click();
+  await page
+    .getByRole("link", {
+      name: "Try BOOK with three- to four-letter results",
+      exact: true,
+    })
+    .click();
+  await expect(page).toHaveURL(/word-unscrambler\/#example=book-tiles$/);
+  await expect(page.getByLabel("Your letters", { exact: true })).toHaveValue(
+    "BOOK",
+  );
+  await expect(
+    page.getByRole("button", { name: "Copy BOO", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "How to Unscramble Words →", exact: true })
+    .click();
+  await page
+    .getByRole("link", { name: "Try CT? with the C-to-T filters", exact: true })
+    .click();
+  await expect(page.getByLabel("Your letters", { exact: true })).toHaveValue(
+    "CT?",
+  );
+  await expect(page.locator(".result-title")).toHaveText("4 words found");
+  expect(await page.locator(".word-chip").allTextContents()).toEqual([
+    "CAT",
+    "CIT",
+    "COT",
+    "CUT",
+  ]);
+  await page
+    .getByRole("link", { name: "How to Unscramble Words →", exact: true })
+    .click();
+  await page
+    .getByRole("link", { name: "Try exact LISTEN anagrams", exact: true })
+    .click();
+  await expect(page).toHaveURL(/anagram-solver\/#example=listen-anagrams$/);
+  await expect(
+    page.getByRole("button", { name: "Copy SILENT", exact: true }),
+  ).toBeVisible();
+});
+
+test("pattern guide examples load positions and replace filters on hash changes", async ({
+  page,
+}) => {
+  await page.goto("/guides/word-finder-patterns-and-filters/");
+  await page
+    .getByRole("link", { name: "Try the C?T pattern", exact: true })
+    .click();
+  await expect(page.getByLabel("Your pattern")).toHaveValue("C?T");
+  await expect(
+    page.getByRole("button", { name: "Copy CAT", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", {
+      name: "Word Finder Patterns and Filters →",
+      exact: true,
+    })
+    .click();
+  await page
+    .getByRole("link", {
+      name: "Try A and B in any order",
+      exact: true,
+    })
+    .click();
+  await expect(page.getByLabel("Word length", { exact: true })).toHaveValue(
+    "5",
+  );
+  await expect(
+    page.getByLabel("Contains letters", { exact: true }),
+  ).toHaveValue("AB");
+  await expect(page.locator(".result-title")).toHaveText("601 words found");
+  await expect(
+    page.getByRole("button", { name: "Copy BAKER", exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Starts with", { exact: true }).fill("A");
+  await page.goto("/word-finder/#example=contains-sequence");
+  await expect(page.getByLabel("Starts with", { exact: true })).toHaveValue("");
+  await expect(
+    page.getByLabel("Contains letters", { exact: true }),
+  ).toHaveValue("");
+  await expect(
+    page.getByLabel("Contains sequence", { exact: true }),
+  ).toHaveValue("AB");
+  await expect(page.locator(".result-title")).toHaveText("155 words found");
+  await expect(
+    page.getByRole("button", { name: "Copy CABLE", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Copy BAKER", exact: true }),
+  ).toHaveCount(0);
+});
+
+test("color guide examples keep feedback labels and editable rounds consistent", async ({
+  page,
+}) => {
+  await page.goto("/guides/repeated-letters-and-color-clues/");
+  expect(
+    await page.locator(".feedback-example-label").allTextContents(),
+  ).toEqual([
+    "green",
+    "yellow",
+    "gray",
+    "gray",
+    "green",
+    "yellow",
+    "yellow",
+    "green",
+    "yellow",
+    "gray",
+  ]);
+  await page
+    .getByRole("link", { name: "Load the ALLEE feedback example", exact: true })
+    .click();
+  await expect(page.locator(".guess-round")).toHaveCount(1);
+  await expect(
+    page.getByRole("button", { name: "Copy APPLE", exact: true }),
+  ).toBeVisible();
+  await page.locator(".feedback-tile").first().click();
+  await expect(
+    page.getByRole("button", { name: "Copy APPLE", exact: true }),
+  ).toHaveCount(0);
+  await page.goto("/five-letter-word-helper/#example=two-round-clues");
+  await expect(page.locator(".guess-round")).toHaveCount(2);
+  await expect(page.locator(".feedback-tile").first()).toHaveClass(/green/);
+  await expect(page.locator(".feedback-tile").nth(7)).toHaveClass(/green/);
+  await expect(
+    page.getByRole("button", { name: "Copy APPLE", exact: true }),
+  ).toBeVisible();
+  await page.goto("/five-letter-word-helper/#example=repeated-letter-clues");
+  await expect(page.locator(".guess-round")).toHaveCount(1);
+  await expect(page.locator(".feedback-tile").first()).toHaveClass(/green/);
+  await page
+    .getByRole("button", { name: "Reset all rounds", exact: true })
+    .click();
+  await expect(page.locator(".guess-round")).toHaveCount(0);
+  await expect(page.locator(".word-chip")).toHaveCount(0);
+});
+
+test("example fragments ignore unknown IDs, other tools, and conflicting fixed lengths", async ({
+  page,
+}) => {
+  await page.goto("/anagram-solver/#example=blank-tile");
+  await expect(page.getByLabel("Your letters", { exact: true })).toHaveValue(
+    "",
+  );
+  await expect(page.locator(".word-chip")).toHaveCount(0);
+  await page.goto("/word-finder/#example=__proto__");
+  await expect(page.getByLabel("Your pattern")).toHaveValue("");
+  await expect(page.locator(".word-chip")).toHaveCount(0);
+  await page.goto("/5-letter-words/#example=known-positions");
+  await expect(page.getByLabel("Your pattern")).toHaveValue("");
+  await expect(page.getByLabel("Word length", { exact: true })).toHaveValue(
+    "5",
+  );
+  await expect(page.locator(".result-title")).toHaveText("12,578 words found");
+});
+
 test("multi-round colored clues handle duplicates and reset", async ({
   page,
 }) => {
@@ -462,6 +659,10 @@ for (const width of [360, 768, 820, 1024, 1280]) {
       "/5-letter-words-starting-with-s/",
       "/5-letter-words-ending-in-e/",
       "/5-letter-words-ending-in-er/",
+      "/guides/",
+      "/guides/how-to-unscramble-words/",
+      "/guides/word-finder-patterns-and-filters/",
+      "/guides/repeated-letters-and-color-clues/",
     ]) {
       await page.goto(route);
       expect(

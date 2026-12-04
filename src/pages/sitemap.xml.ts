@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { tools } from "../data/tools";
 import { fiveLetterCollections } from "../data/five-letter-collections";
+import { guides } from "../data/guides";
 export const GET: APIRoute = () => {
   const paths = [
     "",
@@ -8,6 +9,8 @@ export const GET: APIRoute = () => {
     ...tools.map((tool) => tool.slug),
     "5-letter-words",
     ...fiveLetterCollections.map((collection) => collection.slug),
+    "guides",
+    ...guides.map((guide) => `guides/${guide.slug}`),
     "about",
     "contact",
     "dictionary",

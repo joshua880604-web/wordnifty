@@ -2,6 +2,7 @@ import SearchWorker from "./search.worker?worker";
 import type { ToolSlug } from "../data/tools";
 import type { Round, Feedback } from "../lib/five-letter-helper";
 import type { Filters } from "../lib/filters";
+import { searchExamples } from "../data/search-examples";
 
 const app = document.querySelector<HTMLElement>(".tool-app");
 if (app) {
@@ -275,8 +276,72 @@ if (app) {
         if (!root.contains(button)) input.focus();
       });
     });
-  if (root.dataset.fixedLength) search();
-  if (tool === "word-unscrambler") {
+  function loadSearchExample() {
+    const id = new URLSearchParams(location.hash.slice(1)).get("example");
+    const example = searchExamples.find(
+      (entry) => entry.id === id && entry.tool === tool,
+    );
+    if (!example) return false;
+    const fixedLength = Number(root.dataset.fixedLength);
+    if (
+      fixedLength &&
+      ((example.input && example.input.length !== fixedLength) ||
+        (example.filters?.min !== undefined &&
+          example.filters.min !== fixedLength) ||
+        (example.filters?.max !== undefined &&
+          example.filters.max !== fixedLength))
+    )
+      return false;
+    clearTimeout(timer);
+    form.reset();
+    for (const name of [
+      "letters",
+      "min",
+      "max",
+      "starts",
+      "ends",
+      "contains",
+      "sequence",
+      "excludes",
+    ]) {
+      const control = form.elements.namedItem(name);
+      if (control instanceof HTMLInputElement) control.value = "";
+    }
+    input.value = example.input ?? "";
+    for (const name of [
+      "min",
+      "max",
+      "starts",
+      "ends",
+      "contains",
+      "sequence",
+      "excludes",
+    ] as const) {
+      const control = form.elements.namedItem(name);
+      const value = example.filters?.[name];
+      if (control instanceof HTMLInputElement && value !== undefined)
+        control.value = String(value);
+    }
+    const length = form.elements.namedItem("length");
+    if (
+      length instanceof HTMLInputElement &&
+      example.filters?.min !== undefined &&
+      example.filters.min === example.filters.max
+    )
+      length.value = String(example.filters.min);
+    sort.value = example.filters?.sort ?? "length";
+    rounds = (example.rounds ?? []).map((round) => ({
+      guess: round.guess,
+      feedback: [...round.feedback],
+    }));
+    if (tool === "five-letter-word-helper") renderRounds();
+    search();
+    return true;
+  }
+  const loadedExample = loadSearchExample();
+  window.addEventListener("hashchange", loadSearchExample);
+  if (!loadedExample && root.dataset.fixedLength) search();
+  if (!loadedExample && tool === "word-unscrambler") {
     const query =
       new URLSearchParams(location.hash.slice(1)).get("letters") ??
       new URLSearchParams(location.search).get("letters");

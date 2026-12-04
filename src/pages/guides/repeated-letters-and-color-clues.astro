@@ -1,0 +1,131 @@
+---
+import Guide from "../../layouts/Guide.astro";
+import SearchExampleLink from "../../components/SearchExampleLink.astro";
+import FeedbackExample from "../../components/FeedbackExample.astro";
+---
+
+<Guide slug="repeated-letters-and-color-clues">
+  <section id="read-the-colors">
+    <h2>Read a repeated letter as a count as well as a position</h2>
+    <p>
+      WordNifty’s five-letter helper uses green for a correct position, yellow
+      for a letter present elsewhere, and gray for an absent or extra copy. When
+      a guess repeats a letter, a gray copy does not necessarily mean every copy
+      is absent.
+    </p>
+    <p>
+      Green matches are counted first. Yellow tiles then use the remaining
+      copies of the letter in the candidate. Any extra guessed copies are gray.
+      A guess with one positive L and another gray L can therefore establish
+      that the answer has exactly one L.
+    </p>
+    <p>
+      A positive tile without an extra gray copy gives a minimum count. One
+      green A alone does not rule out another A elsewhere. Keep the complete
+      guess and its colors so the helper can apply both kinds of clue.
+    </p>
+  </section>
+  <section id="worked-example">
+    <h2>Work through ALLEE against APPLE</h2>
+    <p>
+      This is a worked example with the assumed answer APPLE, not a daily
+      answer. Guessing ALLEE produces the feedback shown below. The words under
+      the tiles describe the colors so you can read the example without relying
+      on color alone.
+    </p>
+    <FeedbackExample answer="APPLE" guess="ALLEE" />
+    <ul>
+      <li>
+        <strong>A is green in position 1.</strong> Keep A at the beginning.
+      </li>
+      <li>
+        <strong>The first L is yellow and the second L is gray.</strong> Exactly
+        one L is present. Neither guessed L is in its correct position.
+      </li>
+      <li>
+        <strong>One E is gray and the final E is green.</strong> Exactly one E is
+        present, at the end.
+      </li>
+    </ul>
+    <p>
+      The two gray tiles limit extra copies of L and E. Treating either letter
+      as completely absent would contradict the positive tile for the same
+      letter.
+    </p>
+    <SearchExampleLink
+      example="repeated-letter-clues"
+      label="Load the ALLEE feedback example"
+    />
+    <p>
+      The helper searches for candidates that reproduce the whole feedback row.
+      The broad dictionary may leave several candidates after one guess. A
+      matching candidate is an option consistent with those clues, rather than a
+      prediction of the game’s chosen answer.
+    </p>
+  </section>
+  <section id="add-a-round">
+    <h2>Keep the first round when adding a new guess</h2>
+    <p>
+      Now add PAPER against the same assumed answer APPLE. Its first P and A are
+      yellow, its second P is green, E is yellow, and R is gray.
+    </p>
+    <FeedbackExample answer="APPLE" guess="PAPER" />
+    <p>
+      This round requires at least two Ps, fixes one P in the third position,
+      and rules out R. The earlier round still fixes A first, E last, and the
+      total number of Ls and Es. APPLE satisfies both rows.
+    </p>
+    <SearchExampleLink
+      example="two-round-clues"
+      label="Load both worked-example rounds"
+    />
+    <p>
+      Adding a valid round can preserve or reduce the candidate list. Replacing
+      an old round with the newest one discards information. If no candidates
+      remain, check each row for a mistyped letter or an incorrect color.
+    </p>
+  </section>
+  <section id="enter-your-feedback">
+    <h2>Enter your own feedback in the helper</h2>
+    <ol>
+      <li>Enter exactly five English letters and choose Add round.</li>
+      <li>
+        Set every tile to the feedback from your puzzle. Each click cycles gray,
+        then yellow, then green.
+      </li>
+      <li>Add the next guess as another row. You can keep up to six rounds.</li>
+      <li>
+        Edit a tile or remove an incorrect row. Reset all rounds starts a fresh
+        search.
+      </li>
+    </ol>
+    <p>
+      Each candidate must produce all entered rows exactly. Use the visible
+      color labels or the tile’s accessible name to check what you have
+      selected. The example links load editable rows, so you can inspect or
+      change the clues.
+    </p>
+  </section>
+  <section id="avoid-common-mistakes">
+    <h2>Avoid losing a positive copy</h2>
+    <p>
+      Check repeated letters within the same guess before concluding that a gray
+      letter is absent. In the ALLEE example, E is required at the end despite
+      the earlier gray E. Putting E in Word Finder’s Exclude letters field would
+      remove APPLE too.
+    </p>
+    <p>
+      A yellow tile also rules out its guessed position. Knowing that a letter
+      appears somewhere is only part of the clue. The helper retains the
+      positional restrictions and copy counts together.
+    </p>
+    <p>
+      WordNifty is an independent helper using a <a href="/dictionary/"
+        >general English dictionary</a
+      >. It includes words outside many daily answer lists. Follow the feedback
+      rules and accepted dictionary of your game, and use <a
+        href="/5-letter-words/">the five-letter finder</a
+      > when you only have spelling conditions.
+    </p>
+  </section>
+</Guide>

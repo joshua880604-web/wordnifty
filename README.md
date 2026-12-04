@@ -46,6 +46,7 @@ build 包含词库生成、Astro TypeScript 检查、静态构建与 404 路径�
 - `/five-letter-word-helper/` 支持六轮颜色反馈与重复字母数量约束。
 - `/5-letter-words/` 提供固定五字母筛选、静态词例，以及按开头、结尾、已知位置组织的分类入口。主导航和手机菜单均可进入中心页。
 - `/5-letter-words-starting-with-a/`、`/5-letter-words-starting-with-s/`、`/5-letter-words-ending-in-e/`、`/5-letter-words-ending-in-er/` 提供完整静态词表、默认筛选与具体条件说明。条件页通过共享导航切换，面包屑返回五字母中心。词表与浏览器搜索共用生成词库。
+- `/guides/` 汇总三篇工具教程，分别说明字母池与 Anagram、位置及包含筛选、重复字母颜色反馈。教程与工具相互链接，提供 8 个可直接载入的示例。
 - `/about/`、`/contact/`、`/dictionary/`、`/privacy-policy/`、`/terms/`、`/disclaimer/` 提供信息与来源。
 - `/404/` 展示找不到页面的说明，根目录 404.html 供静态主机返回实际 404。
 
@@ -54,7 +55,7 @@ build 包含词库生成、Astro TypeScript 检查、静态构建与 404 路径�
 ```text
 src/
   components/       工具表单、结果、工具卡片、FAQ、广告位
-  data/tools.ts     核心工具的说明、示例和FAQ
+  data/             工具说明、条件页定义、指南索引与示例
   layouts/          SEO、导航、页脚与文章布局
   lib/
     dictionary.ts   长度、位置、字母、签名与trie索引
@@ -80,6 +81,8 @@ docs/               部署、词库与测试说明
 ## 运行边界
 
 词库包含罕见词、词形变化与区域拼写，不是官方比赛词典或每日答案列表。工具结果的接受范围由对应游戏决定。首页向工具传递的字母位于 URL fragment，后续查询不调用应用后端或外部查词 API。首次搜索需要下载相应长度的字典文件。
+
+教程使用 `#example=` 中的固定示例 ID 载入输入、筛选或反馈。客户端仅识别预设清单中属于当前工具的条目，并忽略未知 ID、其他工具的示例和冲突的固定长度。编辑反馈时复制预设数据，切换示例会重新载入初始条件。示例不会生成额外的可索引页面。
 
 www 到非 www 的域名规范化通过 Cloudflare 域名的 Redirect Rules 设置，具体匹配表达式见部署说明。
 

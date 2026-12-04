@@ -1,0 +1,123 @@
+---
+import Guide from "../../layouts/Guide.astro";
+import SearchExampleLink from "../../components/SearchExampleLink.astro";
+---
+
+<Guide slug="how-to-unscramble-words">
+  <section id="choose-a-tool">
+    <h2>Choose between tile words and exact anagrams</h2>
+    <p>
+      Before rearranging letters, decide whether your puzzle lets you use only
+      some of them. A tile rack and an exact anagram have different matching
+      rules, even when you type the same letters.
+    </p>
+    <p>
+      <a href="/word-unscrambler/">Word Unscrambler</a> finds words made from the
+      available letters. With BOOK, it can return both BOOK and the shorter BOO.
+      Each result must stay within the number of copies you have, apart from any
+      blank tiles.
+    </p>
+    <p>
+      <a href="/anagram-solver/">Anagram Solver</a> uses every input letter. LISTEN
+      can be rearranged into SILENT, ENLIST, and TINSEL. A shorter word is not an
+      exact match. The original word can also appear because it has the same letter
+      counts as itself.
+    </p>
+    <SearchExampleLink
+      example="listen-anagrams"
+      label="Try exact LISTEN anagrams"
+    />
+    <p>
+      Both tools ignore spaces. In the Anagram Solver, typing a phrase supplies
+      one combined set of letters; results are single dictionary words. It does
+      not split the letters into multi-word answers.
+    </p>
+  </section>
+  <section id="count-your-letters">
+    <h2>Count every repeated letter</h2>
+    <p>
+      Write down the available copies before looking for a word. BOOK contains
+      one B, two Os, and one K. BOO uses one B and both Os, so it fits. BOK has
+      only one O and cannot make BOOK without an extra tile or blank.
+    </p>
+    <p>
+      Repeated input letters are separate tiles. Include each available copy
+      once when entering your rack. Check the input counts when a result seems
+      to use more of a letter than you expected.
+    </p>
+    <SearchExampleLink
+      example="book-tiles"
+      label="Try BOOK with three- to four-letter results"
+    />
+    <p>
+      For a manual approach, group matching letters, look for a possible
+      beginning or ending, and move the remaining tiles around it. If every tile
+      must be used, check your final word against the original letter counts.
+    </p>
+  </section>
+  <section id="use-a-blank">
+    <h2>Use ? or * for one blank tile</h2>
+    <p>
+      In Word Unscrambler, each ? or * stands for one missing letter. The tool
+      accepts up to two blanks and up to 20 input tiles in total. A blank can
+      supply a repeated letter too: BOK? has enough tiles to make BOOK.
+    </p>
+    <p>
+      For a more focused example, enter CT?, set both length limits to 3, Starts
+      with to C, and Ends with to T. Matches include CAT, COT, and CUT. Our
+      broader dictionary can also show less familiar entries.
+    </p>
+    <SearchExampleLink
+      example="blank-tile"
+      label="Try CT? with the C-to-T filters"
+    />
+    <p>
+      A blank in a tile rack has no fixed position. If you know C is first and T
+      is last, the filters establish those positions. In <a
+        href="/guides/word-finder-patterns-and-filters/">Word Finder patterns</a
+      >, the position of each ? is part of the clue.
+    </p>
+  </section>
+  <section id="narrow-your-search">
+    <h2>Add the clues you are sure about</h2>
+    <ol>
+      <li>
+        Set a minimum and maximum length. Set them to the same number for an
+        exact word length.
+      </li>
+      <li>
+        Add known starting or ending letters. Several letters in either field
+        must appear consecutively.
+      </li>
+      <li>
+        Use Contains letters to require specific letters in any order. Repeating
+        a letter there requires that many copies in the result.
+      </li>
+      <li>
+        Choose a sort order, then click one word to copy it or use Copy all for
+        the complete matching list.
+      </li>
+    </ol>
+    <p>
+      All filters apply together. A required letter still has to come from your
+      rack or a blank. Filters narrow the available results; they do not provide
+      extra tiles.
+    </p>
+  </section>
+  <section id="check-the-dictionary">
+    <h2>Check the input when a word is missing</h2>
+    <p>
+      Remove one filter at a time, recount repeated letters, and check that the
+      minimum length is no greater than the maximum. Use English letters A–Z;
+      accented letters, hyphens, and digits are not accepted as letter tiles.
+    </p>
+    <p>
+      A valid word may still be absent from this particular source. Our <a
+        href="/dictionary/">dictionary page</a
+      > explains the source, licensing, regional spellings, and game acceptance limits.
+      If you have colored feedback rather than a rack, the <a
+        href="/five-letter-word-helper/">Five-Letter Word Helper</a
+      > can apply those clues directly.
+    </p>
+  </section>
+</Guide>

@@ -1,0 +1,103 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { guides } from "../../data/guides";
+import { searchExampleHref } from "../../data/search-examples";
+---
+
+<Layout
+  title="Word Puzzle Guides — Learn the Tools | WordNifty"
+  description="Learn to unscramble letters, use word finder patterns, and interpret repeated-letter color clues. Read worked examples and try them in WordNifty’s free tools."
+  breadcrumb="Guides"
+>
+  <section class="container page-intro">
+    <p class="eyebrow">A LITTLE KNOW-HOW GOES A LONG WAY</p>
+    <h1>Word puzzle guides</h1>
+    <p>Understand your clues, choose a tool, and try a worked example.</p>
+  </section>
+  <section
+    class="container guide-directory"
+    aria-labelledby="guide-directory-heading"
+  >
+    <h2 id="guide-directory-heading">Start with what you know</h2>
+    <div class="guide-card-grid">
+      {
+        guides.map((guide) => (
+          <article class="word-collection-card">
+            <>
+              <h3>
+                <a href={`/guides/${guide.slug}/`}>{guide.title} →</a>
+              </h3>
+              <p>{guide.summary}</p>
+            </>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+  <section
+    class="container guide-comparison"
+    aria-labelledby="choose-tool-heading"
+  >
+    <h2 id="choose-tool-heading">Which tool fits your clues?</h2>
+    <div
+      class="guide-table-wrap"
+      role="region"
+      aria-label="Choose a word tool"
+      tabindex="0"
+    >
+      <table>
+        <thead
+          ><tr
+            ><th scope="col">What you know</th><th scope="col">Use this tool</th
+            ><th scope="col">Try an example</th></tr
+          ></thead
+        >
+        <tbody>
+          <tr
+            ><td>A set of available letters</td><td
+              ><a href="/word-unscrambler/">Word Unscrambler</a></td
+            ><td><a href={searchExampleHref("book-tiles")}>BOOK tiles →</a></td
+            ></tr
+          >
+          <tr
+            ><td>Every letter must be used</td><td
+              ><a href="/anagram-solver/">Anagram Solver</a></td
+            ><td
+              ><a href={searchExampleHref("listen-anagrams")}
+                >LISTEN anagrams →</a
+              ></td
+            ></tr
+          >
+          <tr
+            ><td>Some letter positions</td><td
+              ><a href="/word-finder/">Word Finder</a></td
+            ><td
+              ><a href={searchExampleHref("known-positions")}>C?T pattern →</a
+              ></td
+            ></tr
+          >
+          <tr
+            ><td>Green, yellow, and gray feedback</td><td
+              ><a href="/five-letter-word-helper/">Five-Letter Word Helper</a
+              ></td
+            ><td
+              ><a href={searchExampleHref("repeated-letter-clues")}
+                >Repeated-letter clues →</a
+              ></td
+            ></tr
+          >
+        </tbody>
+      </table>
+    </div>
+    <p>
+      For a fixed five-letter search, start at the <a href="/5-letter-words/"
+        >five-letter word center</a
+      >. It includes starting letters, endings, and known-position examples.
+    </p>
+    <p>
+      All examples use our <a href="/dictionary/">shared English dictionary</a>.
+      It includes uncommon words and regional spellings, so your game may accept
+      a different set.
+    </p>
+  </section>
+</Layout>

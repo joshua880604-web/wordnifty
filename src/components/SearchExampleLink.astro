@@ -1,0 +1,12 @@
+---
+import { searchExampleHref } from "../data/search-examples";
+interface Props {
+  example: string;
+  label: string;
+}
+const { example, label } = Astro.props;
+---
+
+<a class="button secondary guide-example-link" href={searchExampleHref(example)}
+  >{label} <span aria-hidden="true">→</span></a
+>

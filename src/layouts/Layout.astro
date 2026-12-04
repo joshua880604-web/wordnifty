@@ -147,8 +147,8 @@ const structured = {
             aria-current={path === "/5-letter-words/" ? "page" : undefined}
             >5 Letter Words</a
           ><a
-            href="/about/"
-            aria-current={path === "/about/" ? "page" : undefined}>About</a
+            href="/guides/"
+            aria-current={path === "/guides/" ? "page" : undefined}>Guides</a
           >
         </nav>
         <a class="nav-cta" href="/word-finder/"
@@ -160,9 +160,9 @@ const structured = {
           ><nav aria-label="Mobile navigation">
             <a href="/tools/">All tools</a>{
               tools.map((tool) => <a href={`/${tool.slug}/`}>{tool.name}</a>)
-            }<a href="/5-letter-words/">5 Letter Words</a><a href="/about/"
-              >About</a
-            ><a href="/contact/">Contact</a>
+            }<a href="/5-letter-words/">5 Letter Words</a><a href="/guides/"
+              >Guides</a
+            ><a href="/about/">About</a><a href="/contact/">Contact</a>
           </nav>
         </details>
       </div>
@@ -209,9 +209,11 @@ const structured = {
         </div><div>
           <h2>WordNifty</h2><a href="/tools/">All tools</a><a
             href="/5-letter-words/">Five Letter Word Finder</a
-          ><a href="/about/">About us</a><a href="/dictionary/"
-            >Our dictionary</a
-          ><a href="/contact/">Contact</a>
+          ><a href="/guides/">Word puzzle guides</a><a href="/about/"
+            >About us</a
+          ><a href="/dictionary/">Our dictionary</a><a href="/contact/"
+            >Contact</a
+          >
         </div><div>
           <h2>The details</h2><a href="/privacy-policy/">Privacy policy</a><a
             href="/terms/">Terms of use</a

@@ -1,0 +1,149 @@
+---
+import Guide from "../../layouts/Guide.astro";
+import SearchExampleLink from "../../components/SearchExampleLink.astro";
+---
+
+<Guide slug="word-finder-patterns-and-filters">
+  <section id="fixed-positions">
+    <h2>Use one ? for each unknown position</h2>
+    <p>
+      A pattern describes the whole word. C?T has three positions: C first, one
+      unknown letter, and T last. It can match CAT, COT, and CUT, along with
+      other entries in our dictionary. A * also represents exactly one unknown
+      position; it does not stand for an arbitrary number of letters.
+    </p>
+    <SearchExampleLink example="known-positions" label="Try the C?T pattern" />
+    <p>
+      For a five-letter word with A in the middle, use ??A??. For a known second
+      letter U, use ?U???. Count all five positions, including the question
+      marks. Entering only U asks for a one-position pattern, rather than
+      five-letter words containing U.
+    </p>
+    <p>
+      Leave the pattern empty to search using filters alone. If you select a
+      word length as well as a pattern, the two lengths must agree. The <a
+        href="/5-letter-words/">five-letter word center</a
+      > keeps the length fixed at five.
+    </p>
+  </section>
+  <section id="letters-or-sequence">
+    <h2>Separate included letters from a consecutive sequence</h2>
+    <p>
+      Contains letters and Contains sequence answer different questions. They
+      can use the same input while returning different sets of words.
+    </p>
+    <div
+      class="guide-table-wrap"
+      role="region"
+      aria-label="Letter and sequence examples"
+      tabindex="0"
+    >
+      <table>
+        <thead
+          ><tr
+            ><th scope="col">Condition</th><th scope="col">Meaning</th><th
+              scope="col">Five-letter examples</th
+            ></tr
+          ></thead
+        >
+        <tbody>
+          <tr
+            ><td>Contains letters AB</td><td
+              >At least one A and one B, in any positions</td
+            ><td>BAKER, CABLE, TABLE</td></tr
+          >
+          <tr
+            ><td>Contains sequence AB</td><td>A immediately followed by B</td
+            ><td>CABLE, TABLE</td></tr
+          >
+        </tbody>
+      </table>
+    </div>
+    <p>
+      BAKER has both required letters, but its B appears before its A. It meets
+      Contains letters AB and fails Contains sequence AB. In TABLE, the
+      consecutive AB occupies the second and third positions.
+    </p>
+    <SearchExampleLink
+      example="contains-letters"
+      label="Try A and B in any order"
+    />
+    <SearchExampleLink
+      example="contains-sequence"
+      label="Try AB as a sequence"
+    />
+    <p>
+      Included letters are requirements, rather than a limited supply of tiles.
+      BAKER can contain K, E, and R even when the field contains only AB. To
+      build words from a fixed supply instead, use <a href="/word-unscrambler/"
+        >Word Unscrambler</a
+      >.
+    </p>
+  </section>
+  <section id="beginnings-and-endings">
+    <h2>Combine beginnings, endings, and known positions</h2>
+    <p>
+      Starts with SH requires consecutive SH at the beginning. Ends with ER
+      requires consecutive ER at the end. You can combine either with included
+      letters or a pattern; every condition must hold.
+    </p>
+    <p>
+      For example, the pattern ?A?ER fixes A second, E fourth, and R fifth.
+      BAKER, LATER, PAPER, and WATER match those positions. Selecting <a
+        href="/5-letter-words-ending-in-er/">five-letter words ending in ER</a
+      > fills the ending for you.
+    </p>
+    <p>
+      Starting and ending filters can overlap when they describe compatible
+      positions. If two clues demand different letters at the same position, the
+      result is empty. Recheck the uncertain clue rather than adding more
+      filters.
+    </p>
+  </section>
+  <section id="repeats-and-exclusions">
+    <h2>Count repeated requirements and exclude letters carefully</h2>
+    <p>
+      Contains letters AA requires at least two As in the whole word. ALARM and
+      BANAL fit; APPLE has only one A. A required starting A already counts
+      toward that total. The field sets a minimum count, not an exact count or a
+      requirement for adjacent AA.
+    </p>
+    <p>
+      Exclude letters removes any word containing any listed letter. Entering
+      AEIOU searches for spellings without those five characters. CRYPT, MYTHS,
+      and NYMPH are examples with Y, which remains allowed unless you exclude Y
+      too. This is a spelling condition, rather than a rule about pronunciation.
+    </p>
+    <p>
+      If a repeated letter has both positive and gray feedback in a game,
+      excluding that letter altogether loses the useful copy. Use the <a
+        href="/guides/repeated-letters-and-color-clues/"
+        >repeated-letter color guide</a
+      > and the feedback helper for position and maximum-count constraints.
+    </p>
+  </section>
+  <section id="resolve-conflicts">
+    <h2>Resolve an empty result one clue at a time</h2>
+    <ol>
+      <li>
+        Check that the pattern has one character per position and agrees with
+        Word length.
+      </li>
+      <li>Look for a letter that is both required and excluded.</li>
+      <li>
+        Check the order of consecutive letters, including beginnings and
+        endings.
+      </li>
+      <li>Remove the least certain filter and compare the new results.</li>
+    </ol>
+    <p>
+      All matches come from the <a href="/dictionary/"
+        >same English dictionary</a
+      >, including regional and uncommon spellings. A word can be absent from
+      the source or outside the dictionary accepted by your puzzle. Colored
+      feedback across several guesses is better handled by the <a
+        href="/five-letter-word-helper/">Five-Letter Word Helper</a
+      >.
+    </p>
+  </section>
+</Guide>

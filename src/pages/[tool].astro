@@ -5,6 +5,7 @@ import ToolCard from "../components/ToolCard.astro";
 import FAQ from "../components/FAQ.astro";
 import AdSlot from "../components/AdSlot.astro";
 import { tools } from "../data/tools";
+import { guides } from "../data/guides";
 export function getStaticPaths() {
   return tools.map((tool) => ({
     params: { tool: tool.slug },
@@ -12,6 +13,7 @@ export function getStaticPaths() {
   }));
 }
 const { tool } = Astro.props;
+const relatedGuides = guides.filter((guide) => guide.tools.includes(tool.slug));
 const schema = {
   "@type": "WebApplication",
   name: tool.name,
@@ -51,6 +53,14 @@ const schema = {
                   : "A blank tile opens up possibilities. Use ? or * when you have one to spare."
           }
         </p>
+      </div><div class="sidebar-links">
+        <h2>Need a worked example?</h2>
+        {
+          relatedGuides.map((guide) => (
+            <a href={`/guides/${guide.slug}/`}>{guide.title} →</a>
+          ))
+        }
+        <a href="/guides/">All word puzzle guides →</a>
       </div><div class="sidebar-links">
         <h2>Try another angle</h2>{
           tools
