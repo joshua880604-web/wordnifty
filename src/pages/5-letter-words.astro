@@ -2,22 +2,23 @@
 import Layout from "../layouts/Layout.astro";
 import ToolApp from "../components/ToolApp.astro";
 import FAQ from "../components/FAQ.astro";
+import FiveLetterNavigation from "../components/FiveLetterNavigation.astro";
+import {
+  fiveLetterCollections,
+  fiveLetterGroups,
+} from "../data/five-letter-collections";
 import { fiveLetterWords } from "../lib/five-letter-words.server";
 const allWords = await fiveLetterWords();
-const collections = [
-  {
-    heading: "Starting with A",
-    href: "/5-letter-words-starting-with-a/",
-    words: await fiveLetterWords("", { starts: "A" }),
-    examples: ["ABOUT", "ACTOR", "ADAPT", "AGREE", "ALARM", "APPLE"],
-  },
-  {
-    heading: "Ending in E",
-    href: "/5-letter-words-ending-in-e/",
-    words: await fiveLetterWords("", { ends: "E" }),
-    examples: ["ABOVE", "APPLE", "BRAVE", "CRANE", "HOUSE", "STONE"],
-  },
-];
+const collections = await Promise.all(
+  fiveLetterCollections.map(async (collection) => {
+    const words = await fiveLetterWords("", {
+      [collection.field]: collection.value,
+    });
+    if (collection.examples.some((word) => !words.includes(word.toLowerCase())))
+      throw new Error(`Invalid dictionary example in ${collection.slug}`);
+    return { ...collection, words };
+  }),
+);
 const middleWords = await fiveLetterWords("??A??");
 const questions = [
   [
@@ -64,7 +65,17 @@ const questions = [
       > in our <a href="/dictionary/">English dictionary</a>, including regional
       and uncommon words.
     </p>
+    <nav class="collection-jumps" aria-label="Five-letter page sections">
+      <a href="#five-letter-finder">Use the finder ↓</a>
+      {
+        fiveLetterGroups.map((group) => (
+          <a href={`#${group.id}`}>{group.heading} ↓</a>
+        ))
+      }
+      <a href="#known-positions">Known positions ↓</a>
+    </nav>
   </section>
+  <div class="container hub-navigation"><FiveLetterNavigation /></div>
   <div class="container tool-layout">
     <ToolApp tool="word-finder" fixedLength={5} /><aside class="tool-sidebar">
       <div class="sidebar-tip">
@@ -89,43 +100,83 @@ const questions = [
         </h2>
       </div>
     </div>
-    <div class="word-collection-grid">
-      {
-        collections.map((collection) => (
-          <article class="word-collection-card">
-            <h3>
-              <a href={collection.href}>{collection.heading} →</a>
-            </h3>
-            <p>
-              {collection.words.length.toLocaleString("en")} matches in our
-              dictionary.
-            </p>
-            <ul
-              class="word-examples"
-              aria-label={`${collection.heading} examples`}
-            >
-              {collection.examples.map((word) => (
-                <li>{word}</li>
+    {
+      fiveLetterGroups.map((group) => (
+        <section
+          class="collection-category"
+          id={group.id}
+          aria-labelledby={`${group.id}-heading`}
+        >
+          <h3 id={`${group.id}-heading`}>{group.heading}</h3>
+          <p>{group.description}</p>
+          <div class="word-collection-grid">
+            {collections
+              .filter((collection) => collection.field === group.field)
+              .map((collection) => (
+                <article class="word-collection-card">
+                  <h4>
+                    <a href={`/${collection.slug}/`}>{collection.label} →</a>
+                  </h4>
+                  <p>
+                    {collection.words.length.toLocaleString("en")} matches in
+                    our dictionary.
+                  </p>
+                  <ul
+                    class="word-examples"
+                    aria-label={`${collection.label} examples`}
+                  >
+                    {collection.examples.map((word) => (
+                      <li>{word}</li>
+                    ))}
+                  </ul>
+                </article>
               ))}
-            </ul>
-          </article>
-        ))
-      }
-      <article class="word-collection-card">
-        <h3>A in the middle</h3>
-        <p>
-          {middleWords.length.toLocaleString("en")} matches. Choose “A in the middle”
-          under Quick searches, or enter <strong>??A??</strong> in the pattern field.
-        </p>
-        <ul class="word-examples" aria-label="A in the middle examples">
-          {
-            ["BRAIN", "CRANE", "GRACE", "PLANT", "SHAPE", "TRAIN"].map(
-              (word) => <li>{word}</li>,
-            )
-          }
-        </ul>
-      </article>
-    </div>
+          </div>
+        </section>
+      ))
+    }
+    <section
+      class="collection-category"
+      id="known-positions"
+      aria-labelledby="known-positions-heading"
+    >
+      <h3 id="known-positions-heading">Known positions</h3>
+      <p>
+        Use a pattern for fixed positions, or combine the feedback from your
+        guesses.
+      </p>
+      <div class="word-collection-grid">
+        <article class="word-collection-card">
+          <h4>A in the middle</h4>
+          <p>
+            {middleWords.length.toLocaleString("en")} matches with A in the third
+            position. Each ? represents one unknown letter.
+          </p>
+          <ul class="word-examples" aria-label="A in the middle examples">
+            {
+              ["BRAIN", "CRANE", "GRACE", "PLANT", "SHAPE", "TRAIN"].map(
+                (word) => <li>{word}</li>,
+              )
+            }
+          </ul>
+          <button
+            class="button secondary collection-action"
+            type="button"
+            data-finder-preset="middle">Find words with A in the middle</button
+          >
+        </article>
+        <article class="word-collection-card">
+          <h4>
+            <a href="/five-letter-word-helper/">Have colored tile clues? →</a>
+          </h4>
+          <p>
+            The Five-Letter Word Helper combines green, yellow, and gray
+            feedback across guesses, including limits on repeated letters. Add
+            each round to narrow the candidates.
+          </p>
+        </article>
+      </div>
+    </section>
   </section>
   <section class="container tool-guide">
     <div>

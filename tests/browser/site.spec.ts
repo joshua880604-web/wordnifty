@@ -10,7 +10,9 @@ const routes = [
   "/word-finder/",
   "/5-letter-words/",
   "/5-letter-words-starting-with-a/",
+  "/5-letter-words-starting-with-s/",
   "/5-letter-words-ending-in-e/",
+  "/5-letter-words-ending-in-er/",
   "/five-letter-word-helper/",
   "/about/",
   "/contact/",
@@ -56,6 +58,23 @@ test("pages, metadata, internal links, structured data, and sitemap", async ({
         (node: Record<string, unknown>) => node["@type"] === "BreadcrumbList",
       ),
     ).toBe(true);
+    if (/^\/5-letter-words-(starting|ending)/.test(route)) {
+      const breadcrumb = structured["@graph"].find(
+        (node: Record<string, unknown>) => node["@type"] === "BreadcrumbList",
+      );
+      expect(
+        breadcrumb.itemListElement.map((item: { item: string }) => item.item),
+      ).toEqual([
+        "https://wordnifty.com/",
+        "https://wordnifty.com/5-letter-words/",
+        `https://wordnifty.com${route}`,
+      ]);
+      await expect(
+        page
+          .getByRole("navigation", { name: "Breadcrumb", exact: true })
+          .getByRole("link", { name: "5 Letter Words", exact: true }),
+      ).toHaveAttribute("href", "/5-letter-words/");
+    }
     if (
       route.includes("solver") ||
       route.includes("finder") ||
@@ -240,6 +259,11 @@ test("condition lists are complete and usable without JavaScript", async ({
       (word: string) => word.startsWith("a"),
     ],
     ["/5-letter-words-ending-in-e/", (word: string) => word.endsWith("e")],
+    [
+      "/5-letter-words-starting-with-s/",
+      (word: string) => word.startsWith("s"),
+    ],
+    ["/5-letter-words-ending-in-er/", (word: string) => word.endsWith("er")],
   ] as const) {
     const response = await page.goto(`http://127.0.0.1:4321${route}`);
     expect(response?.status()).toBe(200);
@@ -281,6 +305,22 @@ for (const condition of [
     count: "1,485",
     example: "??A?E",
     word: "CRANE",
+  },
+  {
+    route: "/5-letter-words-starting-with-s/",
+    field: "Starts with",
+    value: "S",
+    count: "1,529",
+    example: "S?A?E",
+    word: "SHARE",
+  },
+  {
+    route: "/5-letter-words-ending-in-er/",
+    field: "Ends with",
+    value: "ER",
+    count: "432",
+    example: "?A?ER",
+    word: "WATER",
   },
 ]) {
   test(`${condition.route} applies defaults, switches presets, and resets`, async ({
@@ -331,6 +371,53 @@ for (const condition of [
   });
 }
 
+test("five-letter navigation connects categories, collections, and the finder", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page
+    .getByRole("navigation", { name: "Main navigation", exact: true })
+    .getByRole("link", { name: "5 Letter Words", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/5-letter-words\/$/);
+  const collections = page.getByRole("navigation", {
+    name: "Five-letter word collections",
+    exact: true,
+  });
+  await expect(collections.getByRole("link")).toHaveCount(4);
+  await collections
+    .getByRole("link", { name: "5 letter words ending in ER", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/5-letter-words-ending-in-er\/$/);
+  await expect(
+    page.locator(".five-letter-navigation a[aria-current=page]"),
+  ).toHaveAttribute("href", "/5-letter-words-ending-in-er/");
+  await collections
+    .getByRole("link", { name: "5 letter words starting with S", exact: true })
+    .click();
+  await expect(page.locator(".result-title")).toHaveText("1,529 words found");
+  await page
+    .getByRole("navigation", { name: "Breadcrumb", exact: true })
+    .getByRole("link", { name: "5 Letter Words", exact: true })
+    .click();
+  await page
+    .getByRole("navigation", { name: "Five-letter page sections", exact: true })
+    .getByRole("link", { name: "Ending letters ↓", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Ending letters", exact: true }),
+  ).toBeInViewport();
+  await page
+    .getByRole("button", {
+      name: "Find words with A in the middle",
+      exact: true,
+    })
+    .click();
+  await expect(page.getByLabel("Your pattern")).toHaveValue("??A??");
+  await expect(page.getByLabel("Your pattern")).toBeFocused();
+  await expect(page.locator(".result-title")).toHaveText("1,219 words found");
+});
+
 test("multi-round colored clues handle duplicates and reset", async ({
   page,
 }) => {
@@ -363,7 +450,7 @@ test("multi-round colored clues handle duplicates and reset", async ({
   await expect(page.locator(".word-chip")).toHaveCount(0);
 });
 
-for (const width of [360, 768, 1280]) {
+for (const width of [360, 768, 820, 1024, 1280]) {
   test(`responsive layout and navigation at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     for (const route of [
@@ -372,7 +459,9 @@ for (const width of [360, 768, 1280]) {
       "/five-letter-word-helper/",
       "/5-letter-words/",
       "/5-letter-words-starting-with-a/",
+      "/5-letter-words-starting-with-s/",
       "/5-letter-words-ending-in-e/",
+      "/5-letter-words-ending-in-er/",
     ]) {
       await page.goto(route);
       expect(
@@ -389,6 +478,13 @@ for (const width of [360, 768, 1280]) {
         .getByRole("link", { name: "Anagram Solver" })
         .click();
     } else {
+      const brand = await page.locator(".site-header .brand").boundingBox();
+      const nav = await page
+        .getByRole("navigation", { name: "Main navigation", exact: true })
+        .boundingBox();
+      const cta = await page.locator(".nav-cta").boundingBox();
+      expect(brand!.x + brand!.width).toBeLessThanOrEqual(nav!.x);
+      expect(nav!.x + nav!.width).toBeLessThanOrEqual(cta!.x);
       await page
         .getByRole("navigation", { name: "Main navigation" })
         .getByRole("link", { name: "Anagram Solver" })

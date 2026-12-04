@@ -44,8 +44,8 @@ build 包含词库生成、Astro TypeScript 检查、静态构建与 404 路径�
 - `/anagram-solver/` 精确使用全部字母查找单词重排。
 - `/word-finder/` 联合匹配位置、词长、首尾、任意顺序包含、连续片段与排除。
 - `/five-letter-word-helper/` 支持六轮颜色反馈与重复字母数量约束。
-- `/5-letter-words/` 提供固定五字母的通用筛选入口、静态词例与三种快捷条件。
-- `/5-letter-words-starting-with-a/`、`/5-letter-words-ending-in-e/` 提供完整静态词表、默认筛选与具体条件说明。词表与浏览器搜索共用生成词库。
+- `/5-letter-words/` 提供固定五字母筛选、静态词例，以及按开头、结尾、已知位置组织的分类入口。主导航和手机菜单均可进入中心页。
+- `/5-letter-words-starting-with-a/`、`/5-letter-words-starting-with-s/`、`/5-letter-words-ending-in-e/`、`/5-letter-words-ending-in-er/` 提供完整静态词表、默认筛选与具体条件说明。条件页通过共享导航切换，面包屑返回五字母中心。词表与浏览器搜索共用生成词库。
 - `/about/`、`/contact/`、`/dictionary/`、`/privacy-policy/`、`/terms/`、`/disclaimer/` 提供信息与来源。
 - `/404/` 展示找不到页面的说明，根目录 404.html 供静态主机返回实际 404。
 

@@ -1,0 +1,67 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  [
+    "What are some five-letter words ending in ER?",
+    "AFTER, BAKER, LATER, PAPER, TIGER, and WATER are examples. Every entry in the alphabetical list has E fourth and R fifth.",
+  ],
+  [
+    "How do I find five-letter words with A second and ER at the end?",
+    "Enter ?A?ER as the pattern and keep ER in Ends with. BAKER, LATER, PAPER, and WATER fit those positions.",
+  ],
+  [
+    "Can a word ending in ER contain another E or R?",
+    "Yes. Put EE in Contains letters to require at least two Es, as in EAGER, ENTER, and NEVER. Put RR there to require two Rs, as in REFER and RIVER. The ending letters count toward those totals.",
+  ],
+  [
+    "Are all words ending in ER names for people?",
+    "No. BAKER can describe a person, while PAPER and WATER are words whose spelling also ends in ER. The list checks the final letters, rather than assigning a grammatical suffix or meaning.",
+  ],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Ending in ER — Full List | WordNifty"
+  description="Find five-letter words ending in ER, such as BAKER, PAPER, and WATER. Browse the complete alphabetical list and filter by starting letters or known positions."
+  heading="5 Letter Words Ending in ER"
+  introduction="Have ER in the final two positions? Find words such as BAKER, PAPER, and WATER, then narrow the first three letters using a pattern or another condition."
+  ends="ER"
+  examples={[
+    "AFTER",
+    "BAKER",
+    "EAGER",
+    "LATER",
+    "PAPER",
+    "RIVER",
+    "TIGER",
+    "WATER",
+  ]}
+  questions={questions}
+>
+  <h2>Keep E and R together at the end</h2>
+  <p>
+    ER is already entered in Ends with. It fixes the fourth position as E and
+    the fifth as R. The equivalent full pattern is ???ER. Contains letters ER
+    only requires both letters somewhere, so use the ending field when their
+    final positions are known.
+  </p>
+  <ul>
+    <li>
+      <strong>?A?ER</strong> adds A in the second position. BAKER, LATER, PAPER,
+      and WATER satisfy all three known positions.
+    </li>
+    <li>
+      <strong>Starts with S</strong> combines the first letter with the ER ending.
+      SABER, SEVER, SEWER, SOBER, and STEER are examples.
+    </li>
+    <li>
+      <strong>Contains letters EE</strong> requires at least two Es in the whole
+      word, including the E in the ending. EAGER, ENTER, and NEVER meet that condition.
+    </li>
+  </ul>
+  <p>
+    A repeated E or R can have different colors in a guess. The <a
+      href="/five-letter-word-helper/">Five-Letter Word Helper</a
+    > uses the full feedback to track how many copies remain possible.
+  </p>
+</FiveLetterCollection>

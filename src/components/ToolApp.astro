@@ -5,28 +5,38 @@ interface Props {
   fixedLength?: number;
   defaultStarts?: string;
   defaultEnds?: string;
+  examplePattern?: string;
 }
-const { tool, fixedLength, defaultStarts = "", defaultEnds = "" } = Astro.props;
+const {
+  tool,
+  fixedLength,
+  defaultStarts = "",
+  defaultEnds = "",
+  examplePattern,
+} = Astro.props;
 const helper = tool === "five-letter-word-helper";
 const finder = tool === "word-finder";
 const anagram = tool === "anagram-solver";
-const example = fixedLength
-  ? defaultStarts
-    ? "A??LE"
-    : defaultEnds
-      ? "??A?E"
-      : "??A??"
-  : helper
-    ? "CRANE"
-    : finder
-      ? "C?T"
-      : anagram
-        ? "LISTEN"
-        : "TAC";
+const example =
+  examplePattern ??
+  (fixedLength
+    ? defaultStarts
+      ? defaultStarts.padEnd(fixedLength, "?")
+      : defaultEnds
+        ? defaultEnds.padStart(fixedLength, "?")
+        : "??A??"
+    : helper
+      ? "CRANE"
+      : finder
+        ? "C?T"
+        : anagram
+          ? "LISTEN"
+          : "TAC");
 ---
 
 <section
   class="tool-app"
+  id={fixedLength === 5 ? "five-letter-finder" : undefined}
   data-tool={tool}
   data-fixed-length={fixedLength}
   data-example={example}

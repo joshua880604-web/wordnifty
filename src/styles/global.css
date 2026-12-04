@@ -1985,7 +1985,7 @@ p {
 }
 .word-collection-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 .word-collection-card {
@@ -1993,16 +1993,104 @@ p {
   border: 1px solid var(--line);
   border-radius: 10px;
 }
-.word-collection-card h3 {
+.word-collection-card h4 {
   font-size: 19px;
   margin: 0 0 12px;
 }
-.word-collection-card h3 a {
+.word-collection-card h4 a {
   text-decoration: none;
 }
 .word-collection-card p {
   font-size: 13px;
   margin: 0;
+}
+.collection-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-top: 18px;
+  font-size: 12px;
+}
+.collection-jumps a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.hub-navigation {
+  padding-bottom: 28px;
+}
+.five-letter-navigation {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.collection-nav-group {
+  min-width: 0;
+  padding: 14px;
+  background: #f3f8f5;
+  border: 1px solid #dbe4df;
+  border-radius: 8px;
+}
+.collection-nav-group p {
+  font-size: 12px;
+  font-weight: 650;
+  margin: 0 0 10px;
+}
+.collection-nav-group ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.five-letter-navigation .collection-nav-group a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--navy);
+  border: 1px solid #dbe4df;
+  border-radius: 6px;
+  background: #fff;
+  text-decoration: none;
+}
+.five-letter-navigation .collection-nav-group a:hover {
+  background: #dceee3;
+}
+.five-letter-navigation .collection-nav-group a[aria-current="page"] {
+  color: #fff;
+  background: var(--navy);
+  border-color: var(--navy);
+}
+.tool-sidebar .five-letter-navigation {
+  grid-template-columns: 1fr;
+  margin-block: 16px;
+}
+.collection-category {
+  margin-top: 38px;
+  scroll-margin-top: 24px;
+}
+.collection-category > h3 {
+  font-size: 23px;
+  margin-bottom: 10px;
+}
+.collection-category > p {
+  font-size: 14px;
+  margin-bottom: 22px;
+}
+.collection-action {
+  margin-top: 22px;
+  white-space: normal;
+  text-align: left;
+}
+.breadcrumb nav {
+  flex-wrap: wrap;
+  row-gap: 6px;
 }
 .collection-guide {
   padding-top: 55px;

@@ -249,7 +249,7 @@ if (app) {
     } else input.value = root.dataset.example!;
     search();
   });
-  root
+  document
     .querySelectorAll<HTMLButtonElement>("[data-finder-preset]")
     .forEach((button) => {
       button.addEventListener("click", () => {
@@ -272,6 +272,7 @@ if (app) {
             name === "starts" ? "A" : "E";
         }
         search();
+        if (!root.contains(button)) input.focus();
       });
     });
   if (root.dataset.fixedLength) search();

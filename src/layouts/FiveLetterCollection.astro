@@ -3,6 +3,8 @@ import Layout from "./Layout.astro";
 import ToolApp from "../components/ToolApp.astro";
 import WordList from "../components/WordList.astro";
 import FAQ from "../components/FAQ.astro";
+import FiveLetterNavigation from "../components/FiveLetterNavigation.astro";
+import { fiveLetterCollections } from "../data/five-letter-collections";
 import { fiveLetterWords } from "../lib/five-letter-words.server";
 
 interface Props {
@@ -26,6 +28,9 @@ const {
   questions,
 } = Astro.props;
 const words = await fiveLetterWords("", { starts, ends });
+const collection = fiveLetterCollections.find(
+  (entry) => `/${entry.slug}/` === Astro.url.pathname,
+);
 if (examples.some((word) => !words.includes(word.toLowerCase())))
   throw new Error(
     `An example does not match the dictionary collection: ${heading}`,
@@ -36,6 +41,7 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
   title={title}
   description={description}
   breadcrumb={heading}
+  parentBreadcrumb={{ name: "5 Letter Words", path: "/5-letter-words/" }}
   schema={{
     "@type": "WebApplication",
     name: heading,
@@ -64,6 +70,7 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
       fixedLength={5}
       defaultStarts={starts}
       defaultEnds={ends}
+      examplePattern={collection?.examplePattern}
     />
     <aside class="tool-sidebar">
       <div class="sidebar-tip">
@@ -78,15 +85,7 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
       <div class="sidebar-links">
         <h2>Explore five-letter words</h2>
         <a href="/5-letter-words/">All five-letter words →</a>
-        {
-          starts ? (
-            <a href="/5-letter-words-ending-in-e/">Words ending in E →</a>
-          ) : (
-            <a href="/5-letter-words-starting-with-a/">
-              Words starting with A →
-            </a>
-          )
-        }
+        <FiveLetterNavigation />
         <a href="/five-letter-word-helper/"
           >Use green, yellow, and gray clues →</a
         >

@@ -1,0 +1,34 @@
+---
+import {
+  fiveLetterCollections,
+  fiveLetterGroups,
+} from "../data/five-letter-collections";
+const currentPath = Astro.url.pathname;
+---
+
+<nav class="five-letter-navigation" aria-label="Five-letter word collections">
+  {
+    fiveLetterGroups.map((group) => (
+      <div class="collection-nav-group">
+        <p>{group.heading}</p>
+        <ul>
+          {fiveLetterCollections
+            .filter((collection) => collection.field === group.field)
+            .map((collection) => (
+              <li>
+                <a
+                  href={`/${collection.slug}/`}
+                  aria-label={`5 letter words ${collection.field === "starts" ? "starting with" : "ending in"} ${collection.value}`}
+                  aria-current={
+                    currentPath === `/${collection.slug}/` ? "page" : undefined
+                  }
+                >
+                  {collection.value}
+                </a>
+              </li>
+            ))}
+        </ul>
+      </div>
+    ))
+  }
+</nav>

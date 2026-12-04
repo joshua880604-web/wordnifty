@@ -1,0 +1,68 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  [
+    "What are some five-letter words starting with S?",
+    "SCALE, SHARE, SMILE, SPACE, STONE, SUGAR, and SWEET are examples. Browse the full alphabetical list or use other clues to reduce the matches.",
+  ],
+  [
+    "Which five-letter words start with S and end in E?",
+    "Keep S in Starts with and put E in Ends with. Examples include SCALE, SHARE, SMILE, SPACE, STONE, and SUITE. If A is also in the third position, try S?A?E.",
+  ],
+  [
+    "How do I require another S?",
+    "Enter SS in Contains letters to require at least two copies of S in total. The first S already counts toward that total. SASSY, SEEDS, STEPS, and STOPS are examples.",
+  ],
+  [
+    "Is starting with S the same as containing S?",
+    "Starting with S fixes S in the first position. Contains letters S allows it anywhere, so it can also match HOUSE. All conditions in the finder apply together.",
+  ],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with S — Full List | WordNifty"
+  description="Browse five-letter words starting with S, including SHARE, SMILE, and STONE. Refine the full word list by ending letters, known positions, and exclusions."
+  heading="5 Letter Words Starting with S"
+  introduction="Start with the S you know, then fill in the other four positions. Explore words such as SHARE, SMILE, and STONE, or filter the list using your next clue."
+  starts="S"
+  examples={[
+    "SCALE",
+    "SHARE",
+    "SMILE",
+    "SPACE",
+    "STONE",
+    "SUGAR",
+    "SWEET",
+    "SWIFT",
+  ]}
+  questions={questions}
+>
+  <h2>Build on the starting S</h2>
+  <p>
+    S is already filled in under Starts with. A longer opening such as SH or ST
+    must appear consecutively at the beginning. You can also combine it with a
+    five-position pattern.
+  </p>
+  <ul>
+    <li>
+      <strong>S?A?E</strong> fixes S first, A third, and E last. SCALE, SHARE, SPACE,
+      and STAKE fit those positions.
+    </li>
+    <li>
+      <strong>Starts with SH</strong> narrows the opening to two letters. SHADE,
+      SHAKE, SHALL, SHARE, and SHEEP are examples.
+    </li>
+    <li>
+      <strong>Contains letters SS</strong> requires at least two copies of S. The
+      starting S is included in the count. Use Exclude letters for letters that cannot
+      appear anywhere.
+    </li>
+  </ul>
+  <p>
+    If you know an S is absent from one position but present elsewhere, record
+    that round in the <a href="/five-letter-word-helper/"
+      >Five-Letter Word Helper</a
+    >. It can preserve position and quantity clues across guesses.
+  </p>
+</FiveLetterCollection>
