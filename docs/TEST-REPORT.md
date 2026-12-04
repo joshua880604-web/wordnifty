@@ -49,8 +49,10 @@
 
 部署后通过普通浏览器实际打开 https://wordnifty.pages.dev/ 和 https://wordnifty.com/，并分别从首页输入 TAC，确认查词返回 ACT、CAT、AT、TA。公开 DNS 的权威服务器指向 Cloudflare。核对 Cloudflare 官方文档后，已在本地移除无效的域名级 _redirects 规则，并在部署说明中提供域名 Redirect Rules 配置。
 
-2026-12-04，用户完成 Cloudflare 域名规则配置后，使用禁止自动跟随跳转的客户端请求 https://www.wordnifty.com/word-finder/?check=redirect，实际返回 HTTP 301，Location 为 https://wordnifty.com/word-finder/?check=redirect。路径和查询参数保留。当前检测环境请求 sitemap.xml 与 robots.txt 仍返回 403／1010。用户提供的 Search Console 首页实际网址测试截图显示「网址可编入 Google 索引」并检测到 1 项有效路径内容，随后用户确认已提交编入索引请求。这是首页的实时测试与提交记录，尚不能证明实际收录或所有路径的 Google 抓取状态。
+2026-12-04，用户完成 Cloudflare 域名规则配置后，使用禁止自动跟随跳转的客户端请求 https://www.wordnifty.com/word-finder/?check=redirect，实际返回 HTTP 301，Location 为 https://wordnifty.com/word-finder/?check=redirect。路径和查询参数保留。早期检测环境请求 sitemap.xml 与 robots.txt 返回过 403／1010，本轮发布后复核均返回 HTTP 200。用户提供的 Search Console 首页实际网址测试截图显示「网址可编入 Google 索引」并检测到 1 项有效路径内容，随后用户确认已提交编入索引请求。这是首页的实时测试与提交记录，尚不能证明实际收录或所有路径的 Google 抓取状态。
 
-本轮新增条件页只完成本地生产构建验证，尚未推送部署。截图输出保存在 Git 忽略的 artifacts/optimization-2026-12-04/。
+本轮功能提交 3ca412b 经用户确认后已推送部署，GitHub 上 Cloudflare Pages 检查结果为 success。线上两个条件页与通用五字母页均返回 HTTP 200，canonical 正确，完整静态词表分别为 717 和 1,485 条，且全部满足各自的长度及首尾条件。线上 sitemap 包含 15 个地址及两个新页面，robots 允许抓取并声明正确 sitemap。普通浏览器实际操作 A??LE 返回 19 个匹配，??A?E 返回 198 个匹配。页面的 X-Frame-Options、X-Content-Type-Options、Referrer-Policy 与 Permissions-Policy 响应头已复核。
 
-线上缓存与安全响应头仍待复核。Core Web Vitals 尚无真实访客数据，需要在真实移动设备和网络上测量。GA、AdSense 和真实 CMP 尚未配置，真实服务接入后的追踪与广告行为需要另行验证。广泛词库与特定游戏的接受范围可能不同。
+本地截图保存在 Git 忽略的 artifacts/optimization-2026-12-04/，线上 HTTP 检查记录在 artifacts/deployment-2026-12-04.json。
+
+线上静态资源缓存仍待复核。Core Web Vitals 尚无真实访客数据，需要在真实移动设备和网络上测量。GA、AdSense 和真实 CMP 尚未配置，真实服务接入后的追踪与广告行为需要另行验证。广泛词库与特定游戏的接受范围可能不同。

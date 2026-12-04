@@ -1,6 +1,6 @@
 # 五字母检索优化
 
-2026-12-04，本地实现并验证完成，等待发布确认。当前 Cloudflare Pages 的生产分支是 feat/wordnifty-launch，推送该分支会触发正式站点自动部署。
+2026-12-04，本地实现并验证完成，经用户确认后推送功能提交 3ca412b。Cloudflare Pages 检查报告部署成功，两个条件页已在 wordnifty.com 返回 HTTP 200，并完成线上词表、canonical 与实际查询复核。生产分支是 feat/wordnifty-launch，推送该分支会触发正式站点自动部署。
 
 ## 数据依据
 
