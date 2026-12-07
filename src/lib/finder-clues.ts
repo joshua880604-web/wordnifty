@@ -1,0 +1,193 @@
+import { letters, validateFilters, type Filters } from "./filters";
+
+export type FinderField =
+  | "letters"
+  | "length"
+  | "starts"
+  | "ends"
+  | "contains"
+  | "sequence"
+  | "excludes"
+  | "unique";
+
+export interface FinderCondition {
+  field: FinderField;
+  label: string;
+}
+export interface FinderConflict {
+  message: string;
+  fields: FinderField[];
+}
+
+export function inspectFinderClues(pattern: string, filters: Filters) {
+  const value = letters(pattern, true).replace(/\*/g, "?");
+  const f = validateFilters(filters);
+  const conditions: FinderCondition[] = [];
+  const conflicts: FinderConflict[] = [];
+  const length = value.length || (f.min === f.max ? f.min : undefined);
+  if (value)
+    conditions.push({
+      field: "letters",
+      label: `Pattern ${value.toUpperCase()}`,
+    });
+  if (f.min !== undefined && f.min === f.max)
+    conditions.push({ field: "length", label: `${f.min} letters` });
+  const names = {
+    starts: "Starts with",
+    ends: "Ends with",
+    contains: "Contains letters",
+    sequence: "Contains sequence",
+    excludes: "Exclude letters",
+  } as const;
+  for (const field of Object.keys(names) as (keyof typeof names)[])
+    if (f[field])
+      conditions.push({
+        field,
+        label: `${names[field]} ${f[field]!.toUpperCase()}`,
+      });
+  if (f.unique)
+    conditions.push({ field: "unique", label: "No repeated letters" });
+  if (
+    value &&
+    ((f.min && value.length < f.min) || (f.max && value.length > f.max))
+  ) {
+    conflicts.push({
+      message: `Your pattern has ${value.length} positions, but Word length is ${f.min === f.max ? f.min : "outside that length"}.`,
+      fields: ["letters", "length"],
+    });
+    return { pattern: value, conditions, conflicts, lengthMismatch: true };
+  }
+
+  const requiredFields = [
+    "letters",
+    "starts",
+    "ends",
+    "contains",
+    "sequence",
+  ] as const;
+  const required = {
+    letters: value.replace(/\?/g, ""),
+    starts: f.starts,
+    ends: f.ends,
+    contains: f.contains,
+    sequence: f.sequence,
+  };
+  const excluded = new Set(f.excludes);
+  const overlap = [
+    ...new Set(
+      requiredFields
+        .flatMap((field) => [...(required[field] ?? "")])
+        .filter((letter) => excluded.has(letter)),
+    ),
+  ];
+  if (overlap.length)
+    conflicts.push({
+      message: `These letters are both required and excluded: ${overlap.join(", ").toUpperCase()}.`,
+      fields: [
+        "excludes",
+        ...requiredFields.filter((field) =>
+          [...(required[field] ?? "")].some((letter) => excluded.has(letter)),
+        ),
+      ],
+    });
+
+  const fixed = new Map<number, { letter: string; field: FinderField }>();
+  let positionsConflict = false;
+  function fix(text: string, offset: number, field: FinderField) {
+    for (const [i, letter] of [...text].entries()) {
+      if (letter === "?") continue;
+      const position = offset + i;
+      const previous = fixed.get(position);
+      if (previous && previous.letter !== letter) {
+        if (!positionsConflict)
+          conflicts.push({
+            message: `Position ${position + 1} requires both ${previous.letter.toUpperCase()} and ${letter.toUpperCase()}.`,
+            fields: [previous.field, field],
+          });
+        positionsConflict = true;
+      } else fixed.set(position, { letter, field });
+    }
+  }
+  if (length) {
+    fix(value, 0, "letters");
+    for (const field of ["starts", "ends", "sequence"] as const) {
+      if ((f[field]?.length ?? 0) > length)
+        conflicts.push({
+          message: `${names[field]} has ${f[field]!.length} letters, but the word has ${length} positions.`,
+          fields: [field, value ? "letters" : "length"],
+        });
+    }
+    if ((f.starts?.length ?? 0) <= length) fix(f.starts ?? "", 0, "starts");
+    if ((f.ends?.length ?? 0) <= length)
+      fix(f.ends ?? "", length - (f.ends?.length ?? 0), "ends");
+  }
+  const counts = (text: string) => {
+    const result = new Map<string, number>();
+    for (const letter of text)
+      result.set(letter, (result.get(letter) ?? 0) + 1);
+    return result;
+  };
+  const minimumCounts = counts(
+    [...fixed.values()].map((v) => v.letter).join(""),
+  );
+  // Counts in different clues overlap: required AA and a starting A still need
+  // only two As. Merge lower bounds with max, never by adding them together.
+  for (const text of [f.contains, f.sequence, f.starts, f.ends])
+    for (const [letter, count] of counts(text ?? ""))
+      minimumCounts.set(
+        letter,
+        Math.max(minimumCounts.get(letter) ?? 0, count),
+      );
+  const countFields = conditions
+    .filter((c) => !["length", "excludes", "unique"].includes(c.field))
+    .map((c) => c.field);
+  const repeated = new Set(
+    [...minimumCounts]
+      .filter(([, count]) => count > 1)
+      .map(([letter]) => letter),
+  );
+  if (f.unique && repeated.size)
+    conflicts.push({
+      message:
+        "Your clues require a repeated letter, but No repeated letters is selected.",
+      fields: [
+        "unique",
+        ...requiredFields.filter((field) =>
+          [...(required[field] ?? "")].some((letter) => repeated.has(letter)),
+        ),
+      ],
+    });
+  const minimumLength = [...minimumCounts.values()].reduce((a, b) => a + b, 0);
+  if (length && !positionsConflict && minimumLength > length)
+    conflicts.push({
+      message: `Your clues require at least ${minimumLength} letters, but the word has ${length} positions.`,
+      fields: [...countFields, "length"],
+    });
+  if (
+    length &&
+    f.sequence &&
+    f.sequence.length <= length &&
+    !positionsConflict
+  ) {
+    const fits = Array.from(
+      { length: length - f.sequence.length + 1 },
+      (_, offset) => offset,
+    ).some((offset) =>
+      [...f.sequence!].every(
+        (letter, i) =>
+          !fixed.has(offset + i) || fixed.get(offset + i)!.letter === letter,
+      ),
+    );
+    if (!fits)
+      conflicts.push({
+        message: "The consecutive sequence does not fit your fixed positions.",
+        fields: [
+          "sequence",
+          ...countFields.filter(
+            (field) => field !== "sequence" && field !== "contains",
+          ),
+        ],
+      });
+  }
+  return { pattern: value, conditions, conflicts, lengthMismatch: false };
+}

@@ -39,17 +39,17 @@ export const tools = [
     icon: "⇄",
     title: "Same letters. A fresh perspective.",
     description:
-      "Find single-word anagrams that use every letter exactly once, including every repeated letter.",
-    card: "Rearrange every letter to discover a different word. Nothing added, nothing left behind.",
+      "Find one-word or two-word anagrams using all your letters. Set word lengths, require a word, and exclude unwanted words.",
+    card: "Rearrange every letter into one word or a pair. Nothing added, nothing left behind.",
     example: "LISTEN",
     exampleResult: "ENLIST · LISTEN · SILENT · TINSEL",
     steps: [
       "Type a word or a group of letters. Spaces are ignored.",
-      "Select Find anagrams to search the dictionary for exact letter matches.",
-      "Copy a word or the complete list to use in your puzzle.",
+      "Choose One word or Two words. For pairs, set each word’s length or require a complete word.",
+      "Find anagrams, then copy a result or the returned list.",
     ],
     detail:
-      "Anagrams have the same letter counts as your input. The original word may appear when it is in the dictionary. This tool finds single words, so a phrase is treated as one set of letters rather than split into multi-word answers. Blank tiles are available in the Word Unscrambler.",
+      "Every result preserves your exact input letter counts. One word finds single dictionary entries. Two words uses the letters across exactly two entries, with word order ignored and no duplicate reversed pairs. Set per-word lengths, require a whole word, or exclude complete words to focus the results. Pairs are shown in alphabetical word order and may not make natural phrases. Blank tiles are available in Word Unscrambler.",
     faqs: [
       [
         "Do all letters have to be used?",
@@ -61,7 +61,11 @@ export const tools = [
       ],
       [
         "Can I find multi-word anagrams?",
-        "This version finds single-word anagrams. Spaces in the input are ignored, and results are single dictionary entries.",
+        "Choose Two words for exact pairs using up to 20 input letters. Each word has at least three letters by default; you can lower this to two. Spaces are ignored. The tool does not generate sentences or rank pairs by meaning.",
+      ],
+      [
+        "What if there are too many pairs?",
+        "The tool returns up to 1,000 distinct pairs. If more exist, the result area says so and the copy button names the returned count. Require a word, exclude unwanted words, or narrow the per-word lengths to focus the list.",
       ],
     ],
   },
@@ -78,11 +82,11 @@ export const tools = [
     exampleResult: "CAT · COT · CUT",
     steps: [
       "Enter a pattern such as C?T. Each ? stands for exactly one letter.",
-      "Combine length, starting, ending, required, and excluded letters as needed.",
+      "Combine your clues, or select No repeated letters to use each letter at most once.",
       "Read the live matches and click any word to copy it.",
     ],
     detail:
-      "Pattern positions are fixed. A three-character pattern always matches three-letter words. Leave the pattern empty to search using filters alone. “Contains” matches letters in any order and respects repeated letters. “Contains sequence” requires the exact consecutive fragment. “Exclude” removes every word with any listed letter.",
+      "Pattern positions are fixed. A three-character pattern always matches three-letter words. Leave the pattern empty to search using filters alone. “Contains letters” matches letters in any order and respects repeated requirements. “Contains sequence” requires the exact consecutive fragment. “Exclude letters” removes every word with any listed letter. “No repeated letters” allows each letter at most once, even in non-adjacent positions. Remove an active clue individually to broaden your search.",
     faqs: [
       [
         "What does ? mean?",
@@ -94,7 +98,11 @@ export const tools = [
       ],
       [
         "Why are there no matches?",
-        "Your clues may conflict, or the word may be absent from this dictionary. Try removing one condition at a time.",
+        "Your clues may conflict, or the word may be absent from this dictionary. The tool explains conflicts such as a required letter also being excluded, and offers changes that keep your other clues in place.",
+      ],
+      [
+        "Can I find words without repeated letters?",
+        "Yes. Select No repeated letters to allow each letter only once anywhere in a word. CRANE fits; LEVEL does not, even though its repeated letters are not adjacent. Turn the option off if your other clues require a repeated letter.",
       ],
     ],
   },
@@ -105,17 +113,17 @@ export const tools = [
     icon: "FIVE",
     title: "Put your clues to work.",
     description:
-      "Turn green, yellow, and gray clues into a focused list of five-letter candidates.",
+      "Use green, yellow, and gray clues to find matching five-letter words and compare next guesses with clear feedback-based reasons.",
     card: "Keep the greens. Move the yellows. Use every clue to narrow your next five-letter guess.",
     example: "CRANE",
     exampleResult: "Set the tile colors to match your feedback.",
     steps: [
       "Enter a five-letter guess and add a round.",
       "Click each tile to cycle gray → yellow → green until it matches your feedback.",
-      "Add further rounds to refine candidates. Remove a round or reset to start again.",
+      "Compare next guesses when your feedback is ready. Use a suggestion to fill the next guess, then add the actual feedback from your game.",
     ],
     detail:
-      "Green fixes a letter at that position. Yellow requires the letter elsewhere. Gray limits copies of that letter after green and yellow copies have been counted. The helper replays each guess against every candidate, so repeated-letter feedback is respected across all rounds. The dictionary is broader than many daily puzzle answer lists.",
+      "Green fixes a letter at that position. Yellow requires the letter elsewhere. Gray limits extra copies after positive copies have been counted. Every candidate must reproduce all entered feedback. Next-guess comparisons group matching words by possible feedback; smaller groups narrow the list more. Suggestions normally stay within candidates. Optional exploration words can break earlier clues and are shown only when they separate the checked set better than the best candidate compared. Comparisons cover limited choices and may sample large lists. The dictionary is broader than many daily answer lists.",
     faqs: [
       [
         "What if a letter is gray and yellow in the same guess?",
@@ -128,6 +136,14 @@ export const tools = [
       [
         "Is this an official game tool?",
         "WordNifty is an independent word helper. It is not affiliated with or endorsed by any third-party word game.",
+      ],
+      [
+        "Do suggestions always follow my clues?",
+        "Candidate suggestions match every entered clue. Exploration is off by default; when enabled, an exploration word may break earlier clues. Keep it off if your game requires guesses to reuse every known clue. These are general-dictionary suggestions, so game acceptance can differ.",
+      ],
+      [
+        "How are next guesses compared?",
+        "The helper compares a limited set of choices by the feedback groups they produce. Average group size assumes each checked word is equally likely. Large candidate lists use a clearly labelled sample. The figures describe the checked words, rather than a probability of being today’s answer.",
       ],
     ],
   },

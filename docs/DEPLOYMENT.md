@@ -78,4 +78,8 @@ Cloudflare Pages 的 _redirects 文件支持路径规则。域名级规则应由
 
 ## 后续开发方向
 
-当前包含 A/S 开头与 E/ER 结尾四个五字母条件页，提供静态完整词表、共享分类导航与筛选工具。后续根据 Search Console 实际查询、抓取情况和页面表现决定扩展顺序，具体依据见 [SEO 优化说明](SEO-OPTIMIZATION.md)。Anagram 多词与短语模式已有关键词证据，未来需要独立算法和性能边界。语义 crossword 则需先解决合法可用的线索及答案数据。
+当前包含 A/S 开头与 E/ER 结尾四个五字母条件页，提供静态完整词表、共享分类导航与筛选工具。后续根据 Search Console 实际查询、抓取情况和页面表现决定扩展顺序，具体依据见 [SEO 优化说明](SEO-OPTIMIZATION.md)。
+
+2026-12-07 的功能深化包括 Word Finder 字母不重复、条件冲突说明与恢复；Anagram 单词/双词模式及完整词条件；五字母工具按需比较下一次猜词。双词模式限两个词、20 个输入字母和 1,000 组返回；推荐比较限候选与手工探索选择，大集合明确标注抽样。上线检查要分别验证三项实际交互，不能只看构建成功。范围及本地检查见 [Word Finder](FINDER-IMPROVEMENTS.md)、[双词 Anagram](ANAGRAM-IMPROVEMENTS.md)、[下一次猜词](NEXT-GUESS.md)。
+
+更长短语、释义、词频与游戏官方词表需要另行验证数据来源和实现边界。语义 crossword 仍需先解决合法可用的线索及答案数据。

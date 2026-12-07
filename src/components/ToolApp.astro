@@ -83,7 +83,7 @@ const example =
       >
     </div>
     <div class="input-help" id="input-help">
-      {
+      <span class="input-help-text">{
         helper
           ? "Add a guess, then click its tiles to match your feedback."
           : finder
@@ -91,11 +91,51 @@ const example =
             : anagram
               ? "Every result uses all your letters. Spaces are ignored."
               : "Up to 20 letters. Use ? or * for a blank tile."
-      }
+      }</span>
       <button type="button" class="text-button example-button"
         >Try {example}</button
       >
     </div>
+    {anagram && (
+      <>
+        <fieldset class="anagram-modes">
+          <legend>Find anagrams as</legend>
+          <label><input type="radio" name="anagramMode" value="single" checked /> One word</label>
+          <label><input type="radio" name="anagramMode" value="two" /> Two words</label>
+        </fieldset>
+        <fieldset class="anagram-options" hidden disabled>
+          <legend>Two-word options</legend>
+          <div class="filter-grid">
+            <label>Min. letters per word<input type="number" name="minWordLength" value="3" min="2" max="10" /></label>
+            <label>Max. letters per word<input type="number" name="maxWordLength" min="2" max="18" placeholder="Any" /></label>
+            <label class="wide">Required word<input type="text" name="requiredWord" maxlength="18" placeholder="e.g. FAIRY" autocomplete="off" autocapitalize="characters" spellcheck="false" /></label>
+            <label class="wide">Exclude words<input type="text" name="excludedWords" maxlength="200" placeholder="e.g. RAIL, SAFETY" autocomplete="off" spellcheck="false" aria-describedby="excluded-words-help" /></label>
+          </div>
+          <p id="excluded-words-help" class="filter-help">Require a whole word, not a fragment. Separate excluded words with spaces or commas.</p>
+          <p class="filter-help">Uses 4–20 input letters and shows up to 1,000 distinct pairs. Word order is ignored; not every dictionary pair makes a natural phrase.</p>
+          <button class="button primary" type="submit">Find pairs <span aria-hidden="true">→</span></button>
+        </fieldset>
+        <div class="anagram-examples" role="group" aria-label="Anagram examples">
+          <button type="button" data-search-example="two-word-anagrams">Try RAIL SAFETY → FAIRY TALES</button>
+          <button type="button" data-search-example="required-word-anagram">Try a required word</button>
+        </div>
+      </>
+    )}
+    {finder && (
+      <div class="finder-pattern" hidden>
+        <p class="pattern-caption" />
+        <ol class="pattern-positions" aria-label="Pattern positions" />
+      </div>
+    )}
+    {finder && !fixedLength && (
+      <div class="finder-examples" role="group" aria-label="Worked search examples">
+        <span>Start with an example</span>
+        <button type="button" data-search-example="positions-and-exclusions">Positions + excluded letters</button>
+        <button type="button" data-search-example="contains-letters">A and B in any order</button>
+        <button type="button" data-search-example="contains-sequence">AB together</button>
+        <button type="button" data-search-example="no-repeated-letters">No repeated letters</button>
+      </div>
+    )}
     {
       finder && fixedLength === 5 && (
         <div
@@ -155,7 +195,10 @@ const example =
                     min="2"
                     max="45"
                     placeholder="Any length"
+                    aria-label="Word length"
+                    aria-describedby="length-help"
                   />
+                  <span class="filter-help" id="length-help">{fixedLength ? "Fixed at five on this page." : "A pattern already sets the length. Otherwise, leave blank for any length."}</span>
                 </label>
               ) : (
                 <>
@@ -211,7 +254,10 @@ const example =
                   placeholder="e.g. AE"
                   maxlength="45"
                   autocomplete="off"
+                  aria-label={finder ? "Contains letters" : undefined}
+                  aria-describedby={finder ? "contains-help" : undefined}
                 />
+                {finder && <span class="filter-help" id="contains-help">Any order. AA requires at least two As.</span>}
               </label>
               {finder && (
                 <label>
@@ -222,7 +268,10 @@ const example =
                     placeholder="e.g. AB together"
                     maxlength="45"
                     autocomplete="off"
+                    aria-label="Contains sequence"
+                    aria-describedby="sequence-help"
                   />
+                  <span class="filter-help" id="sequence-help">Consecutive letters, in this exact order.</span>
                 </label>
               )}
               {finder && (
@@ -234,14 +283,29 @@ const example =
                     placeholder="e.g. XYZ"
                     maxlength="26"
                     autocomplete="off"
+                    aria-label="Exclude letters"
+                    aria-describedby="excludes-help"
                   />
+                  <span class="filter-help" id="excludes-help">Every listed letter is ruled out.</span>
                 </label>
               )}
             </div>
+            {finder && (
+              <div class="unique-filter">
+                <label><input type="checkbox" name="unique" aria-describedby="unique-help" /> No repeated letters</label>
+                <p class="filter-help" id="unique-help">Each letter may appear only once anywhere in a word.</p>
+              </div>
+            )}
           </details>
         )
       )
     }
+    {finder && (
+      <div class="finder-clues" hidden>
+        <p>All of these clues must match</p>
+        <div class="condition-list" role="group" aria-label="Active search conditions" />
+      </div>
+    )}
     <div class="form-bottom">
       <span
         >{
@@ -268,12 +332,12 @@ const example =
   >
   <div class="result-panel" aria-busy="false">
     <div class="result-toolbar">
-      <h2 class="result-title">Your words will appear here</h2><div
+      <h2 class="result-title" tabindex={finder || anagram ? -1 : undefined}>Your words will appear here</h2><div
         class="result-actions"
       >
         <label class="sort-label"
           >Sort by <select name="sort" aria-label="Sort results"
-            ><option value="length">Length</option><option value="alpha"
+            ><option value="length">Length</option><option value="alpha" selected={anagram}
               >A–Z</option
             ></select
           ></label
@@ -289,6 +353,30 @@ const example =
           : "Enter your letters above and see what you can discover."
       }
     </p>
+    {anagram && <p class="anagram-result-note" hidden />}
+    {helper && (
+      <section class="guess-suggestions" hidden aria-labelledby="next-guess-heading">
+        <h3 class="suggestion-heading" id="next-guess-heading">Choose your next guess</h3>
+        <p class="suggestion-summary" aria-live="polite" />
+        <div class="suggestion-controls">
+          <label><input type="checkbox" name="exploration" aria-describedby="exploration-help" /> Allow exploration guesses</label>
+          <p id="exploration-help">Exploration words may break earlier clues. Keep this off when your game requires every known clue.</p>
+          <button type="button" class="button primary compare-guesses" disabled>Compare next guesses</button>
+        </div>
+        <div class="suggestion-list" />
+        <details class="suggestion-help">
+          <summary>How these suggestions work</summary>
+          <p>We compare a limited set of candidate and exploration words, not every possible guess. Average group size assumes each checked word is equally likely. Large lists use a sample; the figures then describe only that sample. An exploration word is shown only when it separates the checked set better than the best candidate compared. These are general-dictionary suggestions; your game may use a different word list.</p>
+        </details>
+      </section>
+    )}
+    {finder && (
+      <aside class="finder-recovery" hidden aria-label="Search suggestions">
+        <h3>Try one change</h3>
+        <p class="finder-diagnosis" />
+        <div class="recovery-actions" role="group" aria-label="Adjust search conditions" />
+      </aside>
+    )}
     <div class="word-results" role="group" aria-label="Matching words"></div>
     <button class="button secondary more-results" type="button" hidden
       >Show more words</button

@@ -6,6 +6,7 @@ export interface Filters {
   contains?: string;
   excludes?: string;
   sequence?: string;
+  unique?: boolean;
   sort?: "length" | "alpha";
 }
 
@@ -50,6 +51,7 @@ export function matches(word: string, filters: Filters): boolean {
   if (filters.starts && !word.startsWith(filters.starts)) return false;
   if (filters.ends && !word.endsWith(filters.ends)) return false;
   if (filters.sequence && !word.includes(filters.sequence)) return false;
+  if (filters.unique && new Set(word).size !== word.length) return false;
   if (
     filters.excludes &&
     [...filters.excludes].some((letter) => word.includes(letter))

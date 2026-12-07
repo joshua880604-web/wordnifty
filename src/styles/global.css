@@ -963,6 +963,307 @@ p {
   text-transform: none;
   color: #8b94a1;
 }
+.filter-help {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.finder-pattern {
+  margin-top: 16px;
+}
+.pattern-caption,
+.finder-clues > p,
+.finder-examples > span {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+.pattern-positions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.pattern-slot {
+  display: grid;
+  justify-items: center;
+  min-width: 35px;
+  padding: 4px 8px;
+  border: 1px solid #a9c4b4;
+  border-radius: 5px;
+  background: #edf7f0;
+}
+.pattern-slot > span {
+  font-size: 10px;
+  color: var(--muted);
+}
+.pattern-slot strong {
+  font-size: 17px;
+}
+.pattern-slot.unknown {
+  background: #fff;
+  border-style: dashed;
+}
+.finder-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.finder-examples > span {
+  width: 100%;
+  margin: 0;
+}
+.finder-examples button,
+.anagram-examples button,
+.condition-chip,
+.recovery-button {
+  max-width: 100%;
+  min-height: 36px;
+  border: 1px solid #c9d8d0;
+  border-radius: 6px;
+  padding: 7px 10px;
+  color: var(--navy);
+  background: #fff;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.finder-examples button:hover,
+.anagram-examples button:hover,
+button.condition-chip:hover,
+.recovery-button:hover {
+  background: #e8f6ed;
+  border-color: #85af98;
+}
+.unique-filter {
+  margin-top: 18px;
+}
+.unique-filter label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  width: fit-content;
+}
+.unique-filter input {
+  width: 18px;
+  height: 18px;
+  accent-color: #236c4c;
+}
+.unique-filter p {
+  margin: 5px 0 0 27px;
+}
+.finder-clues {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 18px;
+}
+.condition-list,
+.recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+span.condition-chip {
+  background: #edf1f4;
+}
+.finder-recovery {
+  padding: 18px;
+  border: 1px solid #c9d8d0;
+  border-radius: 8px;
+  background: #fff;
+  margin-bottom: 20px;
+}
+.finder-recovery h3 {
+  font-size: 14px;
+  margin: 0 0 8px;
+}
+.finder-diagnosis {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0 0 13px;
+}
+.anagram-modes {
+  border: 0;
+  padding: 0;
+  margin: 22px 0 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  min-width: 0;
+}
+.anagram-modes legend,
+.anagram-options legend {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 10px;
+}
+.anagram-modes label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.anagram-modes input {
+  width: 18px;
+  height: 18px;
+  accent-color: #236c4c;
+}
+.anagram-options {
+  border: 1px solid #d8e2dc;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 20px 0 14px;
+  min-width: 0;
+  background: #f9fcfa;
+}
+.anagram-options .filter-grid {
+  margin-top: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.anagram-options .wide {
+  grid-column: 1 / -1;
+}
+.anagram-options > p {
+  margin-bottom: 0;
+}
+.anagram-options > .button {
+  margin-top: 14px;
+}
+.anagram-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.anagram-result-note {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  padding: 12px;
+  border: 1px solid #c9d8d0;
+  border-radius: 6px;
+  background: #fff;
+  margin-bottom: 18px;
+}
+.guess-suggestions {
+  border: 1px solid #d8e2dc;
+  border-radius: 8px;
+  background: #fff;
+  padding: 18px;
+  margin-bottom: 22px;
+}
+.suggestion-heading {
+  font-size: 17px;
+  margin-bottom: 10px;
+}
+.suggestion-summary,
+.suggestion-controls > p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.suggestion-controls label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.suggestion-controls input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: #236c4c;
+}
+.suggestion-controls > p {
+  font-size: 11px;
+  margin: 7px 0 12px;
+}
+.compare-guesses {
+  margin-bottom: 16px;
+}
+.suggestion-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+}
+.suggestion-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border: 1px solid #d8e2dc;
+  border-radius: 7px;
+  background: #f9fcfa;
+}
+.suggestion-card[data-suggestion-kind="exploration"] {
+  border-color: #cbd8e8;
+  background: #f1f5fb;
+}
+.suggestion-badge {
+  font-size: 11px;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+.suggestion-card h4 {
+  margin: 0 0 10px;
+  font-size: 19px;
+  letter-spacing: 1px;
+}
+.suggestion-scope,
+.suggestion-reason {
+  font-size: 11px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+.suggestion-card dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 0 0 16px;
+}
+.suggestion-card dt {
+  font-size: 10px;
+  color: var(--muted);
+}
+.suggestion-card dd {
+  font-size: 17px;
+  font-weight: 650;
+  margin: 3px 0 0;
+}
+.suggestion-use {
+  margin-top: auto;
+  min-height: 39px;
+  padding: 8px 10px;
+  font-size: 12px;
+  gap: 8px;
+}
+.suggestion-help {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 12px;
+}
+.suggestion-help summary {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.suggestion-help p {
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 10px 0 0;
+}
 .form-bottom {
   display: flex;
   justify-content: space-between;

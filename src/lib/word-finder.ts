@@ -31,7 +31,8 @@ export function wordFinder(
     !normalized.ends &&
     !normalized.contains &&
     !normalized.excludes &&
-    !normalized.sequence
+    !normalized.sequence &&
+    !normalized.unique
   )
     return [];
   const found: string[] = [];

@@ -109,6 +109,17 @@ import SearchExampleLink from "../../components/SearchExampleLink.astro";
       requirement for adjacent AA.
     </p>
     <p>
+      Select <strong>No repeated letters</strong> when every letter must be
+      different. CRANE fits; LEVEL does not, even though no identical letters
+      are adjacent. This option rules out repeated letters anywhere, rather
+      than only double letters next to each other. Requiring AA while selecting
+      this option creates a conflict.
+    </p>
+    <SearchExampleLink
+      example="no-repeated-letters"
+      label="Try five-letter C words with no repeats"
+    />
+    <p>
       Exclude letters removes any word containing any listed letter. Entering
       AEIOU searches for spellings without those five characters. CRYPT, MYTHS,
       and NYMPH are examples with Y, which remains allowed unless you exclude Y
@@ -124,6 +135,13 @@ import SearchExampleLink from "../../components/SearchExampleLink.astro";
   </section>
   <section id="resolve-conflicts">
     <h2>Resolve an empty result one clue at a time</h2>
+    <p>
+      The active clue buttons show every condition currently applied. Remove
+      one to broaden the search without clearing everything. When clues
+      conflict, the result area explains the conflict and offers a change.
+      A length mismatch can be corrected to the pattern’s length on the
+      general finder; five-letter pages keep their fixed length.
+    </p>
     <ol>
       <li>
         Check that the pattern has one character per position and agrees with

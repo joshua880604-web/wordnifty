@@ -333,7 +333,7 @@ test("five-letter finder fixes length and supports sequence filtering", async ({
   await expect(page.getByLabel("Your pattern")).toHaveValue("??A??");
   await expect(page.locator(".result-title")).toHaveText("1,219 words found");
   await page.getByLabel("Your pattern").fill("??A??");
-  await page.getByLabel("Ends with").fill("E");
+  await page.getByLabel("Ends with", { exact: true }).fill("E");
   await expect(page.locator(".result-panel")).toHaveAttribute(
     "aria-busy",
     "false",
@@ -347,8 +347,8 @@ test("five-letter finder fixes length and supports sequence filtering", async ({
     ),
   ).toBe(true);
   await page.getByLabel("Your pattern").fill("");
-  await page.getByLabel("Ends with").fill("");
-  await page.getByLabel("Contains sequence").fill("AB");
+  await page.getByLabel("Ends with", { exact: true }).fill("");
+  await page.getByLabel("Contains sequence", { exact: true }).fill("AB");
   await expect(page.locator(".result-panel")).toHaveAttribute(
     "aria-busy",
     "false",

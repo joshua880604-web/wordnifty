@@ -20,6 +20,7 @@ export const guides: readonly Guide[] = [
     tools: ["word-unscrambler", "anagram-solver"],
     sections: [
       { id: "choose-a-tool", label: "Choose the right tool" },
+      { id: "two-word-anagrams", label: "Make two-word anagrams" },
       { id: "count-your-letters", label: "Count repeated letters" },
       { id: "use-a-blank", label: "Use a blank tile" },
       { id: "narrow-your-search", label: "Narrow the results" },
@@ -55,6 +56,7 @@ export const guides: readonly Guide[] = [
       { id: "worked-example", label: "Work through ALLEE" },
       { id: "add-a-round", label: "Add another round" },
       { id: "enter-your-feedback", label: "Enter your own clues" },
+      { id: "next-guess", label: "Compare your next guess" },
       { id: "avoid-common-mistakes", label: "Avoid common mistakes" },
     ],
   },

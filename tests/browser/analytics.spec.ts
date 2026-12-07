@@ -158,6 +158,86 @@ test("tool events contain only allowed aggregates and do not count sorting twice
     expect(payload).not.toContain(value);
 });
 
+test("two-word searches keep input, required words, exclusions and result text out of analytics", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/anagram-solver/");
+  await page
+    .getByRole("button", { name: "Allow analytics", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Try a required word", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Copy FAIRY TALES", exact: true }),
+  ).toBeVisible();
+  await page.getByLabel("Exclude words", { exact: true }).fill("secret");
+  await page
+    .getByRole("button", { name: "Find anagrams", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Copy FAIRY TALES", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Copy FAIRY TALES", exact: true })
+    .click();
+  await expect
+    .poll(async () => (await events(page, "tool_copy")).length)
+    .toBe(1);
+  const searches = await events(page, "tool_search");
+  expect(searches).toHaveLength(2);
+  for (const event of searches) {
+    const params = event[2] as Record<string, unknown>;
+    expect(params.tool_name).toBe("anagram-solver");
+    expect(Object.keys(params).sort()).toEqual([
+      "page_location",
+      "page_referrer",
+      "result_group",
+      "send_to",
+      "tool_name",
+    ]);
+  }
+  expect(JSON.stringify(await commands(page))).not.toMatch(
+    /RAIL|FAIRY|secret|requiredWord|excludedWords|anagramOptions|anagramMode/,
+  );
+});
+
+test("recommendations do not add search counts or expose pending guesses and options", async ({
+  page,
+  context,
+}) => {
+  await context.addInitScript(() =>
+    localStorage.setItem("wordnifty-analytics-v1", "allow"),
+  );
+  await page.goto("/five-letter-word-helper/#example=next-guess-comparison");
+  await expect(page.locator(".word-chip").first()).toBeVisible();
+  await expect
+    .poll(async () => (await events(page, "tool_search")).length)
+    .toBe(1);
+  await page.getByLabel("Enter a five-letter guess").fill("VIVID");
+  await page
+    .getByRole("button", { name: "Compare next guesses", exact: true })
+    .click();
+  await expect(page.locator(".suggestion-card")).toHaveCount(3);
+  await page
+    .getByRole("checkbox", { name: "Allow exploration guesses", exact: true })
+    .check();
+  await page
+    .getByRole("button", { name: "Compare next guesses", exact: true })
+    .click();
+  await expect(page.locator(".suggestion-card")).toHaveCount(3);
+  expect(await events(page, "tool_search")).toHaveLength(1);
+  const searches = await events(page, "tool_search");
+  expect(Object.keys(searches[0][2] as Record<string, unknown>).sort()).toEqual(
+    ["page_location", "page_referrer", "result_group", "send_to", "tool_name"],
+  );
+  expect(JSON.stringify(await commands(page))).not.toMatch(
+    /MIGHT|VIVID|allowExploration|suggestNextGuess|feedbackGroups|guessAnalysis/,
+  );
+});
+
 test("stored consent loads once and withdrawing removes analytics cookies and requests", async ({
   page,
   context,

@@ -13,6 +13,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "benchmark:search": "node --expose-gc scripts/benchmark-search.mjs",
+    "benchmark:anagrams": "node scripts/benchmark-two-word-anagrams.mjs",
+    "benchmark:guesses": "node scripts/benchmark-next-guess.mjs",
     "check": "astro check",
     "predev": "node scripts/prepare-dictionary.mjs"
   },

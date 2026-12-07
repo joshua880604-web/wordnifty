@@ -29,8 +29,31 @@ import SearchExampleLink from "../../components/SearchExampleLink.astro";
     />
     <p>
       Both tools ignore spaces. In the Anagram Solver, typing a phrase supplies
-      one combined set of letters; results are single dictionary words. It does
-      not split the letters into multi-word answers.
+      one combined set of letters. Choose One word for single dictionary entries,
+      or Two words to use the letters across exactly two entries.
+    </p>
+  </section>
+  <section id="two-word-anagrams">
+    <h2>Use every letter across two words</h2>
+    <p>
+      RAIL SAFETY and FAIRY TALES use the same letters, including two As.
+      Choose Two words and set both per-word lengths to 5 to find five-plus-five
+      pairs. The spaces in your input do not decide where the output words split.
+    </p>
+    <SearchExampleLink example="two-word-anagrams" label="Try RAIL SAFETY as two words" />
+    <p>
+      Required word keeps one complete word in every pair. Enter FAIRY to
+      explore partners for it; entering FAIR does not mean every word beginning
+      with FAIR. Exclude words removes whole entries, so excluding RAIL does not
+      automatically exclude RAILS. Separate exclusions with spaces or commas.
+    </p>
+    <SearchExampleLink example="required-word-anagram" label="Try pairs requiring FAIRY" />
+    <p>
+      Each pair is listed once in alphabetical word order. A pair can repeat the
+      same word if your input supplies both copies. Not every dictionary pair is
+      a natural phrase, and the list is not ranked by meaning. Results are limited
+      to 1,000 pairs; the tool states when more exist. Narrow the lengths or add
+      a required word to focus the search.
     </p>
   </section>
   <section id="count-your-letters">

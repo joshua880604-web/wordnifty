@@ -4,6 +4,9 @@ import type { Round, Feedback } from "../lib/five-letter-helper";
 import type { Filters } from "../lib/filters";
 import { searchExamples } from "../data/search-examples";
 import { trackToolSearch, trackToolCopy } from "./analytics";
+import { inspectFinderClues, type FinderField } from "../lib/finder-clues";
+import type { TwoWordOptions } from "../lib/two-word-anagrams";
+import { createGuessSuggestions } from "./guess-suggestions";
 
 const app = document.querySelector<HTMLElement>(".tool-app");
 if (app) {
@@ -25,6 +28,189 @@ if (app) {
   let rounds: Round[] = [];
   let timer: ReturnType<typeof setTimeout>;
   let lastSearchSignature = "";
+  let finderView: ReturnType<typeof inspectFinderClues> | undefined;
+  const recovery = root.querySelector<HTMLElement>(".finder-recovery");
+  const pairNote = root.querySelector<HTMLElement>(".anagram-result-note");
+  const suggestions = createGuessSuggestions(
+    root,
+    () => search(true),
+    () => search(),
+    (word) => {
+      input.value = word.toUpperCase();
+      input.focus();
+      status.textContent = `${word.toUpperCase()} filled in. Play it in your puzzle, then add the guess and set its actual feedback.`;
+    },
+  );
+
+  function readAnagramSettings() {
+    if (tool !== "anagram-solver") return undefined;
+    const data = new FormData(form);
+    const mode = data.get("anagramMode") === "two" ? "two" : "single";
+    const options: TwoWordOptions = {};
+    if (mode === "two") {
+      for (const key of ["minWordLength", "maxWordLength"] as const)
+        if (data.get(key)) options[key] = Number(data.get(key));
+      options.requiredWord = String(data.get("requiredWord") ?? "");
+      options.excludedWords = String(data.get("excludedWords") ?? "");
+    }
+    return { mode, options };
+  }
+  function updateAnagramMode() {
+    if (tool !== "anagram-solver") return;
+    const two =
+      (form.elements.namedItem("anagramMode") as RadioNodeList).value === "two";
+    const options =
+      root.querySelector<HTMLFieldSetElement>(".anagram-options")!;
+    options.hidden = options.disabled = !two;
+    root.querySelector(".input-help-text")!.textContent = two
+      ? "Up to 20 letters. Both words together use every letter; spaces are ignored."
+      : "Up to 20 letters. Every single-word result uses all your letters; spaces are ignored.";
+  }
+
+  function readFilters(): Filters {
+    const data = new FormData(form);
+    const filters: Filters = { sort: sort.value as Filters["sort"] };
+    for (const field of [
+      "starts",
+      "ends",
+      "contains",
+      "excludes",
+      "sequence",
+    ] as const)
+      filters[field] = String(data.get(field) ?? "");
+    for (const field of ["min", "max"] as const)
+      if (data.get(field)) filters[field] = Number(data.get(field));
+    if (data.get("length"))
+      filters.min = filters.max = Number(data.get("length"));
+    if (tool === "word-finder") filters.unique = data.has("unique");
+    return filters;
+  }
+
+  function adjustFinder(field: FinderField, value = "") {
+    const control = form.elements.namedItem(field);
+    if (!(control instanceof HTMLInputElement) || control.readOnly) return;
+    clearTimeout(timer);
+    if (control.type === "checkbox") control.checked = false;
+    else control.value = value;
+    search();
+    control.focus();
+  }
+
+  function updateFinderClues(filters: Filters) {
+    if (tool !== "word-finder") return;
+    const clues = root.querySelector<HTMLElement>(".finder-clues")!;
+    const list = clues.querySelector(".condition-list")!;
+    const preview = root.querySelector<HTMLElement>(".finder-pattern")!;
+    const positions = preview.querySelector(".pattern-positions")!;
+    list.replaceChildren();
+    positions.replaceChildren();
+    finderView = undefined;
+    if (recovery) recovery.hidden = true;
+    try {
+      finderView = inspectFinderClues(input.value, filters);
+    } catch {
+      // The worker displays the validation error. Never leave a preview of
+      // an earlier valid pattern beside the new, invalid input.
+    }
+    clues.hidden = !finderView?.conditions.length;
+    preview.hidden = !finderView?.pattern;
+    if (!finderView) return;
+    for (const condition of finderView.conditions) {
+      const control = form.elements.namedItem(condition.field);
+      const locked = control instanceof HTMLInputElement && control.readOnly;
+      const chip = document.createElement(locked ? "span" : "button");
+      chip.className = "condition-chip";
+      chip.textContent = condition.label + (locked ? " · fixed" : " ×");
+      if (chip instanceof HTMLButtonElement) {
+        chip.type = "button";
+        chip.setAttribute("aria-label", `Remove ${condition.label}`);
+        chip.addEventListener("click", () => adjustFinder(condition.field));
+      }
+      list.append(chip);
+    }
+    const unknown = [...finderView.pattern].filter(
+      (letter) => letter === "?",
+    ).length;
+    preview.querySelector(".pattern-caption")!.textContent =
+      `${finderView.pattern.length} positions · ${unknown} unknown ${unknown === 1 ? "letter" : "letters"}`;
+    [...finderView.pattern].forEach((letter, i) => {
+      const slot = document.createElement("li");
+      slot.className = `pattern-slot${letter === "?" ? " unknown" : ""}`;
+      const number = document.createElement("span");
+      number.textContent = String(i + 1);
+      const value = document.createElement("strong");
+      value.textContent = letter.toUpperCase();
+      slot.setAttribute(
+        "aria-label",
+        `Position ${i + 1}: ${letter === "?" ? "unknown" : letter.toUpperCase()}`,
+      );
+      slot.append(number, value);
+      positions.append(slot);
+    });
+  }
+
+  function showFinderRecovery() {
+    if (!recovery) return;
+    recovery.hidden = false;
+    recovery.querySelector(".finder-diagnosis")!.textContent = finderView
+      ?.conflicts.length
+      ? finderView.conflicts
+          .slice(0, 3)
+          .map((c) => c.message)
+          .join(" ")
+      : finderView
+        ? "No word in this dictionary matches all these clues. Remove one condition to try a broader search; the other clues will stay in place."
+        : "Check the pattern and filters above. Use English letters, with ? or * for each unknown position.";
+    const actions = recovery.querySelector(".recovery-actions")!;
+    actions.replaceChildren();
+    function action(label: string, run: () => void) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "recovery-button";
+      button.textContent = label;
+      button.addEventListener("click", run);
+      actions.append(button);
+    }
+    action("Edit pattern", () => {
+      input.focus();
+      input.select();
+    });
+    if (
+      finderView?.lengthMismatch &&
+      !root.dataset.fixedLength &&
+      finderView.pattern.length >= 2 &&
+      finderView.pattern.length <= 45
+    )
+      action(`Use ${finderView.pattern.length}-letter words`, () =>
+        adjustFinder("length", String(finderView!.pattern.length)),
+      );
+    const labels: Record<FinderField, string> = {
+      letters: "Remove pattern",
+      length: "Use any word length",
+      starts: "Remove starting letters",
+      ends: "Remove ending letters",
+      contains: "Remove required letters",
+      sequence: "Remove sequence",
+      excludes: "Remove excluded letters",
+      unique: "Allow repeated letters",
+    };
+    const fields = [
+      ...new Set(
+        finderView?.conflicts.length
+          ? finderView.conflicts.flatMap((c) => c.fields)
+          : (finderView?.conditions.map((c) => c.field).reverse() ?? []),
+      ),
+    ].filter((field) => {
+      const control = form.elements.namedItem(field);
+      return (
+        control instanceof HTMLInputElement &&
+        !control.readOnly &&
+        (control.type === "checkbox" ? control.checked : control.value.trim())
+      );
+    });
+    for (const field of fields.slice(0, 3))
+      action(labels[field], () => adjustFinder(field));
+  }
 
   function renderWords() {
     const end = Math.min(visible + 120, words.length);
@@ -43,14 +229,16 @@ if (app) {
     }
     results.append(fragment);
     more.hidden = visible >= words.length;
-    more.textContent = `Show more words (${(words.length - visible).toLocaleString("en")} remaining)`;
+    more.textContent = `Show more ${readAnagramSettings()?.mode === "two" ? "pairs" : "words"} (${(words.length - visible).toLocaleString("en")} remaining)`;
   }
   async function copy(text: string, type: "single" | "all", count: number) {
     try {
       await navigator.clipboard.writeText(text);
       trackToolCopy(tool, type, count);
       status.textContent = text.includes("\n")
-        ? "All matching words copied."
+        ? readAnagramSettings()?.mode === "two"
+          ? "The returned pairs have been copied."
+          : "All matching words copied."
         : `${text} copied.`;
     } catch {
       status.textContent =
@@ -58,6 +246,9 @@ if (app) {
     }
   }
   function clearResults(message: string) {
+    suggestions?.hide();
+    if (recovery) recovery.hidden = true;
+    if (pairNote) pairNote.hidden = true;
     lastSearchSignature = "";
     request++;
     words = [];
@@ -65,31 +256,22 @@ if (app) {
     results.replaceChildren();
     more.hidden = true;
     copyAll.disabled = true;
+    copyAll.textContent = "Copy all";
     panel.setAttribute("aria-busy", "false");
     heading.textContent = "Your words will appear here";
     status.textContent = message;
   }
-  function search() {
-    const data = new FormData(form);
-    const filters: Filters = { sort: sort.value as Filters["sort"] };
-    for (const field of [
-      "starts",
-      "ends",
-      "contains",
-      "excludes",
-      "sequence",
-    ] as const)
-      filters[field] = String(data.get(field) ?? "");
-    for (const field of ["min", "max"] as const)
-      if (data.get(field)) filters[field] = Number(data.get(field));
-    if (data.get("length"))
-      filters.min = filters.max = Number(data.get("length"));
+  function search(compareNext = false) {
+    const filters = readFilters();
+    const anagramSettings = readAnagramSettings();
+    updateFinderClues(filters);
     // Used only on this page to avoid counting a sort as a new search.
     // The signature is never passed to the analytics integration.
     const signature = JSON.stringify({
-      input: input.value,
+      input: tool === "five-letter-word-helper" ? "" : input.value,
       filters: { ...filters, sort: undefined },
       rounds,
+      anagramSettings,
     });
     const hasClues =
       input.value.trim() ||
@@ -117,6 +299,11 @@ if (app) {
       if (event.data.error) {
         clearResults(event.data.error);
         heading.textContent = "Check your search";
+        if (
+          tool === "word-finder" &&
+          (!finderView || finderView.conflicts.length)
+        )
+          showFinderRecovery();
         return;
       }
       words = event.data.words;
@@ -130,8 +317,27 @@ if (app) {
       status.textContent = words.length
         ? "Click any word to copy it. All results match your current clues."
         : "No matches. Check your letters or try relaxing a filter.";
+      if (tool === "five-letter-word-helper")
+        status.textContent = words.length
+          ? "Candidate words fit every entered clue. Click a word in the list to copy it."
+          : "These colors match no dictionary entry. Recheck each round, especially repeated letters.";
+      if (anagramSettings?.mode === "two") {
+        heading.textContent = `${words.length.toLocaleString("en")} ${event.data.truncated ? "pairs shown" : words.length === 1 ? "pair found" : "pairs found"}`;
+        status.textContent = words.length
+          ? "Click a pair to copy it. Every letter is used across both words."
+          : "No pairs match. Check the required and excluded words, or allow shorter words.";
+        pairNote!.hidden = false;
+        pairNote!.textContent = event.data.truncated
+          ? `More matches exist. Only ${words.length.toLocaleString("en")} pairs are included. Require a word or narrow the word lengths to focus the results. The copy button copies this returned set.`
+          : "Each unordered pair is listed once, in alphabetical word order. Dictionary pairs may not make natural phrases.";
+      } else if (pairNote) pairNote.hidden = true;
+      copyAll.textContent = event.data.truncated
+        ? `Copy ${words.length.toLocaleString("en")} pairs`
+        : "Copy all";
       copyAll.disabled = !words.length;
       renderWords();
+      suggestions?.render(words, rounds, event.data.guessAnalysis);
+      if (!words.length) showFinderRecovery();
     };
     worker.onerror = () => {
       clearResults(
@@ -141,19 +347,29 @@ if (app) {
       worker = undefined;
     };
     request++;
+    if (compareNext) suggestions?.loading();
+    else suggestions?.hide();
+    if (pairNote) pairNote.hidden = true;
     results.replaceChildren();
     more.hidden = true;
     copyAll.disabled = true;
     panel.setAttribute("aria-busy", "true");
-    heading.textContent = "Finding your words…";
-    status.textContent =
-      "Loading the required word list on your device. The first search may take a moment.";
+    heading.textContent = compareNext
+      ? "Comparing next guesses…"
+      : "Finding your words…";
+    status.textContent = compareNext
+      ? "Comparing possible feedback for the matching words."
+      : "Loading the required word list on your device. The first search may take a moment.";
     worker.postMessage({
       id: request,
       tool,
-      input: input.value,
+      input: tool === "five-letter-word-helper" ? "" : input.value,
       filters,
       rounds,
+      anagramMode: anagramSettings?.mode,
+      anagramOptions: anagramSettings?.options,
+      suggestNextGuess: compareNext,
+      allowExploration: suggestions?.allowExploration(),
     });
   }
   function renderRounds() {
@@ -226,10 +442,20 @@ if (app) {
       renderRounds();
     }
     search();
+    if (tool === "word-finder" || tool === "anagram-solver") {
+      heading.focus({ preventScroll: true });
+      panel.scrollIntoView({
+        block: "start",
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+    }
   });
   if (tool === "word-finder")
     form.addEventListener("input", () => {
       clearTimeout(timer);
+      updateFinderClues(readFilters());
       request++;
       results.replaceChildren();
       more.hidden = true;
@@ -239,7 +465,14 @@ if (app) {
       status.textContent = "Finding words that match your current conditions.";
       timer = setTimeout(search, 200);
     });
-  sort.addEventListener("change", search);
+  if (tool === "anagram-solver")
+    form.addEventListener("input", () => {
+      updateAnagramMode();
+      clearResults(
+        "Clues changed. Select Find anagrams to update the results.",
+      );
+    });
+  sort.addEventListener("change", () => search());
   more.addEventListener("click", renderWords);
   copyAll.addEventListener("click", () =>
     copy(
@@ -252,6 +485,9 @@ if (app) {
     clearTimeout(timer);
     lastSearchSignature = "";
     form.reset();
+    suggestions?.reset();
+    updateAnagramMode();
+    updateFinderClues(readFilters());
     rounds = [];
     if (tool === "five-letter-word-helper") renderRounds();
     if (root.dataset.fixedLength) search();
@@ -261,6 +497,8 @@ if (app) {
   root.querySelector(".example-button")!.addEventListener("click", () => {
     clearTimeout(timer);
     form.reset();
+    suggestions?.reset();
+    updateAnagramMode();
     if (tool === "five-letter-word-helper") {
       rounds = [
         {
@@ -298,8 +536,7 @@ if (app) {
         if (!root.contains(button)) input.focus();
       });
     });
-  function loadSearchExample() {
-    const id = new URLSearchParams(location.hash.slice(1)).get("example");
+  function applySearchExample(id: string | null) {
     const example = searchExamples.find(
       (entry) => entry.id === id && entry.tool === tool,
     );
@@ -316,6 +553,7 @@ if (app) {
       return false;
     clearTimeout(timer);
     form.reset();
+    suggestions?.reset();
     for (const name of [
       "letters",
       "min",
@@ -351,7 +589,26 @@ if (app) {
       example.filters.min === example.filters.max
     )
       length.value = String(example.filters.min);
-    sort.value = example.filters?.sort ?? "length";
+    sort.value =
+      example.filters?.sort ?? (tool === "anagram-solver" ? "alpha" : "length");
+    const unique = form.elements.namedItem("unique");
+    if (unique instanceof HTMLInputElement)
+      unique.checked = !!example.filters?.unique;
+    if (tool === "anagram-solver") {
+      (form.elements.namedItem("anagramMode") as RadioNodeList).value =
+        example.anagramMode ?? "single";
+      for (const name of [
+        "minWordLength",
+        "maxWordLength",
+        "requiredWord",
+        "excludedWords",
+      ] as const) {
+        const control = form.elements.namedItem(name) as HTMLInputElement;
+        const value = example.anagramOptions?.[name];
+        if (value !== undefined) control.value = String(value);
+      }
+      updateAnagramMode();
+    }
     rounds = (example.rounds ?? []).map((round) => ({
       guess: round.guess,
       feedback: [...round.feedback],
@@ -360,6 +617,20 @@ if (app) {
     search();
     return true;
   }
+  function loadSearchExample() {
+    return applySearchExample(
+      new URLSearchParams(location.hash.slice(1)).get("example"),
+    );
+  }
+  root
+    .querySelectorAll<HTMLButtonElement>("[data-search-example]")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        if (applySearchExample(button.dataset.searchExample ?? null))
+          input.focus();
+      });
+    });
+  updateAnagramMode();
   const loadedExample = loadSearchExample();
   window.addEventListener("hashchange", loadSearchExample);
   if (!loadedExample && root.dataset.fixedLength) search();

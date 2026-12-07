@@ -2,8 +2,18 @@
 import { Dictionary } from "../lib/dictionary";
 import { unscramble } from "../lib/unscramble";
 import { anagram } from "../lib/anagram";
+import {
+  prepareTwoWordSearch,
+  twoWordAnagrams,
+  type TwoWordOptions,
+} from "../lib/two-word-anagrams";
 import { wordFinder } from "../lib/word-finder";
 import { fiveLetterHelper, type Round } from "../lib/five-letter-helper";
+import {
+  EXPLORATION_WORDS,
+  recommendNextGuesses,
+  type GuessAnalysis,
+} from "../lib/next-guess";
 import { letters, validateFilters, type Filters } from "../lib/filters";
 import type { ToolSlug } from "../data/tools";
 
@@ -72,13 +82,31 @@ self.onmessage = async (
     input: string;
     filters: Filters;
     rounds: Round[];
+    anagramMode?: "single" | "two";
+    anagramOptions?: TwoWordOptions;
+    suggestNextGuess?: boolean;
+    allowExploration?: boolean;
   }>,
 ) => {
-  const { id, tool, input, filters, rounds } = event.data;
+  const {
+    id,
+    tool,
+    input,
+    filters,
+    rounds,
+    anagramMode,
+    anagramOptions,
+    suggestNextGuess,
+    allowExploration,
+  } = event.data;
   latestRequest = id;
   try {
     const normalized = validateFilters(filters);
     const value = letters(input, tool !== "anagram-solver");
+    const pairQuery =
+      tool === "anagram-solver" && anagramMode === "two"
+        ? prepareTwoWordSearch(input, anagramOptions)
+        : undefined;
     if (tool === "anagram-solver" && value.length > 20)
       throw new Error("Enter up to 20 letters.");
     if (
@@ -101,7 +129,10 @@ self.onmessage = async (
       .map(Number)
       .filter((length) => {
         if (tool === "five-letter-word-helper") return length === 5;
-        if (tool === "anagram-solver") return length === value.length;
+        if (tool === "anagram-solver")
+          return pairQuery
+            ? pairQuery.lengths.includes(length)
+            : length === value.length;
         if (tool === "word-finder" && value) return length === value.length;
         return (
           length >= (normalized.min ?? 2) &&
@@ -116,14 +147,42 @@ self.onmessage = async (
     // A newer query can arrive while a dictionary shard is downloading.
     if (id !== latestRequest) return;
     let words: string[];
+    let truncated = false;
+    let guessAnalysis: GuessAnalysis | undefined;
     if (tool === "word-unscrambler")
       words = unscramble(dictionary, input, filters);
-    else if (tool === "anagram-solver")
-      words = anagram(dictionary, input, filters.sort);
-    else if (tool === "word-finder")
+    else if (tool === "anagram-solver") {
+      if (pairQuery) {
+        const result = twoWordAnagrams(dictionary, input, anagramOptions);
+        words = result.words;
+        truncated = result.truncated;
+      } else words = anagram(dictionary, input, filters.sort);
+    } else if (tool === "word-finder")
       words = wordFinder(dictionary, input, filters);
-    else words = fiveLetterHelper(dictionary, rounds);
-    self.postMessage({ id, words, total: manifest.count });
+    else {
+      words = fiveLetterHelper(dictionary, rounds);
+      if (suggestNextGuess) {
+        const available = new Set(dictionary.byLength.get(5));
+        guessAnalysis = await recommendNextGuesses(
+          words,
+          EXPLORATION_WORDS.filter((word) => available.has(word)),
+          rounds.map((r) => r.guess),
+          !!allowExploration,
+          async () => {
+            await new Promise<void>((resolve) => setTimeout(resolve, 0));
+            return id === latestRequest;
+          },
+        );
+        if (!guessAnalysis || id !== latestRequest) return;
+      }
+    }
+    self.postMessage({
+      id,
+      words,
+      truncated,
+      guessAnalysis,
+      total: manifest.count,
+    });
   } catch (error) {
     if (id !== latestRequest) return;
     self.postMessage({

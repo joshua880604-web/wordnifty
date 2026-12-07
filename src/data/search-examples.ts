@@ -1,12 +1,15 @@
 import type { ToolSlug } from "./tools";
 import type { Filters } from "../lib/filters";
 import type { Feedback } from "../lib/five-letter-helper";
+import type { TwoWordOptions } from "../lib/two-word-anagrams";
 
 interface SearchExample {
   id: string;
   tool: ToolSlug;
   input?: string;
   filters?: Filters;
+  anagramMode?: "single" | "two";
+  anagramOptions?: TwoWordOptions;
   rounds?: readonly { guess: string; feedback: readonly Feedback[] }[];
 }
 
@@ -24,7 +27,32 @@ export const searchExamples: readonly SearchExample[] = [
     filters: { min: 3, max: 3, starts: "C", ends: "T" },
   },
   { id: "listen-anagrams", tool: "anagram-solver", input: "LISTEN" },
+  {
+    id: "two-word-anagrams",
+    tool: "anagram-solver",
+    input: "RAIL SAFETY",
+    anagramMode: "two",
+    anagramOptions: { minWordLength: 5, maxWordLength: 5 },
+  },
+  {
+    id: "required-word-anagram",
+    tool: "anagram-solver",
+    input: "RAIL SAFETY",
+    anagramMode: "two",
+    anagramOptions: { requiredWord: "FAIRY" },
+  },
   { id: "known-positions", tool: "word-finder", input: "C?T" },
+  {
+    id: "positions-and-exclusions",
+    tool: "word-finder",
+    input: "C?A?E",
+    filters: { min: 5, max: 5, excludes: "R" },
+  },
+  {
+    id: "no-repeated-letters",
+    tool: "word-finder",
+    filters: { min: 5, max: 5, starts: "C", unique: true },
+  },
   {
     id: "contains-letters",
     tool: "word-finder",
@@ -34,6 +62,16 @@ export const searchExamples: readonly SearchExample[] = [
     id: "contains-sequence",
     tool: "word-finder",
     filters: { min: 5, max: 5, sequence: "AB" },
+  },
+  {
+    id: "next-guess-comparison",
+    tool: "five-letter-word-helper",
+    rounds: [
+      {
+        guess: "might",
+        feedback: ["gray", "green", "green", "green", "green"],
+      },
+    ],
   },
   {
     id: "repeated-letter-clues",

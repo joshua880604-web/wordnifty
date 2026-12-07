@@ -106,6 +106,30 @@ import FeedbackExample from "../../components/FeedbackExample.astro";
       change the clues.
     </p>
   </section>
+  <section id="next-guess">
+    <h2>Compare guesses without losing your clues</h2>
+    <p>
+      Once the colors are correct, choose Compare next guesses. Candidate
+      suggestions fit every entered row. Use a suggested word to fill the guess
+      field, play it in your puzzle, then add the guess with its actual feedback.
+      Selecting a suggestion does not add a round or invent its colors.
+    </p>
+    <p>
+      For a synthetic example with LIGHT as the answer, MIGHT gives gray followed
+      by four greens. Matching words now share the ending IGHT. Candidate guesses
+      test individual first letters; an exploration word may test several, but
+      can break those four fixed positions. Keep exploration off when your game
+      requires every known clue.
+    </p>
+    <SearchExampleLink example="next-guess-comparison" label="Try the MIGHT feedback comparison" />
+    <p>
+      The figures count groups of words that would give the same feedback.
+      Smaller groups usually narrow the possibilities more. Average group size
+      treats each checked word as equally likely; it is not the chance of a word
+      being today’s answer. Comparisons cover limited choices, and large lists
+      use a clearly labelled sample. The game may accept a different word list.
+    </p>
+  </section>
   <section id="avoid-common-mistakes">
     <h2>Avoid losing a positive copy</h2>
     <p>
