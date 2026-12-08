@@ -62,7 +62,7 @@ describe("collection examples remain within the page's actual dictionary conditi
       }
     });
   }
-  it("keeps ending I distinct from containing I and EET distinct from IET", () => {
+  it("keeps consecutive endings distinct from letters elsewhere in the word", () => {
     const run = (id: string) => {
       const e = collectionSearches.find((entry) => entry.id === id)!;
       return wordFinder(dictionary, e.input ?? "", e.filters);
@@ -73,5 +73,13 @@ describe("collection examples remain within the page's actual dictionary conditi
     expect(run("et-ending-eet")).not.toContain("quiet");
     expect(run("et-ending-iet")).toEqual(["quiet"]);
     expect(run("y-ending-ry").every((word) => !word.endsWith("yr"))).toBe(true);
+    expect(run("er-ending-eer")).toContain("cheer");
+    expect(run("er-ending-eer")).not.toContain("eager");
+    expect(run("er-ending-iser")).toEqual(["miser", "riser", "wiser"]);
+    expect(run("e-ending-ee")).toContain("three");
+    expect(run("e-ending-ee")).not.toContain("these");
+    expect(
+      wordFinder(dictionary, "", { min: 5, max: 5, ends: "E", contains: "EE" }),
+    ).toContain("these");
   });
 });

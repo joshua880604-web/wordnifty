@@ -11,6 +11,12 @@ export interface CollectionSearch {
 }
 
 export const collectionSearches: readonly CollectionSearch[] = [
+  { id: "s-prefix-st", tool: "word-finder", label: "Starts with ST", description: "Keep S and T together in the first two positions.", filters: { min: 5, max: 5, starts: "ST" }, words: ["STAKE", "STARE", "STONE"] },
+  { id: "s-prefix-sh", tool: "word-finder", label: "Starts with SH", description: "Keep S and H together at the beginning.", filters: { min: 5, max: 5, starts: "SH" }, words: ["SHADE", "SHARE", "SHEEP"] },
+  { id: "s-ending-e", tool: "word-finder", label: "S first, E last", description: "Fix the first and last letters; leave three positions open.", input: "S???E", filters: { min: 5, max: 5, starts: "S", ends: "E" }, words: ["SHARE", "SMILE", "STONE"] },
+  { id: "er-ending-eer", tool: "word-finder", label: "Ends in EER", description: "Require two adjacent Es immediately before the final R.", input: "??EER", filters: { min: 5, max: 5, ends: "EER" }, words: ["CHEER", "SNEER", "STEER"] },
+  { id: "er-ending-iser", tool: "word-finder", label: "Ends in ISER", description: "Fix the final four letters; only the first is unknown.", input: "?ISER", filters: { min: 5, max: 5, ends: "ISER" }, words: ["MISER", "RISER", "WISER"] },
+  { id: "e-ending-ee", tool: "word-finder", label: "Ends in EE", description: "Require both final positions to be E.", input: "???EE", filters: { min: 5, max: 5, ends: "EE" }, words: ["AGREE", "EMCEE", "THREE"] },
   { id: "middle-a-ear", tool: "word-finder", label: "EAR in the middle", description: "E second, A third, R fourth.", input: "?EAR?", filters: { min: 5, max: 5 }, words: ["HEART", "LEARN", "PEARL"] },
   { id: "middle-a-oat", tool: "word-finder", label: "OAT in the middle", description: "O second, A third, T fourth.", input: "?OAT?", filters: { min: 5, max: 5 }, words: ["BOATS", "COATS", "GOATS"] },
   { id: "middle-a-ending-e", tool: "word-finder", label: "A third, E last", description: "Keep the middle and final positions fixed.", input: "??A?E", filters: { min: 5, max: 5 }, words: ["CRANE", "GRACE", "SHAPE"] },

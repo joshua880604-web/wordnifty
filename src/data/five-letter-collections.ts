@@ -45,6 +45,7 @@ export const fiveLetterCollections: readonly FiveLetterCollectionDefinition[] =
       value: "S",
       examplePattern: "S?A?E",
       examples: ["SCALE", "SHARE", "SMILE", "SPACE", "STONE", "SWEET"],
+      searches: ["s-prefix-st", "s-prefix-sh", "s-ending-e"],
     },
     {
       slug: "5-letter-words-ending-in-e",
@@ -53,6 +54,7 @@ export const fiveLetterCollections: readonly FiveLetterCollectionDefinition[] =
       value: "E",
       examplePattern: "??A?E",
       examples: ["ABOVE", "APPLE", "BRAVE", "CRANE", "HOUSE", "STONE"],
+      searches: ["e-ending-ee"],
     },
     {
       slug: "5-letter-words-ending-in-er",
@@ -61,6 +63,7 @@ export const fiveLetterCollections: readonly FiveLetterCollectionDefinition[] =
       value: "ER",
       examplePattern: "?A?ER",
       examples: ["AFTER", "BAKER", "LATER", "PAPER", "TIGER", "WATER"],
+      searches: ["er-ending-eer", "er-ending-iser"],
     },
     {
       slug: "5-letter-words-ending-in-et",

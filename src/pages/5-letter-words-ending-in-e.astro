@@ -14,6 +14,10 @@ const questions = [
     "Enter EE in Contains letters while keeping E in Ends with. The ending E counts as one of those copies. EERIE, GEESE, and THESE are examples with at least two Es.",
   ],
   [
+    "Which five-letter words end in EE?",
+    "AGREE, EMCEE, and THREE have E in both final positions. Put EE in Ends with or use ???EE as the pattern. Contains letters EE instead allows two Es anywhere, so it can also match EERIE, GEESE, and THESE, which do not end in EE.",
+  ],
+  [
     "Does E at the end always mean a silent E?",
     "No. This list filters spelling rather than pronunciation. Many entries, such as STONE, have a silent final E, while words such as AGAVE and some borrowed or regional words follow different pronunciation patterns.",
   ],
@@ -46,6 +50,11 @@ const questions = [
   </p>
   <ul>
     <li>
+      <strong>???EE</strong> fixes both final letters as E. AGREE, EMCEE, and
+      THREE fit. Choose Ends in EE above to load this pattern and edit the
+      remaining positions.
+    </li>
+    <li>
       <strong>??A?E</strong> puts A in the middle and E at the end. Examples include
       BRAVE, CRANE, GRACE, and SHAPE.
     </li>
@@ -55,9 +64,15 @@ const questions = [
     </li>
     <li>
       <strong>Contains letters EE</strong> requires at least two Es anywhere in the
-      word. The final E is included in that total.
+      word. The final E is included in that total. EERIE, GEESE, and THESE meet
+      that requirement but do not end in EE.
     </li>
   </ul>
+  <p>
+    For other word lengths, use the <a href="/word-finder/">Word Finder</a> and
+    enter E or EE in Ends with. This page’s alphabetical list stays fixed at
+    five-letter words ending in E.
+  </p>
   <p>
     A gray E beside a green E can mean that only one copy is allowed. For that
     kind of repeated-letter feedback, use the <a

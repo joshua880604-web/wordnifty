@@ -12,7 +12,15 @@ const sourceWords = [
       .filter((word) => /^[A-Z]{5}$/.test(word)),
   ),
 ].sort();
-const counts: Record<string, number> = { O: 260, E: 289, ET: 87, Y: 1252 };
+const counts: Record<string, number> = {
+  "starts:O": 260,
+  "starts:E": 289,
+  "starts:S": 1529,
+  "ends:E": 1485,
+  "ends:ER": 432,
+  "ends:ET": 87,
+  "ends:Y": 1252,
+};
 const collections = fiveLetterCollections.filter(
   (entry) => entry.searches?.length,
 );
@@ -23,7 +31,8 @@ test.beforeEach(async ({ context }) => {
 });
 
 for (const collection of collections) {
-  test(`${collection.value}: full static word list works without JavaScript`, async ({
+  const count = counts[`${collection.field}:${collection.value}`];
+  test(`${collection.field} ${collection.value}: full static word list works without JavaScript`, async ({
     browser,
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
@@ -34,11 +43,11 @@ for (const collection of collections) {
         ? word.startsWith(collection.value)
         : word.endsWith(collection.value);
     const actual = await page.locator(".static-word-list li").allTextContents();
-    expect(actual.length).toBe(counts[collection.value]);
+    expect(actual.length).toBe(count);
     expect(new Set(actual).size).toBe(actual.length);
     expect([...actual].sort()).toEqual(sourceWords.filter(accepts));
     await expect(page.locator(".collection-summary strong")).toHaveText(
-      `${counts[collection.value].toLocaleString("en")} matching words`,
+      `${count.toLocaleString("en")} matching words`,
     );
     for (const group of await page.locator(".dictionary-group").all()) {
       const label = await group.locator("summary").innerText();
@@ -54,12 +63,12 @@ for (const collection of collections) {
     await context.close();
   });
 
-  test(`${collection.value}: examples replace stale clues and reset restores the page`, async ({
+  test(`${collection.field} ${collection.value}: examples replace stale clues and reset restores the page`, async ({
     page,
   }) => {
     await page.goto(`/${collection.slug}/`);
     await expect(page.locator(".result-title")).toHaveText(
-      `${counts[collection.value].toLocaleString("en")} words found`,
+      `${count.toLocaleString("en")} words found`,
     );
     await expect(page.getByLabel("Word length", { exact: true })).toHaveValue(
       "5",
@@ -121,11 +130,11 @@ for (const collection of collections) {
       ),
     ).toHaveValue(collection.value);
     await expect(page.locator(".result-title")).toHaveText(
-      `${counts[collection.value].toLocaleString("en")} words found`,
+      `${count.toLocaleString("en")} words found`,
     );
     await page.reload();
     await expect(page.locator(".result-title")).toHaveText(
-      `${counts[collection.value].toLocaleString("en")} words found`,
+      `${count.toLocaleString("en")} words found`,
     );
   });
 }

@@ -10,6 +10,14 @@ const questions = [
     "Enter ?A?ER as the pattern and keep ER in Ends with. BAKER, LATER, PAPER, and WATER fit those positions.",
   ],
   [
+    "Which five-letter words end in EER?",
+    "CHEER, SNEER, and STEER end in consecutive EER. Put EER in Ends with or use ??EER as the pattern. Requiring EE in Contains letters is broader: it also allows EAGER and NEVER, whose two Es are separated.",
+  ],
+  [
+    "Is ending in ER the same as containing ER?",
+    "No. Ends with ER fixes the last two positions, as in WATER. Contains sequence ER keeps E and R together but allows other positions, as in PERCH. Contains letters ER allows the letters separately, as in CRANE. For other word lengths or positions, use Word Finder.",
+  ],
+  [
     "Can a word ending in ER contain another E or R?",
     "Yes. Put EE in Contains letters to require at least two Es, as in EAGER, ENTER, and NEVER. Put RR there to require two Rs, as in REFER and RIVER. The ending letters count toward those totals.",
   ],
@@ -43,9 +51,19 @@ const questions = [
     ER is already entered in Ends with. It fixes the fourth position as E and
     the fifth as R. The equivalent full pattern is ???ER. Contains letters ER
     only requires both letters somewhere, so use the ending field when their
-    final positions are known.
+    final positions are known. Contains sequence ER keeps the letters together
+    but does not require them to be at the end.
   </p>
   <ul>
+    <li>
+      <strong>??EER</strong> fixes consecutive EER in the last three positions.
+      CHEER, SNEER, and STEER fit. Choose Ends in EER above to load the pattern,
+      then edit either unknown position.
+    </li>
+    <li>
+      <strong>?ISER</strong> fixes the last four positions. MISER, RISER, and
+      WISER are the three matches in our dictionary.
+    </li>
     <li>
       <strong>?A?ER</strong> adds A in the second position. BAKER, LATER, PAPER,
       and WATER satisfy all three known positions.
@@ -59,6 +77,11 @@ const questions = [
       word, including the E in the ending. EAGER, ENTER, and NEVER meet that condition.
     </li>
   </ul>
+  <p>
+    Need ER somewhere else, or a different word length? Use the
+    <a href="/word-finder/">Word Finder</a> to set those conditions. This page’s
+    alphabetical list always shows five-letter words ending in ER.
+  </p>
   <p>
     A repeated E or R can have different colors in a guess. The <a
       href="/five-letter-word-helper/">Five-Letter Word Helper</a
