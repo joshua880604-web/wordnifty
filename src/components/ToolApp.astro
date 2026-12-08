@@ -1,11 +1,13 @@
 ---
 import type { ToolSlug } from "../data/tools";
+import type { CollectionSearch } from "../data/collection-searches";
 interface Props {
   tool: ToolSlug;
   fixedLength?: number;
   defaultStarts?: string;
   defaultEnds?: string;
   examplePattern?: string;
+  collectionSearches?: readonly CollectionSearch[];
 }
 const {
   tool,
@@ -13,6 +15,7 @@ const {
   defaultStarts = "",
   defaultEnds = "",
   examplePattern,
+  collectionSearches = [],
 } = Astro.props;
 const helper = tool === "five-letter-word-helper";
 const finder = tool === "word-finder";
@@ -163,6 +166,20 @@ const example =
         </div>
       )
     }
+    {collectionSearches.length > 0 && (
+      <fieldset class="collection-searches">
+        <legend>Add another clue</legend>
+        <p>Choose an example to replace the current clues, then edit it to fit your puzzle.</p>
+        <div class="collection-search-grid">
+          {collectionSearches.map((example) => (
+            <div>
+              <button class="button secondary" type="button" data-search-example={example.id}>{example.label}</button>
+              <p>{example.description}<span>{example.words.join(" · ")}</span></p>
+            </div>
+          ))}
+        </div>
+      </fieldset>
+    )}
     {
       helper ? (
         <>

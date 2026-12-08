@@ -2,6 +2,7 @@ import type { ToolSlug } from "./tools";
 import type { Filters } from "../lib/filters";
 import type { Feedback } from "../lib/five-letter-helper";
 import type { TwoWordOptions } from "../lib/two-word-anagrams";
+import { collectionSearches } from "./collection-searches";
 
 interface SearchExample {
   id: string;
@@ -14,6 +15,7 @@ interface SearchExample {
 }
 
 export const searchExamples: readonly SearchExample[] = [
+  ...collectionSearches,
   {
     id: "book-tiles",
     tool: "word-unscrambler",

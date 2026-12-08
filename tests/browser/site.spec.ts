@@ -21,8 +21,12 @@ const routes = [
   "/5-letter-words/",
   "/5-letter-words-starting-with-a/",
   "/5-letter-words-starting-with-s/",
+  "/5-letter-words-starting-with-o/",
+  "/5-letter-words-starting-with-e/",
   "/5-letter-words-ending-in-e/",
   "/5-letter-words-ending-in-er/",
+  "/5-letter-words-ending-in-et/",
+  "/5-letter-words-ending-in-y/",
   "/guides/",
   "/guides/how-to-unscramble-words/",
   "/guides/word-finder-patterns-and-filters/",
@@ -503,7 +507,7 @@ test("five-letter navigation connects categories, collections, and the finder", 
     name: "Five-letter word collections",
     exact: true,
   });
-  await expect(collections.getByRole("link")).toHaveCount(4);
+  await expect(collections.getByRole("link")).toHaveCount(8);
   await collections
     .getByRole("link", { name: "5 letter words ending in ER", exact: true })
     .click();

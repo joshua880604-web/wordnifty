@@ -1,37 +1,88 @@
-export const fiveLetterCollections = [
-  {
-    slug: "5-letter-words-starting-with-a",
-    label: "Starting with A",
-    field: "starts",
-    value: "A",
-    examplePattern: "A??LE",
-    examples: ["ABOUT", "ACTOR", "ADAPT", "AGREE", "ALARM", "APPLE"],
-  },
-  {
-    slug: "5-letter-words-starting-with-s",
-    label: "Starting with S",
-    field: "starts",
-    value: "S",
-    examplePattern: "S?A?E",
-    examples: ["SCALE", "SHARE", "SMILE", "SPACE", "STONE", "SWEET"],
-  },
-  {
-    slug: "5-letter-words-ending-in-e",
-    label: "Ending in E",
-    field: "ends",
-    value: "E",
-    examplePattern: "??A?E",
-    examples: ["ABOVE", "APPLE", "BRAVE", "CRANE", "HOUSE", "STONE"],
-  },
-  {
-    slug: "5-letter-words-ending-in-er",
-    label: "Ending in ER",
-    field: "ends",
-    value: "ER",
-    examplePattern: "?A?ER",
-    examples: ["AFTER", "BAKER", "LATER", "PAPER", "TIGER", "WATER"],
-  },
-] as const;
+export interface FiveLetterCollectionDefinition {
+  slug: string;
+  label: string;
+  field: "starts" | "ends";
+  value: string;
+  examplePattern: string;
+  examples: readonly string[];
+  searches?: readonly string[];
+  groupBy?: "prefix" | "suffix";
+  groupLength?: number;
+}
+
+export const fiveLetterCollections: readonly FiveLetterCollectionDefinition[] =
+  [
+    {
+      slug: "5-letter-words-starting-with-a",
+      label: "Starting with A",
+      field: "starts",
+      value: "A",
+      examplePattern: "A??LE",
+      examples: ["ABOUT", "ACTOR", "ADAPT", "AGREE", "ALARM", "APPLE"],
+    },
+    {
+      slug: "5-letter-words-starting-with-e",
+      label: "Starting with E",
+      field: "starts",
+      value: "E",
+      examplePattern: "E???E",
+      examples: ["EARLY", "EARTH", "EIGHT", "ENJOY", "EVENT", "EVERY"],
+      searches: ["e-ending-e", "e-ending-i", "e-containing-i", "e-prefix-em"],
+    },
+    {
+      slug: "5-letter-words-starting-with-o",
+      label: "Starting with O",
+      field: "starts",
+      value: "O",
+      examplePattern: "O???E",
+      examples: ["OCEAN", "OFFER", "OFTEN", "OLIVE", "ORDER", "OTHER"],
+      searches: ["o-ending-e", "o-ending-en", "o-prefix-op"],
+    },
+    {
+      slug: "5-letter-words-starting-with-s",
+      label: "Starting with S",
+      field: "starts",
+      value: "S",
+      examplePattern: "S?A?E",
+      examples: ["SCALE", "SHARE", "SMILE", "SPACE", "STONE", "SWEET"],
+    },
+    {
+      slug: "5-letter-words-ending-in-e",
+      label: "Ending in E",
+      field: "ends",
+      value: "E",
+      examplePattern: "??A?E",
+      examples: ["ABOVE", "APPLE", "BRAVE", "CRANE", "HOUSE", "STONE"],
+    },
+    {
+      slug: "5-letter-words-ending-in-er",
+      label: "Ending in ER",
+      field: "ends",
+      value: "ER",
+      examplePattern: "?A?ER",
+      examples: ["AFTER", "BAKER", "LATER", "PAPER", "TIGER", "WATER"],
+    },
+    {
+      slug: "5-letter-words-ending-in-et",
+      label: "Ending in ET",
+      field: "ends",
+      value: "ET",
+      examplePattern: "??EET",
+      examples: ["ASSET", "FLEET", "QUIET", "SHEET", "SWEET", "UPSET"],
+      searches: ["et-ending-eet", "et-ending-iet", "et-starting-s"],
+    },
+    {
+      slug: "5-letter-words-ending-in-y",
+      label: "Ending in Y",
+      field: "ends",
+      value: "Y",
+      examplePattern: "?A??Y",
+      examples: ["DAILY", "EARLY", "HAPPY", "MONEY", "PARTY", "READY"],
+      searches: ["y-second-a", "y-second-i", "y-containing-l", "y-ending-ry"],
+      groupBy: "suffix",
+      groupLength: 2,
+    },
+  ];
 
 export const fiveLetterGroups = [
   {

@@ -48,7 +48,8 @@ build 包含词库生成、Astro TypeScript 检查、静态构建与 404 路径�
 - `/five-letter-word-helper/` 支持六轮颜色反馈与重复字母数量约束。可按需比较下一次猜词，默认仅推荐符合全部线索的候选；探索猜词需主动开启，并显示分组理由、比较范围和抽样状态。
 - `/5-letter-words/` 提供固定五字母筛选、静态词例，以及按开头、结尾、已知位置组织的分类入口。主导航和手机菜单均可进入中心页。
 - `/5-letter-words-starting-with-a/`、`/5-letter-words-starting-with-s/`、`/5-letter-words-ending-in-e/`、`/5-letter-words-ending-in-er/` 提供完整静态词表、默认筛选与具体条件说明。条件页通过共享导航切换，面包屑返回五字母中心。词表与浏览器搜索共用生成词库。
-- `/guides/` 汇总三篇工具教程，分别说明字母池与 Anagram、位置及包含筛选、重复字母颜色反馈。教程与工具相互链接，共用 13 个可直接载入的示例。
+- `/5-letter-words-starting-with-o/`、`/5-letter-words-starting-with-e/`、`/5-letter-words-ending-in-et/`、`/5-letter-words-ending-in-y/` 分别提供 260、289、87、1,252 个静态匹配词，以及 14 个可编辑的组合示例。Y 结尾完整列表按末两位分组；八个条件页与中心页互链。
+- `/guides/` 汇总三篇工具教程，分别说明字母池与 Anagram、位置及包含筛选、重复字母颜色反馈。教程、条件页与工具相互链接，共用可直接载入的查询示例。
 - `/about/`、`/contact/`、`/dictionary/`、`/privacy-policy/`、`/terms/`、`/disclaimer/` 提供信息与来源。
 - `/404/` 展示找不到页面的说明，根目录 404.html 供静态主机返回实际 404。
 

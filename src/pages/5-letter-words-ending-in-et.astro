@@ -1,0 +1,34 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+const words = await fiveLetterWords("", { ends: "ET" });
+const questions = [
+  ["What are five-letter words that end in ET?", "ASSET, FLEET, QUIET, RESET, SHEET, SWEET, and UPSET are examples. Each has E fourth and T fifth. Browse the full list or add a starting letter in the finder."],
+  ["Which five-letter words end in EET?", "SWEET, SHEET, FLEET, TWEET, GREET, and SLEET are examples. EET is a narrower ET ending and requires two adjacent Es. Use ??EET to fix the last three positions."],
+  ["Is there a five-letter word ending in IET?", "QUIET is the matching entry in this version of our dictionary. Try Ends in IET or the pattern ??IET. This count describes our source, rather than every possible English dictionary."],
+  ["Is containing E and T the same as ending in ET?", "No. Contains letters ET requires both letters somewhere, in any order. Ends with ET requires E fourth and T fifth. Contains sequence ET keeps them together but does not require them to be at the end."],
+  ["Do words ending in ETH belong in this list?", "No. ETH ends in TH, so it does not satisfy ET as the final two letters. Change Ends with to ETH in the finder to search that different ending."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Ending in ET — Complete List & Finder | WordNifty"
+  description={`Find ${words.length} five-letter words ending in ET, including QUIET, SWEET, and ASSET. Browse all matches and refine by EET, IET, starting letters, or positions.`}
+  heading="5 Letter Words Ending in ET"
+  introduction="Know that E and T are the last two letters? Start with QUIET, SWEET, SHEET, or ASSET, then use your remaining clues to narrow the first three positions."
+  ends="ET"
+  examples={["ASSET", "FLEET", "QUIET", "RESET", "SHEET", "SWEET", "TWEET", "UPSET"]}
+  questions={questions}
+>
+  <h2>Keep ET together in the last two positions</h2>
+  <p>ET is already entered in Ends with. The full pattern is ???ET: three unknown letters, then E and T. Writing the letters as “E T” does not create two separate conditions; their order and final positions are what matter here.</p>
+  <ul>
+    <li><strong>Ends in EET</strong> adds another E immediately before the final ET. SWEET, SHEET, FLEET, TWEET, GREET, and SLEET fit ??EET.</li>
+    <li><strong>Ends in IET</strong> fixes the third letter as I. QUIET fits ??IET; the Q and U occupy the two remaining positions.</li>
+    <li><strong>S first, ET last</strong> combines both ends. SHEET, SWEET, and SLEET fit. Keep adding known positions or excluded letters to distinguish them.</li>
+  </ul>
+  <h2>Count repeated Es without changing the ending</h2>
+  <p>SWEET has two Es, while ASSET has one. To require at least two Es anywhere, keep ET in Ends with and enter EE in Contains letters. To require adjacent Es in positions three and four, use the stricter EET ending.</p>
+  <p>Starting with ET, containing ET, and ending with ET are different searches. An ETH ending also differs because its last two letters are TH. For help choosing the right field, see the <a href="/guides/word-finder-patterns-and-filters/">pattern and filter guide</a>.</p>
+  <p>The full alphabetical list includes uncommon entries and spelling variants from our <a href="/dictionary/">English dictionary</a>. Common first helps order the live results; it does not certify game acceptance. If you have green, yellow, and gray clues, the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a> checks the feedback and repeated copies together.</p>
+</FiveLetterCollection>

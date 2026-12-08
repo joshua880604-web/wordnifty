@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import wordListPath from "word-list";
+import { Dictionary } from "../src/lib/dictionary";
+import { wordFinder } from "../src/lib/word-finder";
+import { collectionSearches } from "../src/data/collection-searches";
+import { fiveLetterCollections } from "../src/data/five-letter-collections";
+
+const words = [
+  ...new Set(
+    readFileSync(wordListPath, "utf8")
+      .split(/\r?\n/)
+      .map((word) => word.trim().toLowerCase())
+      .filter((word) => /^[a-z]{5}$/.test(word)),
+  ),
+];
+const dictionary = new Dictionary(words);
+
+describe("collection examples remain within the page's actual dictionary condition", () => {
+  for (const collection of fiveLetterCollections.filter(
+    (entry) => entry.searches?.length,
+  )) {
+    it(`${collection.slug}: complete default set and independently checked combination examples`, () => {
+      const accept = (word: string) =>
+        collection.field === "starts"
+          ? word.startsWith(collection.value.toLowerCase())
+          : word.endsWith(collection.value.toLowerCase());
+      const full = wordFinder(dictionary, "", {
+        min: 5,
+        max: 5,
+        [collection.field]: collection.value,
+      });
+      expect(new Set(full)).toEqual(new Set(words.filter(accept)));
+      for (const id of collection.searches!) {
+        const example = collectionSearches.find((entry) => entry.id === id)!;
+        expect(example).toBeDefined();
+        const found = wordFinder(
+          dictionary,
+          example.input ?? "",
+          example.filters,
+        );
+        const independent = words.filter((word) => {
+          const f = example.filters;
+          return (
+            accept(word) &&
+            (!example.input ||
+              [...example.input.toLowerCase()].every(
+                (letter, i) => letter === "?" || word[i] === letter,
+              )) &&
+            (!f.starts || word.startsWith(f.starts.toLowerCase())) &&
+            (!f.ends || word.endsWith(f.ends.toLowerCase())) &&
+            (!f.contains ||
+              [...f.contains.toLowerCase()].every((letter) =>
+                word.includes(letter),
+              ))
+          );
+        });
+        expect(new Set(found)).toEqual(new Set(independent));
+        expect(found.length).toBeGreaterThan(0);
+        for (const word of example.words)
+          expect(found).toContain(word.toLowerCase());
+      }
+    });
+  }
+  it("keeps ending I distinct from containing I and EET distinct from IET", () => {
+    const run = (id: string) => {
+      const e = collectionSearches.find((entry) => entry.id === id)!;
+      return wordFinder(dictionary, e.input ?? "", e.filters);
+    };
+    expect(run("e-ending-i")).not.toContain("eight");
+    expect(run("e-containing-i")).toContain("eight");
+    expect(run("et-ending-eet")).toContain("sweet");
+    expect(run("et-ending-eet")).not.toContain("quiet");
+    expect(run("et-ending-iet")).toEqual(["quiet"]);
+    expect(run("y-ending-ry").every((word) => !word.endsWith("yr"))).toBe(true);
+  });
+});

@@ -1,0 +1,36 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+const words = await fiveLetterWords("", { ends: "Y" });
+const questions = [
+  ["What are some five-letter words ending in Y?", "DAILY, EARLY, HAPPY, MONEY, PARTY, READY, STORY, and TODAY are examples. Y is the fifth letter in every entry in this list."],
+  ["How do I find five-letter words with A second and Y last?", "Use ?A??Y while keeping Y in Ends with. PARTY, HAPPY, DAILY, and CARRY fit. If I is second instead, use ?I??Y, with examples such as DIRTY, FIFTY, and SILLY."],
+  ["Which five-letter words end in Y and contain L?", "EARLY, DAILY, FULLY, LUCKY, and REPLY are examples. Choose Ends Y, includes L or enter L in Contains letters. L can appear in any of the first four positions."],
+  ["Do RY, YR, and YLE mean the same ending?", "No. RY ends in Y, so EVERY, STORY, and SORRY belong in this list. YR ends in R and YLE ends in E; those require different ending filters."],
+  ["Does this list include two-letter words ending in Y?", "No. This page fixes the length at five. Use the general Word Finder for another word length."],
+  ["Does ending in Y make a word vowel-free?", "No. MONEY has O and E, while PARTY has A. This page filters spelling by the final letter only. On the five-letter finder, Exclude letters AEIOU removes those characters and retains Y unless you exclude it as well; that does not determine pronunciation."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Ending in Y — Full Word List & Finder | WordNifty"
+  description={`Browse ${words.length.toLocaleString("en")} five-letter words ending in Y, grouped by ending. Find familiar examples and refine by a second letter, included letters, or exclusions.`}
+  heading="5 Letter Words Ending in Y"
+  introduction="From HAPPY and READY to MONEY and STORY, many five-letter words finish with Y. Browse the full list by its final two letters, or add another clue to shorten the live results."
+  ends="Y"
+  examples={["DAILY", "EARLY", "HAPPY", "MONEY", "PARTY", "READY", "STORY", "TODAY"]}
+  questions={questions}
+>
+  <h2>Use the second letter or another required letter</h2>
+  <p>Y is already in Ends with. The equivalent pattern is ????Y. Keep five positions in the pattern, using ? only where the letter is unknown.</p>
+  <ul>
+    <li><strong>?A??Y</strong> fixes A second and Y fifth. PARTY, HAPPY, DAILY, and CARRY fit. A elsewhere would not satisfy that position.</li>
+    <li><strong>?I??Y</strong> fixes I second, with DIRTY, FIFTY, and SILLY among the matches. Adding Exclude letters removes words containing any ruled-out letter.</li>
+    <li><strong>Ends Y, includes L</strong> keeps L in any position before Y. EARLY, DAILY, FULLY, LUCKY, and REPLY meet the condition.</li>
+    <li><strong>Ends in RY</strong> narrows the final pair. EVERY, STORY, SORRY, and CARRY fit. Reversing the ending to YR creates a different search.</li>
+  </ul>
+  <h2>Browse endings without losing the full list</h2>
+  <p>The static list is grouped by the final two letters, such as LY, NY, and RY. Each group is alphabetical, and every entry is already present in the page without loading the interactive finder. The live results start with Common first; that ordering keeps less familiar and unranked matches available too.</p>
+  <p>Repeated letters are allowed by default. HAPPY and FUNNY each repeat a consonant. Choose No repeated letters if your task requires every letter to appear at most once; this also excludes words with non-adjacent repeats.</p>
+  <p>Y's spelling position does not settle whether it represents a vowel sound. For the AEIOU exclusion filter and other letter rules, see the <a href="/guides/word-finder-patterns-and-filters/">pattern and filter guide</a>. The <a href="/word-finder/">Word Finder</a> handles other lengths, and the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a> combines colored feedback across rounds.</p>
+</FiveLetterCollection>

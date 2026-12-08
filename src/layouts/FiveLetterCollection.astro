@@ -6,6 +6,7 @@ import FAQ from "../components/FAQ.astro";
 import FiveLetterNavigation from "../components/FiveLetterNavigation.astro";
 import { fiveLetterCollections } from "../data/five-letter-collections";
 import { fiveLetterWords } from "../lib/five-letter-words.server";
+import { collectionSearches } from "../data/collection-searches";
 
 interface Props {
   title: string;
@@ -31,6 +32,18 @@ const words = await fiveLetterWords("", { starts, ends });
 const collection = fiveLetterCollections.find(
   (entry) => `/${entry.slug}/` === Astro.url.pathname,
 );
+const groupBy = collection?.groupBy ?? "prefix";
+const groupLength = collection?.groupLength ?? (starts ? 2 : 1);
+const searches = (collection?.searches ?? []).map((id) => {
+  const example = collectionSearches.find((entry) => entry.id === id);
+  if (!example) throw new Error(`Unknown collection search: ${id}`);
+  return example;
+});
+await Promise.all(searches.map(async (example) => {
+  const matches = await fiveLetterWords(example.input, example.filters);
+  if (!matches.length || matches.some((word) => !words.includes(word)) || example.words.some((word) => !matches.includes(word.toLowerCase())))
+    throw new Error(`Collection search does not fit its page: ${example.id}`);
+}));
 if (examples.some((word) => !words.includes(word.toLowerCase())))
   throw new Error(
     `An example does not match the dictionary collection: ${heading}`,
@@ -58,7 +71,7 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
     <p class="collection-summary">
       <strong>{words.length.toLocaleString("en")} matching words</strong> in our
       dictionary.{" "}
-      <a href="#word-list">Browse the alphabetical list ↓</a>
+      <a href="#word-list">{groupBy === "suffix" ? "Browse by ending ↓" : "Browse the alphabetical list ↓"}</a>
     </p>
     <ul class="word-examples" aria-label="Example words">
       {examples.map((word) => <li>{word}</li>)}
@@ -71,6 +84,7 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
       defaultStarts={starts}
       defaultEnds={ends}
       examplePattern={collection?.examplePattern}
+      collectionSearches={searches}
     />
     <aside class="tool-sidebar">
       <div class="sidebar-tip">
@@ -106,13 +120,13 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
     <p class="eyebrow">BROWSE THE DICTIONARY</p>
     <h2 id="word-list-heading">{heading}: full list</h2>
     <p>
-      Open a letter group to browse all {words.length.toLocaleString("en")} matches
-      alphabetically. These entries include regional spellings, inflections, and
+      Open a {groupBy === "suffix" ? "two-letter ending" : "letter"} group to browse all {words.length.toLocaleString("en")} matches.
+      Words within each group are alphabetical. These entries include regional spellings, inflections, and
       uncommon words. A match in our <a href="/dictionary/"
         >general English dictionary</a
       > does not confirm acceptance by your game.
     </p>
-    <WordList words={words} prefixLength={starts ? 2 : 1} />
+    <WordList words={words} groupBy={groupBy} groupLength={groupLength} />
   </section>
   <section class="container section faq-section">
     <div><p class="eyebrow">GOOD TO KNOW</p><h2>Your next clue.</h2></div>

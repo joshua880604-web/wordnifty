@@ -1,12 +1,13 @@
 ---
 interface Props {
   words: string[];
-  prefixLength?: number;
+  groupBy?: "prefix" | "suffix";
+  groupLength?: number;
 }
-const { words, prefixLength = 1 } = Astro.props;
+const { words, groupBy = "prefix", groupLength = 1 } = Astro.props;
 const groups = new Map<string, string[]>();
 for (const word of words) {
-  const prefix = word.slice(0, prefixLength).toUpperCase();
+  const prefix = (groupBy === "suffix" ? word.slice(-groupLength) : word.slice(0, groupLength)).toUpperCase();
   const group = groups.get(prefix) ?? [];
   group.push(word);
   groups.set(prefix, group);
@@ -15,15 +16,15 @@ for (const word of words) {
 
 <div class="dictionary-groups">
   {
-    [...groups].map(([prefix, entries]) => (
+    [...groups].sort(([a], [b]) => a.localeCompare(b)).map(([prefix, entries]) => (
       <details class="dictionary-group">
         <summary>
-          Starts with {prefix}
+          {groupBy === "suffix" ? "Ends in" : "Starts with"} {prefix}
           <span>{entries.length.toLocaleString("en")} words</span>
         </summary>
         <ul
           class="static-word-list"
-          aria-label={`Words starting with ${prefix}`}
+          aria-label={`Words ${groupBy === "suffix" ? "ending in" : "starting with"} ${prefix}`}
         >
           {entries.map((word) => (
             <li>{word.toUpperCase()}</li>

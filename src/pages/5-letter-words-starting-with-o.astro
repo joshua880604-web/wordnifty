@@ -1,0 +1,34 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+const words = await fiveLetterWords("", { starts: "O" });
+const questions = [
+  ["What are some five-letter words starting with O?", "OTHER, OFTEN, OCEAN, OFFER, ORDER, OLIVE, and OUNCE are examples. The full list includes less familiar entries too. Keep O in Starts with and add other clues to narrow the live results."],
+  ["Which five-letter words start with O and end with E?", "OLIVE, OUNCE, OXIDE, and OZONE fit. Choose O first, E last, or enter O???E while keeping O in Starts with. Every question mark is exactly one unknown position."],
+  ["Can a five-letter word start with O and end with EN?", "Yes. OFTEN, OAKEN, OATEN, and OLDEN fit O??EN. EN must be consecutive at the end; simply including E and N does not fix those positions."],
+  ["Is O in the middle the same as starting with O?", "No. Starting with O fixes position one. O in the middle means position three, written ??O??. Clear Starts with before using that different condition, or use the general Word Finder."],
+  ["Can I enter zero instead of the letter O?", "Use the letter O. The number 0 is not an English letter and is not treated as a wildcard. Use ? for an unknown position."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with O — Word List & Finder | WordNifty"
+  description={`Browse ${words.length} five-letter words starting with O. See common examples, explore the full list, and add ending letters or known positions in the finder.`}
+  heading="5 Letter Words Starting with O"
+  introduction="Start with OCEAN, OFTEN, OTHER, or ORDER. Browse the complete O-starting list, then combine your first letter with a known ending, another position, or letters that must be absent."
+  starts="O"
+  examples={["OCEAN", "OFFER", "OFTEN", "OLIVE", "ORDER", "OTHER", "OUNCE", "OWNER"]}
+  questions={questions}
+>
+  <h2>Use O with a known ending</h2>
+  <p>O is already in Starts with, and the word length stays at five. Leave the pattern empty to explore the whole list. If you know more positions, use five characters with ? for each gap.</p>
+  <ul>
+    <li><strong>O???E</strong> fixes the first and last letters. OLIVE, OUNCE, OXIDE, and OZONE fit. Use Exclude letters to remove a letter you know is absent.</li>
+    <li><strong>O??EN</strong> keeps E fourth and N fifth. OFTEN, OAKEN, OATEN, and OLDEN are examples; E and N cannot move elsewhere in this pattern.</li>
+    <li><strong>Starts with OP</strong> adds a known second letter. OPENS, OPERA, and OPINE fit. The complete list below is grouped by the first two letters, so you can also browse the OP group.</li>
+  </ul>
+  <h2>Keep the position and letter count clear</h2>
+  <p>A word beginning with O may contain another O. To require two copies, enter OO in Contains letters; the starting O counts toward that total. OCTET, for example, has only one O and does not satisfy OO. OWNER begins with O, while WORDS has O second and belongs to a different search.</p>
+  <p>The live finder starts with Common first ordering. This brings words with general English frequency ratings forward while keeping the other matches. The complete list below is alphabetical within each group. See the <a href="/dictionary/#frequency">dictionary and ordering sources</a> for coverage.</p>
+  <p>Need O in another position? Use the <a href="/word-finder/">Word Finder</a> or the <a href="/guides/word-finder-patterns-and-filters/">pattern and filter guide</a>. For multiple rounds of colored feedback, use the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a>.</p>
+</FiveLetterCollection>

@@ -1,0 +1,35 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+const words = await fiveLetterWords("", { starts: "E" });
+const questions = [
+  ["What are some five-letter words starting with E?", "EARLY, EARTH, EIGHT, EMPTY, ENJOY, EVENT, and EVERY are examples. Add an ending, fixed position, or excluded letter to focus the results."],
+  ["Which five-letter words start and end with E?", "EAGLE, ELITE, EXILE, ERASE, and EVADE fit E???E. This requires at least two Es because the first and last positions are different."],
+  ["Are there five-letter words starting with E and ending with I?", "Our dictionary includes ENNUI, ENOKI, and ENVOI, along with less familiar entries. Use E???I or the E first, I last example. Inclusion in this dictionary does not guarantee your game accepts a word."],
+  ["How is ending with I different from containing I?", "Ending with I fixes the fifth letter. Contains letters I lets I appear anywhere after the first E. EIGHT and ELITE contain I but do not end with I."],
+  ["Does starting with E mean E is the only vowel?", "No. EARTH also contains A, and EIGHT contains I. Starts with fixes the beginning only. If needed, Exclude letters removes specified vowel characters as a separate spelling condition."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with E — Word List & Finder | WordNifty"
+  description={`Explore ${words.length} five-letter words starting with E, from EARLY to EVENT. Browse the complete list or combine E with an ending, prefix, or known position.`}
+  heading="5 Letter Words Starting with E"
+  introduction="Have E in the first position? Try familiar words such as EARLY, EARTH, EIGHT, and EVENT, then narrow the complete list with a known ending, second letter, or another clue."
+  starts="E"
+  examples={["EARLY", "EARTH", "EIGHT", "EMPTY", "ENJOY", "ENTER", "EVENT", "EVERY"]}
+  questions={questions}
+>
+  <h2>Choose an ending or a more specific beginning</h2>
+  <p>The finder starts with E in Starts with and a fixed length of five. Its examples replace the other clues, so you can test each condition and continue editing it.</p>
+  <ul>
+    <li><strong>E???E</strong> fixes an E at each end. EAGLE, ELITE, EXILE, ERASE, and EVADE fit. Repeated-letter requirements still apply; one E cannot fill both positions.</li>
+    <li><strong>E???I</strong> fixes I last. ENNUI, ENOKI, and ENVOI are examples in this general dictionary. This smaller list includes words that may be unfamiliar or outside a game's accepted vocabulary.</li>
+    <li><strong>Starts E, includes I</strong> allows a wider set: EIGHT, ELITE, and EXILE contain I without putting it fifth. Compare the two examples in the finder to see the difference.</li>
+    <li><strong>Starts with EM</strong> narrows the second position, with EMAIL, EMBER, and EMPTY as examples. The alphabetical groups also let you browse EC, EM, ES, and other beginnings directly.</li>
+  </ul>
+  <h2>Keep starting, containing, and vowel clues separate</h2>
+  <p>Starting with E fixes the first letter only. For E in the third position instead, clear Starts with and enter ??E??. If your clue says E is the only vowel letter, that is a further exclusion rule, rather than a consequence of the starting E.</p>
+  <p>Common first changes the order of the live matches, not which words meet your conditions. Words without a frequency rating remain available. The full list below also includes inflections and regional spellings; check the <a href="/dictionary/">dictionary's scope</a> before treating a result as valid in a particular game.</p>
+  <p>For help combining positions and letter counts, see the <a href="/guides/word-finder-patterns-and-filters/">pattern and filter guide</a>. Use the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a> when you have colored feedback from several guesses.</p>
+</FiveLetterCollection>
