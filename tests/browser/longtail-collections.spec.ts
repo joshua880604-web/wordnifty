@@ -16,7 +16,9 @@ const counts: Record<string, number> = {
   "starts:O": 260,
   "starts:E": 289,
   "starts:S": 1529,
+  "starts:ST": 182,
   "ends:E": 1485,
+  "ends:EE": 56,
   "ends:ER": 432,
   "ends:ET": 87,
   "ends:Y": 1252,
@@ -24,6 +26,7 @@ const counts: Record<string, number> = {
 const collections = fiveLetterCollections.filter(
   (entry) => entry.searches?.length,
 );
+const resultTitle = (n: number) => `${n.toLocaleString("en")} ${n === 1 ? "word found" : "words found"}`;
 test.beforeEach(async ({ context }) => {
   await context.addInitScript(() =>
     localStorage.setItem("wordnifty-analytics-v1", "deny"),
@@ -56,6 +59,10 @@ for (const collection of collections) {
       if (collection.value === "Y") {
         const suffix = label.match(/Ends in ([A-Z]{2})/)![1];
         expect(values.every((word) => word.endsWith(suffix))).toBe(true);
+      } else {
+        const prefix = label.match(/^Starts with ([A-Z]+)/)![1];
+        expect(values.every((word) => word.startsWith(prefix))).toBe(true);
+        if (collection.value === "ST") expect(prefix.length).toBe(3);
       }
     }
     await page.locator(".dictionary-group summary").first().click();
@@ -97,6 +104,13 @@ for (const collection of collections) {
       await expect(
         page.getByLabel("Contains letters", { exact: true }),
       ).toHaveValue(example.filters.contains ?? "");
+      const matches = sourceWords.filter((word) =>
+        (!example.input || [...example.input].every((letter, i) => letter === "?" || word[i] === letter)) &&
+        (!example.filters.starts || word.startsWith(example.filters.starts)) &&
+        (!example.filters.ends || word.endsWith(example.filters.ends)) &&
+        (!example.filters.contains || [...example.filters.contains].every((letter) => word.includes(letter))),
+      );
+      await expect(page.locator(".result-title")).toHaveText(resultTitle(matches.length));
       for (const word of example.words)
         await expect(
           page.getByRole("button", { name: `Copy ${word}`, exact: true }),
@@ -106,9 +120,7 @@ for (const collection of collections) {
         shown.every(
           (word) =>
             word.length === 5 &&
-            (collection.field === "starts"
-              ? word.startsWith(collection.value)
-              : word.endsWith(collection.value)),
+            matches.includes(word),
         ),
       ).toBe(true);
     }

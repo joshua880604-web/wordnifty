@@ -1,0 +1,78 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  [
+    "What are some five-letter words starting with ST?",
+    "STACK, STAND, STICK, STONE, STORE, and STRIP begin with consecutive S and T. Use the complete word list or add more clues to reduce the matches.",
+  ],
+  [
+    "Is starting with ST the same as containing S and T?",
+    "No. Starts with ST fixes S first and T second. Contains sequence ST keeps them together but allows another position, as in PASTE. Contains letters ST allows them separately, as in SATIN. Use Word Finder if ST is not at the beginning.",
+  ],
+  [
+    "Can I browse STA, STI, or STR words?",
+    "Yes. Choose one of the examples to replace the current clues, or put STA, STI, or STR in Starts with. Word length stays at five. The full alphabetical list is grouped by the first three letters, including STA, STE, STI, STO, STR, STU, and STY.",
+  ],
+  [
+    "How do I find five-letter words starting with ST and ending in E?",
+    "Use ST??E as the pattern, with ST in Starts with and E in Ends with. STAGE, STONE, and STORE fit. Each question mark stands for one unknown letter; edit either position when you learn another clue.",
+  ],
+  [
+    "What if ST is at the end instead?",
+    "Use Word Finder and enter ST in Ends with. This page’s full list is for ST at the beginning, so it is a different task. For all five-letter words starting with S, use the broader S collection.",
+  ],
+  [
+    "Does a match mean the word is valid in my game?",
+    "No. Our general English dictionary includes regional spellings, inflections, and uncommon entries. Check your game’s accepted dictionary. Common first helps order results but does not turn them into an official game list.",
+  ],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with ST — Word List & Finder | WordNifty"
+  description="Find five-letter words starting with ST, such as STACK, STICK, and STONE. Browse by the third letter, load STA or STI examples, and add your other clues."
+  heading="5 Letter Words Starting with ST"
+  introduction="Keep S first and T second, then work on the three remaining positions. Browse words such as STACK, STICK, and STONE, or add a longer opening, an ending, or excluded letters."
+  starts="ST"
+  examples={["STACK", "STAND", "STICK", "STONE", "STORE", "STRIP"]}
+  questions={questions}
+>
+  <h2>Choose the next letter after ST</h2>
+  <p>
+    Starts with is already set to ST. The five-position pattern
+    <strong>ST???</strong> leaves three unknown letters. In the full list below,
+    open a three-letter group such as STA, STI, or STR to browse that opening.
+  </p>
+  <ul>
+    <li>
+      <strong>STA??</strong> fixes A third. STACK, STAGE, and START fit. The
+      Starts with STA example loads the same beginning without requiring a
+      pattern.
+    </li>
+    <li>
+      <strong>STI??</strong> fixes I third. STICK, STILL, and STING fit. A longer
+      prefix always stays consecutive at the beginning.
+    </li>
+    <li>
+      <strong>STR??</strong> fixes R third. STRAP, STRIP, and STRUM fit. Add an
+      ending when another letter is known; all clues apply together.
+    </li>
+    <li>
+      <strong>ST??E</strong> keeps ST first and E last. STAGE, STONE, and STORE
+      fit without fixing either letter between the opening and ending.
+    </li>
+  </ul>
+  <h2>Keep the beginning separate from other positions</h2>
+  <p>
+    A search for words ending in ST asks for different positions. PASTE
+    contains consecutive ST away from the beginning, while SATIN contains S
+    and T separately. To search those conditions or another word length,
+    use the <a href="/word-finder/">Word Finder</a>.
+  </p>
+  <p>
+    If only the first S is known, browse
+    <a href="/5-letter-words-starting-with-s/">five-letter words starting with S</a>.
+    Here, Reset filters returns to the original ST beginning and five-letter
+    length. The alphabetical list below always shows that complete starting set.
+  </p>
+</FiveLetterCollection>

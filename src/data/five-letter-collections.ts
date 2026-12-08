@@ -48,6 +48,16 @@ export const fiveLetterCollections: readonly FiveLetterCollectionDefinition[] =
       searches: ["s-prefix-st", "s-prefix-sh", "s-ending-e"],
     },
     {
+      slug: "5-letter-words-starting-with-st",
+      label: "Starting with ST",
+      field: "starts",
+      value: "ST",
+      examplePattern: "ST??E",
+      examples: ["STACK", "STAND", "STICK", "STONE", "STORE", "STRIP"],
+      searches: ["st-prefix-sta", "st-prefix-sti", "st-prefix-str", "st-ending-e"],
+      groupLength: 3,
+    },
+    {
       slug: "5-letter-words-ending-in-e",
       label: "Ending in E",
       field: "ends",
@@ -55,6 +65,15 @@ export const fiveLetterCollections: readonly FiveLetterCollectionDefinition[] =
       examplePattern: "??A?E",
       examples: ["ABOVE", "APPLE", "BRAVE", "CRANE", "HOUSE", "STONE"],
       searches: ["e-ending-ee"],
+    },
+    {
+      slug: "5-letter-words-ending-in-ee",
+      label: "Ending in EE",
+      field: "ends",
+      value: "EE",
+      examplePattern: "???EE",
+      examples: ["AGREE", "EMCEE", "PUREE", "RUPEE", "SPREE", "THREE"],
+      searches: ["ee-containing-r", "ee-ending-see"],
     },
     {
       slug: "5-letter-words-ending-in-er",

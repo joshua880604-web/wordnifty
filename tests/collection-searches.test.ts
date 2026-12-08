@@ -78,6 +78,9 @@ describe("collection examples remain within the page's actual dictionary conditi
     expect(run("er-ending-iser")).toEqual(["miser", "riser", "wiser"]);
     expect(run("e-ending-ee")).toContain("three");
     expect(run("e-ending-ee")).not.toContain("these");
+    expect(run("ee-ending-see")).toEqual(["besee", "fusee", "resee", "upsee"]);
+    expect(run("ee-containing-r")).toContain("rupee");
+    expect(run("ee-containing-r")).not.toContain("emcee");
     expect(
       wordFinder(dictionary, "", { min: 5, max: 5, ends: "E", contains: "EE" }),
     ).toContain("these");

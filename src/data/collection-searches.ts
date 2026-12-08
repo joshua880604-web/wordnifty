@@ -11,6 +11,12 @@ export interface CollectionSearch {
 }
 
 export const collectionSearches: readonly CollectionSearch[] = [
+  { id: "ee-containing-r", tool: "word-finder", label: "Ends EE, includes R", description: "Keep EE at the end and allow R anywhere before it.", filters: { min: 5, max: 5, ends: "EE", contains: "R" }, words: ["PUREE", "RUPEE", "THREE"] },
+  { id: "ee-ending-see", tool: "word-finder", label: "Ends in SEE", description: "Fix the last three letters. These four dictionary matches are uncommon.", input: "??SEE", filters: { min: 5, max: 5, ends: "SEE" }, words: ["BESEE", "FUSEE", "RESEE"] },
+  { id: "st-prefix-sta", tool: "word-finder", label: "Starts with STA", description: "Fix A in the third position after ST.", filters: { min: 5, max: 5, starts: "STA" }, words: ["STACK", "STAGE", "START"] },
+  { id: "st-prefix-sti", tool: "word-finder", label: "Starts with STI", description: "Keep S, T and I together at the beginning.", filters: { min: 5, max: 5, starts: "STI" }, words: ["STICK", "STILL", "STING"] },
+  { id: "st-prefix-str", tool: "word-finder", label: "Starts with STR", description: "Fix R third and leave the last two positions open.", filters: { min: 5, max: 5, starts: "STR" }, words: ["STRAP", "STRIP", "STRUM"] },
+  { id: "st-ending-e", tool: "word-finder", label: "ST first, E last", description: "Keep the first two letters and the ending; edit the two unknowns.", input: "ST??E", filters: { min: 5, max: 5, starts: "ST", ends: "E" }, words: ["STAGE", "STONE", "STORE"] },
   { id: "s-prefix-st", tool: "word-finder", label: "Starts with ST", description: "Keep S and T together in the first two positions.", filters: { min: 5, max: 5, starts: "ST" }, words: ["STAKE", "STARE", "STONE"] },
   { id: "s-prefix-sh", tool: "word-finder", label: "Starts with SH", description: "Keep S and H together at the beginning.", filters: { min: 5, max: 5, starts: "SH" }, words: ["SHADE", "SHARE", "SHEEP"] },
   { id: "s-ending-e", tool: "word-finder", label: "S first, E last", description: "Fix the first and last letters; leave three positions open.", input: "S???E", filters: { min: 5, max: 5, starts: "S", ends: "E" }, words: ["SHARE", "SMILE", "STONE"] },
