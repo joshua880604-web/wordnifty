@@ -2,6 +2,7 @@
 import type { ToolSlug } from "../data/tools";
 import type { CollectionSearch } from "../data/collection-searches";
 import type { VowelMode } from "../lib/vowels";
+import ToolFeedback from "./ToolFeedback.astro";
 interface Props {
   tool: ToolSlug;
   fixedLength?: number;
@@ -444,6 +445,7 @@ const example =
         >About the dictionary</a
       >
     </p>
+    <ToolFeedback tool={tool} />
   </div>
 </section>
 <script>

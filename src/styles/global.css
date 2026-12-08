@@ -978,6 +978,19 @@ p {
 .exclude-y input { width: 17px; height: 17px; accent-color: var(--navy); }
 .vowel-result { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .vowel-counts { font-size: 10px; color: var(--muted); }
+.tool-feedback { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); min-width: 0; }
+.tool-feedback summary { cursor: pointer; font-size: 13px; font-weight: 600; padding-block: 8px; }
+.tool-feedback p { font-size: 12px; line-height: 1.7; }
+.tool-feedback fieldset { border: 0; padding: 0; margin: 20px 0; min-width: 0; }
+.tool-feedback legend, .feedback-description { display: block; font-size: 12px; font-weight: 600; margin-bottom: 10px; }
+.feedback-reasons label, .feedback-include { display: flex; gap: 9px; align-items: flex-start; font-size: 12px; line-height: 1.6; margin-block: 12px; }
+.feedback-reasons input, .feedback-include input { flex-shrink: 0; width: 17px; height: 17px; margin-top: 2px; accent-color: var(--navy); }
+.tool-feedback textarea { display: block; width: 100%; max-width: 100%; min-width: 0; border: 1px solid #d7dee5; border-radius: 6px; background: #fff; padding: 12px; font-size: 12px; line-height: 1.7; resize: vertical; }
+.tool-feedback .button { min-height: 44px; white-space: normal; text-align: center; }
+.feedback-form > .button { margin-top: 12px; }
+.feedback-preview { margin-top: 22px; }
+.feedback-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.feedback-status { color: var(--muted); margin-bottom: 0; }
 @media (max-width: 480px) {
   .vowel-filters .filter-grid { grid-template-columns: 1fr; }
 }

@@ -1,0 +1,43 @@
+---
+import type { ToolSlug } from "../data/tools";
+import { feedbackReasons } from "../lib/tool-feedback";
+import { integrations } from "../lib/config";
+interface Props { tool: ToolSlug }
+const { tool } = Astro.props;
+---
+
+<details class="tool-feedback" id="tool-feedback" data-contact={integrations.contactEmail} data-feedback-tool={tool}>
+  <summary>Report a problem with this tool</summary>
+  <p class="feedback-fallback">Tell us what went wrong on the <a href="/contact/#tool-feedback">contact page</a>.</p>
+  <div class="feedback-interactive" hidden>
+    <p>Help us improve the results. Prepare a draft, review it, then send it from your email app.</p>
+    <form class="feedback-form">
+      <fieldset class="feedback-reasons">
+        <legend>What went wrong?</legend>
+        {feedbackReasons.map((reason) => (
+          <label><input type="radio" name="feedbackReason" value={reason.value} required />{reason.label}</label>
+        ))}
+      </fieldset>
+      <label class="feedback-description" for="feedback-details">What happened, and what did you expect?</label>
+      <textarea id="feedback-details" name="feedbackDetails" rows="4" maxlength="1500" placeholder="Optional: describe the missing word, the unexpected result, or the step that was confusing." aria-describedby="feedback-details-help"></textarea>
+      <p id="feedback-details-help" class="filter-help">Up to 1,500 characters. Include only what is needed to explain the issue.</p>
+      <label class="feedback-include"><input type="checkbox" name="includeClues" /> Include my current clues</label>
+      <p class="filter-help">Optional. Adds your entered letters, filters and any guess colors to the draft. Review them before sending.</p>
+      <button class="button secondary" type="submit">Prepare feedback</button>
+    </form>
+    <div class="feedback-preview" hidden>
+      <label class="feedback-description" for="feedback-draft">Feedback draft</label>
+      <textarea id="feedback-draft" class="feedback-draft" rows="9" readonly></textarea>
+      <p class="feedback-delivery">Send this from your email app, or copy it into an email using the <a href="/contact/">contact address</a>.</p>
+      <p>Prefer webmail? Use <a href="/contact/#tool-feedback" target="_blank" rel="noopener">our contact address</a> and paste the draft into your message.</p>
+      <div class="feedback-actions">
+        <a class="button primary feedback-email">Open email app</a>
+        <button class="button secondary feedback-copy" type="button">Copy feedback draft</button>
+      </div>
+    </div>
+    <p class="feedback-status" aria-live="polite"></p>
+  </div>
+</details>
+<script>
+  import "../scripts/tool-feedback";
+</script>

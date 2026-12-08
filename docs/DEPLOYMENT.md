@@ -79,6 +79,8 @@ Cloudflare Pages 的 _redirects 文件支持路径规则。域名级规则应由
 
 ## 后续开发方向
 
+工具结果区现有邮件草稿反馈入口，沿用 `PUBLIC_CONTACT_EMAIL`。部署后检查默认不附线索、勾选后的当前状态、修改后草稿失效、邮件链接与复制/联系页回退。准备草稿不等于已发送，真实收件由用户邮箱操作和邮件服务完成，详见 [工具反馈说明](TOOL-FEEDBACK.md)。
+
 当前包含 A/E/O/S 开头与 E/ER/ET/Y 结尾八个五字母条件页，提供静态完整词表、共享分类导航与筛选工具。O/E/ET/Y 新页另有 14 个组合条件示例；Y 列表按末两位分组。后续根据 Search Console 实际查询、抓取情况和页面表现决定扩展顺序，具体依据见 [SEO 优化说明](SEO-OPTIMIZATION.md)。
 
 2026-12-07 的功能深化包括 Word Finder 字母不重复、条件冲突说明与恢复；Anagram 单词/双词模式及完整词条件；五字母工具按需比较下一次猜词。双词模式限两个词、20 个输入字母和 1,000 组返回；推荐比较限候选与手工探索选择，大集合明确标注抽样。上线检查要分别验证三项实际交互，不能只看构建成功。范围及本地检查见 [Word Finder](FINDER-IMPROVEMENTS.md)、[双词 Anagram](ANAGRAM-IMPROVEMENTS.md)、[下一次猜词](NEXT-GUESS.md)。

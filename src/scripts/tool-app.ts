@@ -49,6 +49,7 @@ if (app) {
     (word) => {
       detachLinkedInput();
       input.value = word.toUpperCase();
+      root.dispatchEvent(new Event("wordnifty:tool-state-change"));
       input.focus();
       progress?.record();
       status.textContent = `${word.toUpperCase()} filled in. Play it in your puzzle, then add the guess and set its actual feedback.`;
@@ -319,6 +320,7 @@ if (app) {
     }
   }
   function clearResults(message: string) {
+    root.dispatchEvent(new Event("wordnifty:tool-state-change"));
     suggestions?.hide();
     if (recovery) recovery.hidden = true;
     if (pairNote) pairNote.hidden = true;
@@ -335,6 +337,7 @@ if (app) {
     status.textContent = message;
   }
   function search(compareNext = false, trackCompleted = true) {
+    root.dispatchEvent(new Event("wordnifty:tool-state-change"));
     progress?.record();
     const filters = readFilters();
     const anagramSettings = readAnagramSettings();
@@ -422,6 +425,7 @@ if (app) {
       frequencyLink.textContent = " About this order";
       frequencyNote.append(frequencyLink);
       renderWords();
+      root.dispatchEvent(new Event("wordnifty:tool-state-change"));
       suggestions?.render(words, rounds, event.data.guessAnalysis);
       if (!words.length) showFinderRecovery();
     };

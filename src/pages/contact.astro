@@ -10,11 +10,16 @@ import { integrations } from "../lib/config";
 >
   <p>
     Have a suggestion, found a problem, or need to ask about privacy? Email us
-    at <a href={`mailto:${integrations.contactEmail}`}
+    at <Fragment set:html="<!--email_off-->" /><a href={`mailto:${integrations.contactEmail}`}
       >{integrations.contactEmail}</a
-    >.
+    ><Fragment set:html="<!--/email_off-->" />.
   </p>
-  <h2>Help us reproduce a tool issue</h2><p>
+  <h2 id="tool-feedback">Help us reproduce a tool issue</h2><p>
+    Use Report a problem with this tool below any tool's results to choose
+    a problem type and prepare an email draft. Current clues are included only
+    when you choose that option. Review the draft and send it from your email
+    app, or copy it into a message to the address above.
+  </p><p>
     Include the tool name, the letters or pattern you entered, your filters, and
     the result you expected. For the Five-Letter Word Helper, include the
     guesses and the color of each tile. Your browser and device can help us
@@ -31,7 +36,9 @@ import { integrations } from "../lib/config";
     Use the same email address for privacy requests or accessibility feedback.
     Share only the information needed to explain the request.
   </p>
+  <Fragment set:html="<!--email_off-->" />
   <a class="button secondary" href={`mailto:${integrations.contactEmail}`}
     >Email WordNifty →</a
   >
+  <Fragment set:html="<!--/email_off-->" />
 </Article>
