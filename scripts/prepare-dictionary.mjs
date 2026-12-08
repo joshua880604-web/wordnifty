@@ -37,3 +37,49 @@ await writeFile(
 console.log(
   `Prepared ${words.length.toLocaleString("en")} words in ${Object.keys(files).length} length shards.`,
 );
+
+// This separately licensed, checked-in adaptation makes builds reproducible
+// without downloading Python packages or contacting a frequency service.
+const frequencySource = await readFile(
+  new URL("../data/frequency/en.json", import.meta.url),
+);
+if (
+  createHash("sha256").update(frequencySource).digest("hex") !==
+  "51f4ada372e38ff8319cb1c86d28e6638f215ee41a856727bd0fc4de9d799dde"
+)
+  throw new Error("Frequency source checksum mismatch.");
+const frequency = JSON.parse(frequencySource);
+const frequencyDirectory = new URL("../public/frequency/", import.meta.url);
+await rm(frequencyDirectory, { recursive: true, force: true });
+await mkdir(frequencyDirectory, { recursive: true });
+const frequencyFiles = {};
+let frequencyCount = 0;
+for (const length of Object.keys(files).map(Number)) {
+  const entries = Object.fromEntries(
+    words
+      .filter(
+        (word) =>
+          word.length === length && frequency.entries[word] !== undefined,
+      )
+      .map((word) => [word, frequency.entries[word]]),
+  );
+  const count = Object.keys(entries).length;
+  if (!count) continue;
+  const body = JSON.stringify(entries);
+  const file = `frequency-${length}-${createHash("sha256").update(body).digest("hex").slice(0, 16)}.json`;
+  await writeFile(new URL(file, frequencyDirectory), body);
+  frequencyFiles[length] = { file, count };
+  frequencyCount += count;
+}
+await writeFile(
+  new URL("manifest.json", frequencyDirectory),
+  JSON.stringify({
+    version: frequency.version,
+    count: frequencyCount,
+    license: frequency.license,
+    files: frequencyFiles,
+  }),
+);
+console.log(
+  `Prepared ${frequencyCount.toLocaleString("en")} frequency ratings; all dictionary matches remain available.`,
+);

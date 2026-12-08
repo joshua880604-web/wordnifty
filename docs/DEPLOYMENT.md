@@ -45,7 +45,8 @@ Cloudflare Pages 的 _redirects 文件支持路径规则。域名级规则应由
 - www 主机名返回非 www 的 301，页面 canonical 指向 https://wordnifty.com 的规范路径。
 - 查看 sitemap.xml，确认生产域名、工具路由与信息页面，404 页面不进入 sitemap。
 - 使用浏览器检查控制台、词库下载、复制操作和移动屏宽布局。
-- 检查 _astro 哈希资源和 dictionary/words-* 的缓存头，manifest 使用重新验证策略。
+- 检查 _astro、dictionary/words-*、frequency/frequency-* 哈希资源的缓存头；两份 manifest 使用重新验证策略。
+- 检查 Common first 排序与失败降级、空白牌说明、Use all tiles、刷新恢复、清除及关闭保存。词频许可与完整致谢通过 dictionary 页面公开提供。
 - Cloudflare _headers 和域名 Redirect Rules 的实际响应行为需要在 Pages 部署后验证。本地 Astro preview 不执行 Cloudflare 平台规则。
 - 在真实移动设备和网络上使用 PageSpeed Insights 或 Web Vitals 测量 LCP、INP 和 CLS。
 

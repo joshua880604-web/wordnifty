@@ -60,4 +60,8 @@ const manifest = JSON.parse(
     >. Dictionary updates should retain their provenance and licensing
     information.
   </p>
+  <h2 id="frequency">Common-first ordering</h2>
+  <p>Common first uses English frequency estimates from <a href="https://github.com/rspeer/wordfreq/" rel="external">wordfreq</a> 3.1.1 by Robyn Speer and contributors. We retain A–Z words with a Zipf score of at least 3.00 (roughly one occurrence per million words), then intersect them with our dictionary. This build rates 23,244 dictionary entries. Frequency comes from general language sources; it is not a game answer probability, a suitability rating, or a guarantee of acceptance.</p>
+  <p>All matching dictionary entries remain available. Rated words come first, followed by unranked entries in alphabetical order. A–Z and Length ordering remain available. Two-word results prioritize the less frequent word in each pair, then their combined scores; this ranks words, not phrase meaning. When a pair search is capped, ordering applies only to the returned set.</p>
+  <p>The adapted frequency dataset is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="external">CC BY-SA 4.0</a>. We acknowledge Google Books Ngrams, the Leeds Internet Corpus, Wikipedia, ParaCrawl, OpenSubtitles, and the SUBTLEX authors including Marc Brysbaert and colleagues. SUBTLEX is freely available data. Read the <a href="/licenses/wordfreq-data-notice.md">full source acknowledgements and adaptation notice</a> and <a href="/licenses/CC-BY-SA-4.0.txt">license text</a>. The <a href="/frequency/manifest.json">frequency manifest</a> links to the downloadable adapted data, separate from application code.</p>
 </Article>

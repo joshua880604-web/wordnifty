@@ -2672,3 +2672,58 @@ span.condition-chip {
     font-size: 10px;
   }
 }
+.use-all-filter,
+.progress-controls {
+  margin-top: 1.2rem;
+}
+.use-all-filter label,
+.progress-controls label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 650;
+}
+.progress-controls {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #d9e3df;
+  background: #f7faf8;
+}
+.progress-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.7rem;
+}
+.progress-status,
+.frequency-note {
+  color: #536372;
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+.progress-status {
+  margin: 0.65rem 0 0;
+}
+.frequency-note {
+  margin: 0.65rem 0 1rem;
+}
+.rack-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  max-width: 100%;
+}
+.rack-info {
+  max-width: 15rem;
+  overflow-wrap: anywhere;
+  font-size: 0.65rem;
+  color: #536372;
+}
+.blank-letter {
+  text-decoration: underline dashed;
+  text-underline-offset: 0.3em;
+  color: #1d624e;
+}
+.progress-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

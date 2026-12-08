@@ -41,6 +41,7 @@ export function unscramble(
     length <= Math.min(rack.length, normalized.max ?? 20);
     length++
   ) {
+    if (normalized.useAll && length !== rack.length) continue;
     visit(dictionary.trie(length), wildcards);
   }
   return sortWords(found, normalized.sort);

@@ -7,7 +7,8 @@ export interface Filters {
   excludes?: string;
   sequence?: string;
   unique?: boolean;
-  sort?: "length" | "alpha";
+  useAll?: boolean;
+  sort?: "length" | "alpha" | "common";
 }
 
 export function letters(value = "", wildcards = false): string {

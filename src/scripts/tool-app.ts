@@ -7,6 +7,9 @@ import { trackToolSearch, trackToolCopy } from "./analytics";
 import { inspectFinderClues, type FinderField } from "../lib/finder-clues";
 import type { TwoWordOptions } from "../lib/two-word-anagrams";
 import { createGuessSuggestions } from "./guess-suggestions";
+import { rackUsage } from "../lib/rack-usage";
+import { createToolProgress } from "./tool-progress";
+import { PROGRESS_FIELDS, type ToolProgress } from "../lib/progress";
 
 const app = document.querySelector<HTMLElement>(".tool-app");
 if (app) {
@@ -29,18 +32,43 @@ if (app) {
   let timer: ReturnType<typeof setTimeout>;
   let lastSearchSignature = "";
   let finderView: ReturnType<typeof inspectFinderClues> | undefined;
+  let progress: ReturnType<typeof createToolProgress> | undefined;
+  let resultRack = "";
+  const frequencyNote = root.querySelector<HTMLElement>(".frequency-note")!;
   const recovery = root.querySelector<HTMLElement>(".finder-recovery");
   const pairNote = root.querySelector<HTMLElement>(".anagram-result-note");
   const suggestions = createGuessSuggestions(
     root,
     () => search(true),
-    () => search(),
+    () => {
+      detachLinkedInput();
+      search();
+    },
     (word) => {
+      detachLinkedInput();
       input.value = word.toUpperCase();
       input.focus();
+      progress?.record();
       status.textContent = `${word.toUpperCase()} filled in. Play it in your puzzle, then add the guess and set its actual feedback.`;
     },
   );
+
+  function detachLinkedInput() {
+    const url = new URL(location.href);
+    const fragment = new URLSearchParams(url.hash.slice(1));
+    if (
+      !fragment.has("letters") &&
+      !fragment.has("example") &&
+      !url.searchParams.has("letters")
+    )
+      return;
+    fragment.delete("letters");
+    fragment.delete("example");
+    url.hash = fragment.toString();
+    url.searchParams.delete("letters");
+    history.replaceState(null, "", url);
+  }
+  form.addEventListener("input", detachLinkedInput);
 
   function readAnagramSettings() {
     if (tool !== "anagram-solver") return undefined;
@@ -83,12 +111,14 @@ if (app) {
     if (data.get("length"))
       filters.min = filters.max = Number(data.get("length"));
     if (tool === "word-finder") filters.unique = data.has("unique");
+    if (tool === "word-unscrambler") filters.useAll = data.has("useAll");
     return filters;
   }
 
   function adjustFinder(field: FinderField, value = "") {
     const control = form.elements.namedItem(field);
     if (!(control instanceof HTMLInputElement) || control.readOnly) return;
+    detachLinkedInput();
     clearTimeout(timer);
     if (control.type === "checkbox") control.checked = false;
     else control.value = value;
@@ -225,7 +255,29 @@ if (app) {
       button.addEventListener("click", () =>
         copy(word.toUpperCase(), "single", 1),
       );
-      fragment.append(button);
+      if (tool === "word-unscrambler") {
+        const usage = rackUsage(resultRack, word);
+        button.replaceChildren();
+        for (const tile of usage.tiles) {
+          const letter = document.createElement("span");
+          letter.textContent = tile.letter.toUpperCase();
+          if (tile.blank) letter.className = "blank-letter";
+          button.append(letter);
+        }
+        const wrap = document.createElement("div");
+        wrap.className = "rack-result";
+        const info = document.createElement("small");
+        info.className = "rack-info";
+        info.id = `rack-result-${visible}`;
+        const blanks = usage.tiles
+          .filter((tile) => tile.blank)
+          .map((tile) => tile.letter.toUpperCase())
+          .join(", ");
+        info.textContent = `Blank: ${blanks || "none"} · Left: ${usage.unused.toUpperCase() || "none"}`;
+        button.setAttribute("aria-describedby", info.id);
+        wrap.append(button, info);
+        fragment.append(wrap);
+      } else fragment.append(button);
     }
     results.append(fragment);
     more.hidden = visible >= words.length;
@@ -261,7 +313,8 @@ if (app) {
     heading.textContent = "Your words will appear here";
     status.textContent = message;
   }
-  function search(compareNext = false) {
+  function search(compareNext = false, trackCompleted = true) {
+    progress?.record();
     const filters = readFilters();
     const anagramSettings = readAnagramSettings();
     updateFinderClues(filters);
@@ -307,9 +360,10 @@ if (app) {
         return;
       }
       words = event.data.words;
+      resultRack = input.value;
       if (signature !== lastSearchSignature) {
         lastSearchSignature = signature;
-        trackToolSearch(tool, words.length);
+        if (trackCompleted) trackToolSearch(tool, words.length);
       }
       results.replaceChildren();
       visible = 0;
@@ -335,6 +389,16 @@ if (app) {
         ? `Copy ${words.length.toLocaleString("en")} pairs`
         : "Copy all";
       copyAll.disabled = !words.length;
+      frequencyNote.hidden = sort.value !== "common";
+      frequencyNote.textContent = event.data.frequencyUnavailable
+        ? "Common-first data could not load. Matches are shown A–Z. Search again to retry."
+        : anagramSettings?.mode === "two"
+          ? "Common first ranks the returned pairs by their individual words’ frequencies, not phrase meaning. All returned pairs remain."
+          : "Common first uses general English word frequencies. All matches remain; unranked words follow.";
+      const frequencyLink = document.createElement("a");
+      frequencyLink.href = "/dictionary/#frequency";
+      frequencyLink.textContent = " About this order";
+      frequencyNote.append(frequencyLink);
       renderWords();
       suggestions?.render(words, rounds, event.data.guessAnalysis);
       if (!words.length) showFinderRecovery();
@@ -392,6 +456,7 @@ if (app) {
           `Round ${row + 1}, position ${position + 1}, ${letter.toUpperCase()}, ${color}. Change color`,
         );
         button.addEventListener("click", () => {
+          detachLinkedInput();
           const colors: Feedback[] = ["gray", "yellow", "green"];
           round.feedback[position] = colors[(colors.indexOf(color) + 1) % 3];
           renderRounds();
@@ -410,6 +475,7 @@ if (app) {
       remove.textContent = "Remove";
       remove.setAttribute("aria-label", `Remove round ${row + 1}`);
       remove.addEventListener("click", () => {
+        detachLinkedInput();
         rounds.splice(row, 1);
         renderRounds();
         search();
@@ -421,6 +487,7 @@ if (app) {
   }
   form.addEventListener("submit", (event) => {
     event.preventDefault();
+    detachLinkedInput();
     clearTimeout(timer);
     if (tool === "five-letter-word-helper") {
       if (!/^[a-z]{5}$/i.test(input.value.trim())) {
@@ -472,7 +539,17 @@ if (app) {
         "Clues changed. Select Find anagrams to update the results.",
       );
     });
-  sort.addEventListener("change", () => search());
+  if (tool === "word-unscrambler")
+    form.addEventListener("input", () =>
+      clearResults(
+        "Tiles or filters changed. Select Find words to update the results.",
+      ),
+    );
+  form.addEventListener("input", () => progress?.record());
+  sort.addEventListener("change", () => {
+    detachLinkedInput();
+    search();
+  });
   more.addEventListener("click", renderWords);
   copyAll.addEventListener("click", () =>
     copy(
@@ -482,9 +559,11 @@ if (app) {
     ),
   );
   root.querySelector(".reset-button")!.addEventListener("click", () => {
+    detachLinkedInput();
     clearTimeout(timer);
     lastSearchSignature = "";
     form.reset();
+    sort.value = "common";
     suggestions?.reset();
     updateAnagramMode();
     updateFinderClues(readFilters());
@@ -492,9 +571,11 @@ if (app) {
     if (tool === "five-letter-word-helper") renderRounds();
     if (root.dataset.fixedLength) search();
     else clearResults("Cleared. Ready for a fresh set of letters.");
+    progress?.record();
     input.focus();
   });
   root.querySelector(".example-button")!.addEventListener("click", () => {
+    detachLinkedInput();
     clearTimeout(timer);
     form.reset();
     suggestions?.reset();
@@ -514,6 +595,7 @@ if (app) {
     .querySelectorAll<HTMLButtonElement>("[data-finder-preset]")
     .forEach((button) => {
       button.addEventListener("click", () => {
+        detachLinkedInput();
         clearTimeout(timer);
         form.reset();
         for (const name of [
@@ -589,8 +671,7 @@ if (app) {
       example.filters.min === example.filters.max
     )
       length.value = String(example.filters.min);
-    sort.value =
-      example.filters?.sort ?? (tool === "anagram-solver" ? "alpha" : "length");
+    sort.value = example.filters?.sort ?? "common";
     const unique = form.elements.namedItem("unique");
     if (unique instanceof HTMLInputElement)
       unique.checked = !!example.filters?.unique;
@@ -626,14 +707,45 @@ if (app) {
     .querySelectorAll<HTMLButtonElement>("[data-search-example]")
     .forEach((button) => {
       button.addEventListener("click", () => {
+        detachLinkedInput();
         if (applySearchExample(button.dataset.searchExample ?? null))
           input.focus();
       });
     });
+  function applyProgress(state: ToolProgress) {
+    clearTimeout(timer);
+    form.reset();
+    for (const name of PROGRESS_FIELDS) {
+      const value = state.fields[name];
+      if (value === undefined) continue;
+      for (const control of root.querySelectorAll<
+        HTMLInputElement | HTMLSelectElement
+      >(`[name="${name}"]`)) {
+        if (control instanceof HTMLInputElement) {
+          if (control.readOnly) continue;
+          if (control.type === "checkbox") control.checked = value === true;
+          else if (control.type === "radio")
+            control.checked = control.value === value;
+          else control.value = String(value);
+        } else if (
+          [...control.options].some((option) => option.value === value)
+        )
+          control.value = String(value);
+      }
+    }
+    rounds = state.rounds.map((round) => ({
+      guess: round.guess,
+      feedback: [...round.feedback],
+    }));
+    if (tool === "five-letter-word-helper") renderRounds();
+    updateAnagramMode();
+    search(false, false);
+  }
   updateAnagramMode();
+  progress = createToolProgress(root, () => rounds, applyProgress);
   const loadedExample = loadSearchExample();
   window.addEventListener("hashchange", loadSearchExample);
-  if (!loadedExample && root.dataset.fixedLength) search();
+  let loadedQuery = false;
   if (!loadedExample && tool === "word-unscrambler") {
     const query =
       new URLSearchParams(location.hash.slice(1)).get("letters") ??
@@ -641,6 +753,10 @@ if (app) {
     if (query) {
       input.value = query.slice(0, 40);
       search();
+      loadedQuery = true;
     }
   }
+  const restored = !loadedExample && !loadedQuery && progress.restore();
+  if (!loadedExample && !loadedQuery && !restored && root.dataset.fixedLength)
+    search();
 }

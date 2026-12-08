@@ -16,6 +16,8 @@ import {
 } from "../lib/next-guess";
 import { letters, validateFilters, type Filters } from "../lib/filters";
 import type { ToolSlug } from "../data/tools";
+import { commonFirst } from "../lib/frequency";
+import { sortWords } from "../lib/filters";
 
 type Manifest = {
   count: number;
@@ -25,6 +27,60 @@ const dictionary = new Dictionary();
 const loading = new Map<number, Promise<void>>();
 let manifestPromise: Promise<Manifest> | undefined;
 let latestRequest = 0;
+const frequencyScores = new Map<string, number>();
+const frequencyLoading = new Map<number, Promise<void>>();
+const frequencyLoaded = new Set<number>();
+let frequencyManifest: Promise<Manifest> | undefined;
+async function loadFrequency(length: number) {
+  if (frequencyLoaded.has(length)) return;
+  frequencyManifest ??= fetch("/frequency/manifest.json")
+    .then((r) => {
+      if (!r.ok) throw new Error("Frequency download failed");
+      return r.json();
+    })
+    .catch((error) => {
+      frequencyManifest = undefined;
+      throw error;
+    });
+  const manifest = await frequencyManifest;
+  const shard = manifest.files[length];
+  if (!shard) {
+    frequencyLoaded.add(length);
+    return;
+  }
+  if (!frequencyLoading.has(length))
+    frequencyLoading.set(
+      length,
+      fetch(`/frequency/${shard.file}`)
+        .then(async (r) => {
+          if (!r.ok) throw new Error("Frequency download failed");
+          const data = await r.json();
+          if (
+            !data ||
+            Array.isArray(data) ||
+            typeof data !== "object" ||
+            Object.keys(data).length !== shard.count ||
+            Object.entries(data).some(
+              ([word, score]) =>
+                !/^[a-z]+$/.test(word) ||
+                word.length !== length ||
+                typeof score !== "number" ||
+                !Number.isInteger(score) ||
+                score < 300 ||
+                score > 900,
+            )
+          )
+            throw new Error("Invalid frequency data");
+          for (const [word, score] of Object.entries(data))
+            frequencyScores.set(word, score as number);
+          frequencyLoaded.add(length);
+        })
+        .finally(() => {
+          frequencyLoading.delete(length);
+        }),
+    );
+  await frequencyLoading.get(length);
+}
 function getManifest() {
   manifestPromise ??= fetch("/dictionary/manifest.json")
     .then((response) => {
@@ -134,6 +190,8 @@ self.onmessage = async (
             ? pairQuery.lengths.includes(length)
             : length === value.length;
         if (tool === "word-finder" && value) return length === value.length;
+        if (tool === "word-unscrambler" && normalized.useAll)
+          return length === value.length;
         return (
           length >= (normalized.min ?? 2) &&
           length <=
@@ -176,12 +234,31 @@ self.onmessage = async (
         if (!guessAnalysis || id !== latestRequest) return;
       }
     }
+    let frequencyUnavailable = false;
+    if (filters.sort === "common" && words.length) {
+      try {
+        const resultLengths = [
+          ...new Set(
+            words.flatMap((word) => word.split(" ").map((part) => part.length)),
+          ),
+        ];
+        await Promise.all(resultLengths.map(loadFrequency));
+        words = commonFirst(words, frequencyScores);
+      } catch {
+        // Optional ranking must never turn valid matches into a search error.
+        frequencyUnavailable = true;
+        words = sortWords(words, "alpha");
+      }
+    } else if (filters.sort === "length" || filters.sort === "alpha")
+      words = sortWords(words, filters.sort);
+    if (id !== latestRequest) return;
     self.postMessage({
       id,
       words,
       truncated,
       guessAnalysis,
       total: manifest.count,
+      frequencyUnavailable,
     });
   } catch (error) {
     if (id !== latestRequest) return;

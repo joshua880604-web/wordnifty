@@ -571,7 +571,7 @@ test("unscrambling guide loads tile, blank, and exact-anagram examples", async (
     "CT?",
   );
   await expect(page.locator(".result-title")).toHaveText("4 words found");
-  expect(await page.locator(".word-chip").allTextContents()).toEqual([
+  expect((await page.locator(".word-chip").allTextContents()).sort()).toEqual([
     "CAT",
     "CIT",
     "COT",

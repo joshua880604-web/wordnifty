@@ -42,6 +42,7 @@ build 包含词库生成、Astro TypeScript 检查、静态构建与 404 路径�
 
 - `/` 和 `/tools/` 提供品牌入口与工具导航。
 - `/word-unscrambler/` 从字母池查词，支持两个 blank、长度、首尾和包含筛选。
+  支持 Use all tiles；结果标记空白牌替代的字母及未用牌，复制仍只包含单词。
 - `/anagram-solver/` 精确使用全部字母查找单词或双词组合。双词模式支持每词长度、必含完整单词、排除单词及最多 1,000 组结果，达到上限时明确提示。
 - `/word-finder/` 联合匹配位置、词长、首尾、任意顺序包含、连续片段、排除与字母不重复。位置预览与可编辑示例帮助输入；当前条件可逐项移除，无结果时显示具体冲突与调整入口。
 - `/five-letter-word-helper/` 支持六轮颜色反馈与重复字母数量约束。可按需比较下一次猜词，默认仅推荐符合全部线索的候选；探索猜词需主动开启，并显示分组理由、比较范围和抽样状态。
@@ -52,6 +53,8 @@ build 包含词库生成、Astro TypeScript 检查、静态构建与 404 路径�
 - `/404/` 展示找不到页面的说明，根目录 404.html 供静态主机返回实际 404。
 
 ## 项目结构
+
+四个工具默认 Common first 排序，保留完整匹配以及 Length / A–Z 选项。通用词频由固定版本 wordfreq 3.1.1 的 CC BY-SA 4.0 数据生成，与游戏官方词表无关。进度按页面保存在当前浏览器，七天内可恢复；支持关闭保存、清除副本与最多 30 步页内撤销。详见 [结果质量与进度说明](docs/QUALITY-AND-PROGRESS.md)。
 
 ```text
 src/
@@ -72,10 +75,11 @@ src/
 scripts/            可复现词库准备与静态输出准备
 tests/              算法与Playwright浏览器检查
 public/
-  licenses/         MIT与CC0许可原文
+  licenses/         MIT、CC0、CC BY-SA许可与词频来源说明
   _headers          Cloudflare Pages响应头与缓存
   robots.txt
   dictionary/       构建生成的长度分片与manifest，Git忽略
+  frequency/        构建生成的词频分片与manifest，Git忽略
 docs/               部署、词库与测试说明
 ```
 

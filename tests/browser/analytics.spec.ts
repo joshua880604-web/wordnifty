@@ -238,6 +238,36 @@ test("recommendations do not add search counts or expose pending guesses and opt
   );
 });
 
+test("restoring saved inputs does not replay a search or reveal stored text", async ({
+  page,
+  context,
+}) => {
+  await context.addInitScript(() =>
+    localStorage.setItem("wordnifty-analytics-v1", "allow"),
+  );
+  await page.goto("/word-finder/");
+  await page.getByLabel("Your pattern", { exact: true }).fill("C?T");
+  await expect(page.locator(".word-chip")).toHaveCount(4);
+  await expect
+    .poll(async () => (await events(page, "tool_search")).length)
+    .toBe(1);
+  await page.reload();
+  await expect(page.getByLabel("Your pattern", { exact: true })).toHaveValue(
+    "C?T",
+  );
+  await expect(page.locator(".word-chip")).toHaveCount(4);
+  expect(await events(page, "tool_search")).toHaveLength(0);
+  expect(JSON.stringify(await commands(page))).not.toMatch(
+    /C\?T|wordnifty-progress|fields|rounds/,
+  );
+  await page.getByLabel("Sort results", { exact: true }).selectOption("alpha");
+  await expect(page.locator(".result-panel")).toHaveAttribute(
+    "aria-busy",
+    "false",
+  );
+  expect(await events(page, "tool_search")).toHaveLength(0);
+});
+
 test("stored consent loads once and withdrawing removes analytics cookies and requests", async ({
   page,
   context,

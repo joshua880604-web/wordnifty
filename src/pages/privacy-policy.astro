@@ -8,7 +8,7 @@ import { integrations } from "../lib/config";
   description="How WordNifty processes word searches locally, handles hosting logs, optional analytics, advertising consent, and privacy requests."
   heading="Privacy policy"
 >
-  <p class="muted">Last updated December 4, 2026.</p>
+  <p class="muted">Last updated December 8, 2026.</p>
   <h2>Your searches</h2><p>
     Word matching runs in your browser. WordNifty has no query database or user
     accounts. The word lists and site files are downloaded from our hosting
@@ -69,9 +69,19 @@ import { integrations } from "../lib/config";
   </p>
   <h2>Browser storage and copying</h2><p>
     Downloaded site assets and dictionary shards may be retained in your
-    browser’s cache. Search state remains in page memory and is cleared when the
-    page is closed or reset. Copy buttons request clipboard write access when
-    you use them. Clearing site storage removes stored consent choices.
+    browser’s cache. Save progress on this device is enabled by default and stores
+    this page’s inputs, filters, ordering, pending guess, and entered round colors
+    in your browser’s local storage. Saved progress is eligible for restoration for
+    seven days after the last edit; expired records are removed when their page is
+    next opened. These values are not sent to our servers or analytics.
+    Turn saving off to remove this page’s saved copy and stop automatic saving,
+    or choose Clear saved progress to remove the copy while keeping the current
+    page available. Clear all / Reset filters / Reset all rounds clears the current
+    saved progress. Undo history stays in page memory and does not survive a reload.
+    Explicit linked examples or letter links take precedence over saved progress.
+    Shared-device users can disable saving or clear site storage. Copy buttons
+    request clipboard write access when used. Clearing site storage also removes
+    stored consent and save preferences.
   </p>
   <h2>Email and external links</h2><p>
     If you contact us, we receive the information you send and use it to respond

@@ -17,6 +17,7 @@ const {
 const helper = tool === "five-letter-word-helper";
 const finder = tool === "word-finder";
 const anagram = tool === "anagram-solver";
+const unscrambler = tool === "word-unscrambler";
 const example =
   examplePattern ??
   (fixedLength
@@ -96,6 +97,12 @@ const example =
         >Try {example}</button
       >
     </div>
+    {unscrambler && (
+      <div class="use-all-filter">
+        <label><input type="checkbox" name="useAll" /> Use all tiles</label>
+        <p class="filter-help">Require a word as long as your rack, including both blank tiles if supplied. Underlined letters in results use blanks.</p>
+      </div>
+    )}
     {anagram && (
       <>
         <fieldset class="anagram-modes">
@@ -324,6 +331,14 @@ const example =
       >
     </div>
   </form>
+  <div class="progress-controls" role="group" aria-label="Local progress">
+    <label><input type="checkbox" class="save-progress" checked /> Save progress on this device</label>
+    <div class="progress-actions">
+      <button class="text-button undo-progress" type="button" disabled>Undo last change</button>
+      <button class="text-button clear-progress" type="button" disabled>Clear saved progress</button>
+    </div>
+    <p class="progress-status" aria-live="polite">Progress saves on this browser for 7 days. Inputs are not sent to analytics.</p>
+  </div>
   <noscript
     ><p class="notice">
       Enable JavaScript to use the word tools. The word list and matching run
@@ -337,7 +352,7 @@ const example =
       >
         <label class="sort-label"
           >Sort by <select name="sort" aria-label="Sort results"
-            ><option value="length">Length</option><option value="alpha" selected={anagram}
+            ><option value="common" selected>Common first</option><option value="length">Length</option><option value="alpha"
               >A–Z</option
             ></select
           ></label
@@ -346,6 +361,7 @@ const example =
         >
       </div>
     </div>
+    <p class="frequency-note">Common first uses general English word frequencies. All matches remain; unranked words follow. <a href="/dictionary/#frequency">About this order</a></p>
     <p class="result-status" role="status" aria-live="polite">
       {
         helper
