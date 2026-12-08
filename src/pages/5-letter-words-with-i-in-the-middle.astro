@@ -1,0 +1,37 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+const words = await fiveLetterWords("??I??");
+const questions = [
+  ["What are some five-letter words with I in the middle?", "BRICK, CHILD, DRINK, QUICK, SHINE and SMILE put I in position three. Use ??I?? to keep I in that exact middle position."],
+  ["Is the third letter the middle of a five-letter word?", "Yes. There are two positions before the third letter and two after it. ?I??? places I second, while ???I? places it fourth; those are different conditions."],
+  ["Which five-letter words have I third and E last?", "SHINE, SMILE and TRIBE match ??I?E. Choose I third, E last to load that pattern, then add any other known clues."],
+  ["Can I find words with I in the middle and no other vowel letters?", "Use ??I?? and exclude AEOU. BRICK, CHILD and SWIFT fit. This permits I, including more than one I, while Y remains allowed unless separately excluded."],
+  ["Does IDT in the middle mean I is the middle letter?", "No. ?IDT? has I second, D third and T fourth. WIDTH fits that pattern, so its central letter is D. Use the general Word Finder or edit the pattern for that different query."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words with I in the Middle — Third-Letter Finder | WordNifty"
+  description={`Browse ${words.length.toLocaleString("en")} five-letter words with I third. Find BRICK and SHINE, add a known ending, or exclude other vowel letters while keeping I in the middle.`}
+  heading="5 Letter Words with I in the Middle"
+  introduction="BRICK, CHILD and SHINE have I in the third position. The default pattern ??I?? fixes that middle letter; use an ending, a starting letter or exclusions to make the list more useful for your clue."
+  pattern="??I??"
+  examples={["BRICK", "CHILD", "DRINK", "QUICK", "SHINE", "SMILE"]}
+  questions={questions}
+>
+  <h2>Fix I in the third position</h2>
+  <p>The middle of a five-letter word is position three. <strong>??I??</strong> matches BRICK and CHILD. Simply entering I in Contains letters would also allow words with I elsewhere. Keep all five positions in the pattern and use ? for each unknown letter.</p>
+  <h2>Combine the middle with another clue</h2>
+  <ul>
+    <li><strong>??I?E:</strong> I third and E fifth, as in SHINE, SMILE and TRIBE.</li>
+    <li><strong>S?I??:</strong> S first and I third, as in SHIRT, SKILL and SPICE.</li>
+    <li><strong>??I?? plus Exclude letters AEOU:</strong> I third with none of the other four AEIOU letters, as in BRICK, CHILD and SWIFT. This is not a no-vowels list, because I is required.</li>
+  </ul>
+  <h2>Distinguish I second, third and fourth</h2>
+  <p>?I??? fixes I second, as in LIGHT. ???I? fixes I fourth, as in TRAIN. Neither condition is a substitute for ??I??. Likewise, ?IDT? fixes D in the center; WIDTH has I second. These belong to different position searches.</p>
+  <p>You can edit the default pattern for another task or open the <a href="/word-finder/">Word Finder</a>. Reset filters restores ??I?? and clears added clues. Saving local progress restores your edits on this page, including the pattern and counting options.</p>
+  <h2>Browse the complete source list</h2>
+  <p>The alphabetical list below contains all {words.length.toLocaleString("en")} matches in this build of our <a href="/dictionary/">general English dictionary</a>. Common first changes the live ordering while preserving every match. Rare entries and regional variants are included; a result here does not establish acceptance by a particular game.</p>
+  <p>Compare <a href="/5-letter-words-with-a-in-the-middle/">A in the middle</a>, or explore <a href="/5-letter-words-with-most-vowels/">vowel counts</a> for a different kind of clue. For colored feedback across guesses, use the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a>.</p>
+</FiveLetterCollection>

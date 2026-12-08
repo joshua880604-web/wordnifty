@@ -32,7 +32,9 @@ export function wordFinder(
     !normalized.contains &&
     !normalized.excludes &&
     !normalized.sequence &&
-    !normalized.unique
+    !normalized.unique &&
+    normalized.vowels === undefined &&
+    !normalized.excludeY
   )
     return [];
   const found: string[] = [];

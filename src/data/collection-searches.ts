@@ -11,6 +11,18 @@ export interface CollectionSearch {
 }
 
 export const collectionSearches: readonly CollectionSearch[] = [
+  { id: "middle-a-ear", tool: "word-finder", label: "EAR in the middle", description: "E second, A third, R fourth.", input: "?EAR?", filters: { min: 5, max: 5 }, words: ["HEART", "LEARN", "PEARL"] },
+  { id: "middle-a-oat", tool: "word-finder", label: "OAT in the middle", description: "O second, A third, T fourth.", input: "?OAT?", filters: { min: 5, max: 5 }, words: ["BOATS", "COATS", "GOATS"] },
+  { id: "middle-a-ending-e", tool: "word-finder", label: "A third, E last", description: "Keep the middle and final positions fixed.", input: "??A?E", filters: { min: 5, max: 5 }, words: ["CRANE", "GRACE", "SHAPE"] },
+  { id: "middle-i-ending-e", tool: "word-finder", label: "I third, E last", description: "Keep I in position three and E in position five.", input: "??I?E", filters: { min: 5, max: 5 }, words: ["SHINE", "SMILE", "TRIBE"] },
+  { id: "middle-i-starting-s", tool: "word-finder", label: "S first, I third", description: "Combine a known beginning with the middle.", input: "S?I??", filters: { min: 5, max: 5 }, words: ["SHIRT", "SKILL", "SPICE"] },
+  { id: "middle-i-only-vowel", tool: "word-finder", label: "I third, no AEOU", description: "Allow I, including repeats, but exclude the other four vowel letters.", input: "??I??", filters: { min: 5, max: 5, excludes: "AEOU" }, words: ["BRICK", "CHILD", "SWIFT"] },
+  { id: "vowels-four-occurrences", tool: "word-finder", label: "Four vowel occurrences", description: "Count repeated vowel letters each time.", filters: { min: 5, max: 5, vowels: 4, vowelMode: "occurrences" }, words: ["ADIEU", "AUDIO", "QUEUE"] },
+  { id: "vowels-four-kinds", tool: "word-finder", label: "Four different vowels", description: "Count each of A, E, I, O and U at most once.", filters: { min: 5, max: 5, vowels: 4, vowelMode: "distinct" }, words: ["ADIEU", "AUDIO", "OUIJA"] },
+  { id: "vowels-three-occurrences", tool: "word-finder", label: "Three vowel occurrences", description: "Explore a lower count using the same dictionary.", filters: { min: 5, max: 5, vowels: 3, vowelMode: "occurrences" }, words: ["HOUSE", "QUIET", "OCEAN"] },
+  { id: "vowels-none", tool: "word-finder", label: "No AEIOU, allow Y", description: "Exclude the five vowel letters by spelling.", filters: { min: 5, max: 5, vowels: 0 }, words: ["CRYPT", "GLYPH", "MYTHS"] },
+  { id: "vowels-none-or-y", tool: "word-finder", label: "No AEIOU or Y", description: "A much smaller set of uncommon dictionary entries.", filters: { min: 5, max: 5, vowels: 0, excludeY: true }, words: ["CRWTH", "CWTCH", "PHPHT"] },
+  { id: "vowels-none-starting-s", tool: "word-finder", label: "No AEIOU, starts S", description: "Keep Y allowed and fix the first letter.", filters: { min: 5, max: 5, starts: "S", vowels: 0 }, words: ["SHYLY", "SYLPH", "SYNTH"] },
   {
     id: "o-ending-e",
     tool: "word-finder",

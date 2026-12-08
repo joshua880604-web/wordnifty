@@ -4,6 +4,7 @@ import {
   fiveLetterGroups,
 } from "../data/five-letter-collections";
 const currentPath = Astro.url.pathname;
+import { fiveLetterTopics } from "../data/five-letter-topics";
 ---
 
 <nav class="five-letter-navigation" aria-label="Five-letter word collections">
@@ -31,4 +32,12 @@ const currentPath = Astro.url.pathname;
       </div>
     ))
   }
+  {(["positions", "vowels"] as const).map((group) => (
+    <div class="collection-nav-group">
+      <p>{group === "positions" ? "Middle letters" : "Vowel letters"}</p>
+      <ul>{fiveLetterTopics.filter((topic) => topic.group === group).map((topic) => (
+        <li><a href={`/${topic.slug}/`} aria-label={`5 letter words with ${topic.label}`} aria-current={currentPath === `/${topic.slug}/` ? "page" : undefined}>{topic.label}</a></li>
+      ))}</ul>
+    </div>
+  ))}
 </nav>

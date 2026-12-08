@@ -1,0 +1,53 @@
+import type { Filters } from "../lib/filters";
+
+interface FiveLetterTopic {
+  slug: string;
+  label: string;
+  group: "positions" | "vowels";
+  pattern?: string;
+  filters: Filters;
+  examplePattern: string;
+  examples: readonly string[];
+  searches: readonly string[];
+}
+
+export const fiveLetterTopics: readonly FiveLetterTopic[] = [
+  {
+    slug: "5-letter-words-with-a-in-the-middle",
+    label: "A in the middle",
+    group: "positions",
+    pattern: "??A??",
+    filters: {},
+    examplePattern: "?RA?E",
+    examples: ["BRAIN", "CRANE", "GRACE", "PLANT", "SHAPE", "TRAIN"],
+    searches: ["middle-a-ear", "middle-a-oat", "middle-a-ending-e"],
+  },
+  {
+    slug: "5-letter-words-with-i-in-the-middle",
+    label: "I in the middle",
+    group: "positions",
+    pattern: "??I??",
+    filters: {},
+    examplePattern: "??I?E",
+    examples: ["BRICK", "CHILD", "DRINK", "QUICK", "SHINE", "SMILE"],
+    searches: ["middle-i-ending-e", "middle-i-starting-s", "middle-i-only-vowel"],
+  },
+  {
+    slug: "5-letter-words-with-most-vowels",
+    label: "The most vowels",
+    group: "vowels",
+    filters: { vowels: 4, vowelMode: "occurrences" },
+    examplePattern: "QUEUE",
+    examples: ["ADIEU", "AUDIO", "EERIE", "OUIJA", "QUEUE"],
+    searches: ["vowels-four-occurrences", "vowels-four-kinds", "vowels-three-occurrences"],
+  },
+  {
+    slug: "5-letter-words-with-no-vowels",
+    label: "No vowels",
+    group: "vowels",
+    filters: { vowels: 0 },
+    examplePattern: "CRYPT",
+    examples: ["CRYPT", "GLYPH", "HYMNS", "LYMPH", "MYTHS", "NYMPH"],
+    searches: ["vowels-none", "vowels-none-or-y", "vowels-none-starting-s"],
+  },
+];

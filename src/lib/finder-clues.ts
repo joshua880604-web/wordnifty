@@ -8,7 +8,9 @@ export type FinderField =
   | "contains"
   | "sequence"
   | "excludes"
-  | "unique";
+  | "unique"
+  | "vowels"
+  | "excludeY";
 
 export interface FinderCondition {
   field: FinderField;
@@ -47,6 +49,18 @@ export function inspectFinderClues(pattern: string, filters: Filters) {
       });
   if (f.unique)
     conditions.push({ field: "unique", label: "No repeated letters" });
+  if (f.vowels !== undefined) {
+    conditions.push({
+      field: "vowels",
+      label: `${f.vowels} ${f.vowelMode === "distinct" ? "different vowel letters" : "vowel occurrences"} (AEIOU)`,
+    });
+    if (length && f.vowels > length)
+      conflicts.push({
+        message: `A ${length}-letter word cannot contain ${f.vowels} ${f.vowelMode === "distinct" ? "different vowel letters" : "vowel occurrences"}.`,
+        fields: ["vowels"],
+      });
+  }
+  if (f.excludeY) conditions.push({ field: "excludeY", label: "Exclude Y" });
   if (
     value &&
     ((f.min && value.length < f.min) || (f.max && value.length > f.max))
@@ -138,8 +152,24 @@ export function inspectFinderClues(pattern: string, filters: Filters) {
         letter,
         Math.max(minimumCounts.get(letter) ?? 0, count),
       );
+  const requiredVowels = [...minimumCounts].filter(([letter]) =>
+    "aeiou".includes(letter),
+  );
+  const minimumVowels = f.vowelMode === "distinct"
+    ? requiredVowels.length
+    : requiredVowels.reduce((total, [, count]) => total + count, 0);
+  if (f.vowels !== undefined && minimumVowels > f.vowels)
+    conflicts.push({
+      message: `Your letter clues require at least ${minimumVowels} ${f.vowelMode === "distinct" ? `different vowel ${minimumVowels === 1 ? "letter" : "letters"}` : `vowel ${minimumVowels === 1 ? "occurrence" : "occurrences"}`}, but Vowel count is ${f.vowels}.`,
+      fields: ["vowels", ...requiredFields.filter((field) => /[aeiou]/.test(required[field] ?? ""))],
+    });
+  if (f.excludeY && requiredFields.some((field) => required[field]?.includes("y")))
+    conflicts.push({
+      message: "Y is both required and excluded.",
+      fields: ["excludeY", ...requiredFields.filter((field) => required[field]?.includes("y"))],
+    });
   const countFields = conditions
-    .filter((c) => !["length", "excludes", "unique"].includes(c.field))
+    .filter((c) => requiredFields.some((field) => field === c.field))
     .map((c) => c.field);
   const repeated = new Set(
     [...minimumCounts]

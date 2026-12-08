@@ -10,6 +10,7 @@ import { createGuessSuggestions } from "./guess-suggestions";
 import { rackUsage } from "../lib/rack-usage";
 import { createToolProgress } from "./tool-progress";
 import { PROGRESS_FIELDS, type ToolProgress } from "../lib/progress";
+import { countVowels } from "../lib/vowels";
 
 const app = document.querySelector<HTMLElement>(".tool-app");
 if (app) {
@@ -34,6 +35,7 @@ if (app) {
   let finderView: ReturnType<typeof inspectFinderClues> | undefined;
   let progress: ReturnType<typeof createToolProgress> | undefined;
   let resultRack = "";
+  let resultVowelCounts = false;
   const frequencyNote = root.querySelector<HTMLElement>(".frequency-note")!;
   const recovery = root.querySelector<HTMLElement>(".finder-recovery");
   const pairNote = root.querySelector<HTMLElement>(".anagram-result-note");
@@ -110,7 +112,14 @@ if (app) {
       if (data.get(field)) filters[field] = Number(data.get(field));
     if (data.get("length"))
       filters.min = filters.max = Number(data.get("length"));
-    if (tool === "word-finder") filters.unique = data.has("unique");
+    if (tool === "word-finder") {
+      filters.unique = data.has("unique");
+      filters.excludeY = data.has("excludeY");
+      if (data.get("vowels")) {
+        filters.vowels = Number(data.get("vowels"));
+        filters.vowelMode = data.get("vowelMode") === "distinct" ? "distinct" : "occurrences";
+      }
+    }
     if (tool === "word-unscrambler") filters.useAll = data.has("useAll");
     return filters;
   }
@@ -223,6 +232,8 @@ if (app) {
       sequence: "Remove sequence",
       excludes: "Remove excluded letters",
       unique: "Allow repeated letters",
+      vowels: "Use any vowel count",
+      excludeY: "Allow Y",
     };
     const fields = [
       ...new Set(
@@ -277,6 +288,16 @@ if (app) {
         button.setAttribute("aria-describedby", info.id);
         wrap.append(button, info);
         fragment.append(wrap);
+      } else if (resultVowelCounts) {
+        const wrap = document.createElement("div");
+        wrap.className = "vowel-result";
+        const counts = document.createElement("small");
+        counts.className = "vowel-counts";
+        counts.id = `vowel-result-${visible}`;
+        counts.textContent = `${countVowels(word)} occurrences · ${countVowels(word, "distinct")} kinds`;
+        button.setAttribute("aria-describedby", counts.id);
+        wrap.append(button, counts);
+        fragment.append(wrap);
       } else fragment.append(button);
     }
     results.append(fragment);
@@ -328,7 +349,7 @@ if (app) {
     });
     const hasClues =
       input.value.trim() ||
-      Object.entries(filters).some(([key, value]) => key !== "sort" && value);
+      Object.entries(filters).some(([key, value]) => key !== "sort" && key !== "vowelMode" && (key === "vowels" ? value !== undefined : value));
     if (tool === "five-letter-word-helper" ? !rounds.length : !hasClues) {
       clearResults(
         tool === "five-letter-word-helper"
@@ -361,6 +382,7 @@ if (app) {
       }
       words = event.data.words;
       resultRack = input.value;
+      resultVowelCounts = tool === "word-finder" && filters.vowels !== undefined;
       if (signature !== lastSearchSignature) {
         lastSearchSignature = signature;
         if (trackCompleted) trackToolSearch(tool, words.length);
@@ -605,8 +627,11 @@ if (app) {
           "contains",
           "sequence",
           "excludes",
+          "vowels",
         ])
           (form.elements.namedItem(name) as HTMLInputElement).value = "";
+        (form.elements.namedItem("excludeY") as HTMLInputElement).checked = false;
+        (form.elements.namedItem("vowelMode") as HTMLSelectElement).value = "occurrences";
         if (button.dataset.finderPreset === "middle") input.value = "??A??";
         else {
           const name =
@@ -645,6 +670,7 @@ if (app) {
       "contains",
       "sequence",
       "excludes",
+      "vowels",
     ]) {
       const control = form.elements.namedItem(name);
       if (control instanceof HTMLInputElement) control.value = "";
@@ -658,6 +684,7 @@ if (app) {
       "contains",
       "sequence",
       "excludes",
+      "vowels",
     ] as const) {
       const control = form.elements.namedItem(name);
       const value = example.filters?.[name];
@@ -675,6 +702,10 @@ if (app) {
     const unique = form.elements.namedItem("unique");
     if (unique instanceof HTMLInputElement)
       unique.checked = !!example.filters?.unique;
+    const excludeY = form.elements.namedItem("excludeY");
+    if (excludeY instanceof HTMLInputElement) excludeY.checked = !!example.filters?.excludeY;
+    const vowelMode = form.elements.namedItem("vowelMode");
+    if (vowelMode instanceof HTMLSelectElement) vowelMode.value = example.filters?.vowelMode ?? "occurrences";
     if (tool === "anagram-solver") {
       (form.elements.namedItem("anagramMode") as RadioNodeList).value =
         example.anagramMode ?? "single";

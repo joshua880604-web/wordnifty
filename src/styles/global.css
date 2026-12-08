@@ -946,7 +946,8 @@ p {
   font-size: 11px;
   font-weight: 550;
 }
-.filter-grid input {
+.filter-grid input,
+.filter-grid select {
   display: block;
   width: 100%;
   min-width: 0;
@@ -962,6 +963,23 @@ p {
 .filter-grid input::placeholder {
   text-transform: none;
   color: #8b94a1;
+}
+.vowel-filters {
+  margin: 18px 0 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-width: 0;
+}
+.vowel-filters legend { font-size: 12px; font-weight: 650; padding: 0 6px; }
+.vowel-filters .filter-grid { margin-top: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.vowel-filters select { text-transform: none; }
+.exclude-y { display: flex; align-items: center; gap: 8px; font-size: 12px; margin-top: 12px; }
+.exclude-y input { width: 17px; height: 17px; accent-color: var(--navy); }
+.vowel-result { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.vowel-counts { font-size: 10px; color: var(--muted); }
+@media (max-width: 480px) {
+  .vowel-filters .filter-grid { grid-template-columns: 1fr; }
 }
 .filter-help {
   display: block;

@@ -12,6 +12,9 @@ export const PROGRESS_FIELDS = [
   "excludes",
   "sequence",
   "unique",
+  "vowels",
+  "vowelMode",
+  "excludeY",
   "useAll",
   "anagramMode",
   "minWordLength",
@@ -61,7 +64,7 @@ export function readProgress(
       )
         return undefined;
       if (
-        ["unique", "useAll", "exploration"].includes(key)
+        ["unique", "useAll", "exploration", "excludeY"].includes(key)
           ? typeof value !== "boolean"
           : typeof value !== "string"
       )

@@ -27,6 +27,10 @@ const routes = [
   "/5-letter-words-ending-in-er/",
   "/5-letter-words-ending-in-et/",
   "/5-letter-words-ending-in-y/",
+  "/5-letter-words-with-most-vowels/",
+  "/5-letter-words-with-no-vowels/",
+  "/5-letter-words-with-a-in-the-middle/",
+  "/5-letter-words-with-i-in-the-middle/",
   "/guides/",
   "/guides/how-to-unscramble-words/",
   "/guides/word-finder-patterns-and-filters/",
@@ -76,7 +80,7 @@ test("pages, metadata, internal links, structured data, and sitemap", async ({
         (node: Record<string, unknown>) => node["@type"] === "BreadcrumbList",
       ),
     ).toBe(true);
-    if (/^\/5-letter-words-(starting|ending)/.test(route)) {
+    if (/^\/5-letter-words-/.test(route)) {
       const breadcrumb = structured["@graph"].find(
         (node: Record<string, unknown>) => node["@type"] === "BreadcrumbList",
       );
@@ -507,7 +511,7 @@ test("five-letter navigation connects categories, collections, and the finder", 
     name: "Five-letter word collections",
     exact: true,
   });
-  await expect(collections.getByRole("link")).toHaveCount(8);
+  await expect(collections.getByRole("link")).toHaveCount(12);
   await collections
     .getByRole("link", { name: "5 letter words ending in ER", exact: true })
     .click();

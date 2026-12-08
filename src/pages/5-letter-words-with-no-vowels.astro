@@ -1,0 +1,38 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+const words = await fiveLetterWords("", { vowels: 0 });
+const noY = await fiveLetterWords("", { vowels: 0, excludeY: true });
+const questions = [
+  ["What are some five-letter words with no vowels?", `CRYPT, GLYPH, HYMNS, LYMPH, MYTHS and NYMPH contain none of the letters A, E, I, O or U. This build of our dictionary has ${words.length} matches under that spelling rule. Y remains allowed by default.`],
+  ["Does Y count as a vowel in Wordle?", "Wordle feedback marks matching letters and their positions; it does not label letters as vowels. This tool counts A, E, I, O and U and handles Y separately. Y can represent a vowel sound in words such as MYTHS, which still match our no-AEIOU spelling filter. This is not the official Wordle answer list."],
+  ["Are there five-letter words without AEIOU or Y?", `This dictionary has ${noY.length}: ${noY.map((word) => word.toUpperCase()).join(", ")}. These are uncommon entries. Choose Exclude Y to see that set; their inclusion here does not guarantee acceptance by your game.`],
+  ["Does no vowel letters mean no vowel sounds?", "No. The filter checks written characters, not pronunciation. For example, Y represents a vowel sound in MYTHS. A word can lack the letters AEIOU while still having a vowel sound."],
+  ["Can I find no-vowel words with a known position?", "Yes. Keep Vowel count at 0, then add a five-position pattern, starting or ending letters. S first narrows the list to entries such as SHYLY, SYLPH and SYNCH. A required A, E, I, O or U will leave no matches under the zero-count rule."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words with No Vowels — AEIOU & Y Filters | WordNifty"
+  description={`Browse ${words.length} five-letter words without AEIOU, including CRYPT and MYTHS. Exclude Y to see ${noY.length} entries, or add known letters and positions to narrow the list.`}
+  heading="5 Letter Words with No Vowels"
+  introduction="CRYPT, GLYPH and MYTHS have no A, E, I, O or U. This list follows that spelling rule and allows Y. Use the separate Exclude Y option when your task rules out that letter too."
+  filters={{ vowels: 0 }}
+  examples={["CRYPT", "GLYPH", "HYMNS", "LYMPH", "MYTHS", "NYMPH"]}
+  questions={questions}
+>
+  <h2>Start with the definition: no A, E, I, O or U</h2>
+  <p>There are <strong>{words.length} five-letter entries</strong> in this dictionary with zero AEIOU occurrences. Vowel count is already set to 0 in the finder. Y is allowed, so words such as CRYPT and MYTHS remain. This is a written-letter filter, not a claim that a word has no vowel sounds.</p>
+  <h2>What remains when Y is excluded too?</h2>
+  <p>Excluding Y as well leaves <strong>{noY.length} uncommon entries</strong> in this word list:</p>
+  <ul class="word-examples no-y-list" aria-label="Words without AEIOU or Y">
+    {noY.map((word) => <li>{word.toUpperCase()}</li>)}
+  </ul>
+  <p>Use No AEIOU or Y, or check Exclude Y while keeping the count at 0. These spellings are part of a broad dictionary with regional and uncommon entries. Check your game's own dictionary before playing them.</p>
+  <h2>Add a beginning, ending or position</h2>
+  <p>Choose No AEIOU, starts S to see SHYLY, SYLPH and SYNCH among the matches. A pattern such as ??Y?? fixes Y in position three. Every question mark fills exactly one unknown position; it does not stand for several missing letters.</p>
+  <p>Combine conditions carefully: setting Vowel count to 0 while requiring E in Ends with cannot produce a word. Remove the ending or change the vowel count to fit your actual clue. Reset filters restores the default zero-AEIOU list with Y allowed.</p>
+  <h2>Check the source and your puzzle rules</h2>
+  <p>The full static list below uses the same <a href="/dictionary/">general English dictionary</a> as the live finder. Common first changes the live ordering without removing uncommon matches. For the opposite condition, explore <a href="/5-letter-words-with-most-vowels/">five-letter words with the most vowels</a>.</p>
+  <p>A gray tile can indicate an extra copy of a repeated letter. If you have multiple rounds of colored feedback, use the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a> to combine positions and letter counts instead of excluding a letter solely from one gray tile.</p>
+</FiveLetterCollection>

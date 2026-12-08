@@ -8,6 +8,7 @@ import {
   fiveLetterGroups,
 } from "../data/five-letter-collections";
 import { fiveLetterWords } from "../lib/five-letter-words.server";
+import { fiveLetterTopics } from "../data/five-letter-topics";
 const allWords = await fiveLetterWords();
 const collections = await Promise.all(
   fiveLetterCollections.map(async (collection) => {
@@ -20,6 +21,7 @@ const collections = await Promise.all(
   }),
 );
 const middleWords = await fiveLetterWords("??A??");
+const topics = await Promise.all(fiveLetterTopics.map(async (topic) => ({ ...topic, words: await fiveLetterWords(topic.pattern, topic.filters) })));
 const questions = [
   [
     "How do I find five-letter words with a letter in the middle?",
@@ -73,6 +75,7 @@ const questions = [
         ))
       }
       <a href="#known-positions">Known positions ↓</a>
+      <a href="#vowel-letters">Vowel letters ↓</a>
     </nav>
   </section>
   <div class="container hub-navigation"><FiveLetterNavigation /></div>
@@ -150,7 +153,7 @@ const questions = [
       </p>
       <div class="word-collection-grid">
         <article class="word-collection-card">
-          <h4>A in the middle</h4>
+          <h4><a href="/5-letter-words-with-a-in-the-middle/">A in the middle →</a></h4>
           <p>
             {middleWords.length.toLocaleString("en")} matches with A in the third
             position. Each ? represents one unknown letter.
@@ -168,6 +171,13 @@ const questions = [
             data-finder-preset="middle">Find words with A in the middle</button
           >
         </article>
+        {topics.filter((topic) => topic.pattern === "??I??").map((topic) => (
+          <article class="word-collection-card">
+            <h4><a href={`/${topic.slug}/`}>{topic.label} →</a></h4>
+            <p>{topic.words.length.toLocaleString("en")} matches with I third. Start with ??I?? and add another position or ending.</p>
+            <ul class="word-examples" aria-label="I in the middle examples">{topic.examples.map((word) => <li>{word}</li>)}</ul>
+          </article>
+        ))}
         <article class="word-collection-card">
           <h4>
             <a href="/five-letter-word-helper/">Have colored tile clues? →</a>
@@ -178,6 +188,19 @@ const questions = [
             each round to narrow the candidates.
           </p>
         </article>
+      </div>
+    </section>
+    <section class="collection-category" id="vowel-letters" aria-labelledby="vowel-letters-heading">
+      <h3 id="vowel-letters-heading">Vowel letters</h3>
+      <p>Count A, E, I, O and U by total occurrences or different letters. Y is controlled separately.</p>
+      <div class="word-collection-grid">
+        {topics.filter((topic) => topic.group === "vowels").map((topic) => (
+          <article class="word-collection-card">
+            <h4><a href={`/${topic.slug}/`}>{topic.label} →</a></h4>
+            <p>{topic.words.length.toLocaleString("en")} default matches. {topic.filters.vowels === 0 ? "Exclude Y too for a smaller set, or add your other letter clues." : "Compare four total occurrences with four different vowel letters, or explore a lower count."}</p>
+            <ul class="word-examples" aria-label={`${topic.label} examples`}>{topic.examples.map((word) => <li>{word}</li>)}</ul>
+          </article>
+        ))}
       </div>
     </section>
   </section>

@@ -1,0 +1,44 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+const words = await fiveLetterWords("", { vowels: 4 });
+const different = await fiveLetterWords("", { vowels: 4, vowelMode: "distinct" });
+const allFive = await fiveLetterWords("", { vowels: 5, vowelMode: "distinct" });
+const questions = [
+  ["What 5-letter word has the most vowels?", `In this build of our dictionary, the highest total is four occurrences of A, E, I, O or U, shared by ${words.length} five-letter words. AUDIO, ADIEU, EERIE and QUEUE are examples. Counting different vowel letters instead gives ${different.length} entries with four different vowels.`],
+  ["Which five-letter words have four different vowels?", `${different.map((word) => word.toUpperCase()).join(", ")} have four different AEIOU letters in this dictionary. Choose Four different vowels to see only that set in the finder.`],
+  ["Why does QUEUE have four vowels but only two kinds?", "U and E each occur twice in QUEUE. Its total is four, but its set of different vowel letters is just E and U. AUDIO contains A, U, I and O once each, so it has four occurrences and four kinds."],
+  ["Can a 5-letter word have all 5 vowels?", `This dictionary has ${allFive.length} five-letter entries containing all five different letters A, E, I, O and U. AUDIO and ADIEU each contain four different vowels, not all five. Counts depend on the dictionary and this spelling rule.`],
+  ["Are the most vowel-heavy words the best Wordle guesses?", "Not necessarily. A useful guess also depends on the letters and positions already known and how it separates possible answers. Our general dictionary is broader than the official answer list; the Five-Letter Word Helper can compare a limited set of next guesses using your actual feedback."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words with the Most Vowels — Lists & Counts | WordNifty"
+  description={`Find ${words.length} five-letter words with four vowel occurrences, or ${different.length} with four different vowels. Compare QUEUE and AUDIO, change the count, and filter the full list.`}
+  heading="5 Letter Words with the Most Vowels"
+  introduction="AUDIO, ADIEU and QUEUE each contain four vowel letters, but they do not cover the same number of different vowels. Compare the two counting rules, then narrow the results using your other clues."
+  filters={{ vowels: 4, vowelMode: "occurrences" }}
+  examples={["ADIEU", "AUDIO", "EERIE", "OUIJA", "QUEUE"]}
+  questions={questions}
+>
+  <h2>Four occurrences or four different vowels?</h2>
+  <p>The highest vowel count in this build of our five-letter dictionary is four. Counting every appearance of A, E, I, O or U gives <strong>{words.length} words</strong>. Counting each different vowel letter only once gives <strong>{different.length} words</strong> with four kinds. Y is kept separate in both rules.</p>
+  <ul>
+    <li><strong>QUEUE:</strong> U, E, U, E make four occurrences and two different vowel letters.</li>
+    <li><strong>AUDIO:</strong> A, U, I, O make four occurrences and four different vowel letters.</li>
+    <li><strong>EERIE:</strong> E, E, I, E make four occurrences and two different vowel letters.</li>
+  </ul>
+  <section id="different-vowels" aria-labelledby="different-vowels-heading">
+    <h2 id="different-vowels-heading">All {different.length} words with four different vowels</h2>
+    <ul class="word-examples distinct-vowel-list" aria-label="Four different vowel words">
+      {different.map((word) => <li>{word.toUpperCase()}</li>)}
+    </ul>
+    <p>Choose <strong>Four different vowels</strong> above, or keep Vowel count at 4 and change Count vowels by to Different letters. QUEUE and EERIE will drop out; AUDIO and ADIEU remain. Each live result shows both counts.</p>
+  </section>
+  <h2>Explore three vowels, then add your other clues</h2>
+  <p>Choose Three vowel occurrences for examples such as HOUSE, QUIET and OCEAN. That is a lower count, rather than a new definition of “most.” A known ending, a pattern such as ????E, or excluded letters can narrow either set. All active conditions must match together, and Reset filters returns to four total occurrences.</p>
+  <h2>Use counts for the task you are solving</h2>
+  <p>“All vowels” can mean every different vowel or only vowel characters. Neither means the same thing as four occurrences. No five-letter entry in this dictionary contains all five different AEIOU letters. The complete default list below includes uncommon and regional entries; a dictionary match does not confirm a game's acceptance.</p>
+  <p>If your puzzle has ruled out vowel letters, use <a href="/5-letter-words-with-no-vowels/">five-letter words with no vowels</a>. For actual green, yellow and gray feedback, use the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a>. More vowels alone does not establish the best next guess.</p>
+</FiveLetterCollection>

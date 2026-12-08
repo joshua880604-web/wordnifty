@@ -1,11 +1,16 @@
 ---
 import type { ToolSlug } from "../data/tools";
 import type { CollectionSearch } from "../data/collection-searches";
+import type { VowelMode } from "../lib/vowels";
 interface Props {
   tool: ToolSlug;
   fixedLength?: number;
   defaultStarts?: string;
   defaultEnds?: string;
+  defaultPattern?: string;
+  defaultVowels?: number;
+  defaultVowelMode?: VowelMode;
+  defaultExcludeY?: boolean;
   examplePattern?: string;
   collectionSearches?: readonly CollectionSearch[];
 }
@@ -14,6 +19,10 @@ const {
   fixedLength,
   defaultStarts = "",
   defaultEnds = "",
+  defaultPattern = "",
+  defaultVowels,
+  defaultVowelMode = "occurrences",
+  defaultExcludeY = false,
   examplePattern,
   collectionSearches = [],
 } = Astro.props;
@@ -65,6 +74,7 @@ const example =
       <input
         id="letters"
         name="letters"
+        value={defaultPattern}
         type="text"
         placeholder={helper
           ? "CRANE"
@@ -314,6 +324,21 @@ const example =
                 </label>
               )}
             </div>
+            {finder && (
+              <fieldset class="vowel-filters">
+                <legend>Vowel letters</legend>
+                <div class="filter-grid">
+                  <label>Vowel count<input name="vowels" type="number" min="0" max={fixedLength ?? 45} value={defaultVowels} placeholder="Any count" aria-describedby="vowels-help" /></label>
+                  <label>Count vowels by<select name="vowelMode" aria-label="Count vowels by" aria-describedby="vowels-help">
+                    <option value="occurrences" selected={defaultVowelMode === "occurrences"}>Total occurrences</option>
+                    <option value="distinct" selected={defaultVowelMode === "distinct"}>Different letters</option>
+                  </select></label>
+                </div>
+                <p id="vowels-help" class="filter-help">Count A, E, I, O and U only. QUEUE has 4 occurrences and 2 different vowel letters; AUDIO has 4 of each. Leave count empty for any number.</p>
+                <label class="exclude-y"><input name="excludeY" type="checkbox" checked={defaultExcludeY} /> Exclude Y</label>
+                <p class="filter-help">With a count of 0, Y stays allowed unless you exclude it. These rules describe spelling, not pronunciation.</p>
+              </fieldset>
+            )}
             {finder && (
               <div class="unique-filter">
                 <label><input type="checkbox" name="unique" aria-describedby="unique-help" /> No repeated letters</label>

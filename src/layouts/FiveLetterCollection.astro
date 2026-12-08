@@ -5,6 +5,8 @@ import WordList from "../components/WordList.astro";
 import FAQ from "../components/FAQ.astro";
 import FiveLetterNavigation from "../components/FiveLetterNavigation.astro";
 import { fiveLetterCollections } from "../data/five-letter-collections";
+import { fiveLetterTopics } from "../data/five-letter-topics";
+import type { Filters } from "../lib/filters";
 import { fiveLetterWords } from "../lib/five-letter-words.server";
 import { collectionSearches } from "../data/collection-searches";
 
@@ -15,6 +17,8 @@ interface Props {
   introduction: string;
   starts?: string;
   ends?: string;
+  pattern?: string;
+  filters?: Filters;
   examples: string[];
   questions: readonly (readonly [string, string])[];
 }
@@ -25,23 +29,26 @@ const {
   introduction,
   starts,
   ends,
+  pattern = "",
+  filters = {},
   examples,
   questions,
 } = Astro.props;
-const words = await fiveLetterWords("", { starts, ends });
+const words = await fiveLetterWords(pattern, { ...filters, starts, ends });
 const collection = fiveLetterCollections.find(
   (entry) => `/${entry.slug}/` === Astro.url.pathname,
 );
 const groupBy = collection?.groupBy ?? "prefix";
 const groupLength = collection?.groupLength ?? (starts ? 2 : 1);
-const searches = (collection?.searches ?? []).map((id) => {
+const topic = fiveLetterTopics.find((entry) => `/${entry.slug}/` === Astro.url.pathname);
+const searches = (collection?.searches ?? topic?.searches ?? []).map((id) => {
   const example = collectionSearches.find((entry) => entry.id === id);
   if (!example) throw new Error(`Unknown collection search: ${id}`);
   return example;
 });
 await Promise.all(searches.map(async (example) => {
   const matches = await fiveLetterWords(example.input, example.filters);
-  if (!matches.length || matches.some((word) => !words.includes(word)) || example.words.some((word) => !matches.includes(word.toLowerCase())))
+  if (!matches.length || (topic?.group !== "vowels" && matches.some((word) => !words.includes(word))) || example.words.some((word) => !matches.includes(word.toLowerCase())))
     throw new Error(`Collection search does not fit its page: ${example.id}`);
 }));
 if (examples.some((word) => !words.includes(word.toLowerCase())))
@@ -83,7 +90,11 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
       fixedLength={5}
       defaultStarts={starts}
       defaultEnds={ends}
-      examplePattern={collection?.examplePattern}
+      defaultPattern={pattern}
+      defaultVowels={filters.vowels}
+      defaultVowelMode={filters.vowelMode}
+      defaultExcludeY={filters.excludeY}
+      examplePattern={collection?.examplePattern ?? topic?.examplePattern}
       collectionSearches={searches}
     />
     <aside class="tool-sidebar">
@@ -91,9 +102,11 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
         <span class="tool-icon" aria-hidden="true">A?E</span>
         <h2>Keep narrowing the list.</h2>
         <p>
-          The starting or ending letter is already filled in. Add known
-          positions, required letters, or exclusions. All conditions apply
-          together.
+          {topic?.group === "vowels"
+            ? "The vowel count is already filled in. Change the counting rule or add known positions and letters. Reset filters returns to this page’s starting count."
+            : pattern
+              ? "The middle letter is already in the pattern. Keep five positions and use ? for each unknown. Add other clues, or reset to the original pattern."
+              : "The starting or ending letter is already filled in. Add known positions, required letters, or exclusions. All conditions apply together."}
         </p>
       </div>
       <div class="sidebar-links">

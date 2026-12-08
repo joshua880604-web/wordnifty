@@ -1,3 +1,5 @@
+import { countVowels, type VowelMode } from "./vowels";
+
 export interface Filters {
   min?: number;
   max?: number;
@@ -7,6 +9,9 @@ export interface Filters {
   excludes?: string;
   sequence?: string;
   unique?: boolean;
+  vowels?: number;
+  vowelMode?: VowelMode;
+  excludeY?: boolean;
   useAll?: boolean;
   sort?: "length" | "alpha" | "common";
 }
@@ -43,6 +48,22 @@ export function validateFilters(filters: Filters): Filters {
   }
   if ((filters.min ?? 2) > (filters.max ?? 45))
     throw new Error("Minimum length must be no greater than maximum length.");
+  if (
+    filters.vowelMode !== undefined &&
+    !["occurrences", "distinct"].includes(filters.vowelMode)
+  )
+    throw new Error("Choose total vowel occurrences or different vowel letters.");
+  if (
+    filters.vowels !== undefined &&
+    (!Number.isInteger(filters.vowels) ||
+      filters.vowels < 0 ||
+      filters.vowels > (filters.vowelMode === "distinct" ? 5 : 45))
+  )
+    throw new Error(
+      filters.vowelMode === "distinct"
+        ? "Different vowel counts must be whole numbers from 0 to 5."
+        : "Vowel counts must be whole numbers from 0 to 45.",
+    );
   return normalized;
 }
 
@@ -53,6 +74,12 @@ export function matches(word: string, filters: Filters): boolean {
   if (filters.ends && !word.endsWith(filters.ends)) return false;
   if (filters.sequence && !word.includes(filters.sequence)) return false;
   if (filters.unique && new Set(word).size !== word.length) return false;
+  if (filters.excludeY && word.includes("y")) return false;
+  if (
+    filters.vowels !== undefined &&
+    countVowels(word, filters.vowelMode) !== filters.vowels
+  )
+    return false;
   if (
     filters.excludes &&
     [...filters.excludes].some((letter) => word.includes(letter))
