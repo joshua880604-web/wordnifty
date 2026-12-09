@@ -116,9 +116,15 @@ test("tool events contain only allowed aggregates and do not count sorting twice
   });
   await page.getByRole("button", { name: "Word details for CAT", exact: true }).click();
   await expect(page.getByRole("dialog").getByRole("heading", { name: "Noun", exact: true })).toBeVisible();
+  const nextResult = page.getByRole("button", { name: "Next matching result", exact: true });
+  const previousResult = page.getByRole("button", { name: "Previous matching result", exact: true });
+  await (await nextResult.isEnabled() ? nextResult : previousResult).click();
+  const viewedWord = (await page.getByRole("dialog").locator(".word-detail-entry > h3").textContent())!;
+  expect(viewedWord).not.toBe("CAT");
   expect(await events(page, "tool_search")).toHaveLength(1);
   expect(await events(page, "tool_copy")).toHaveLength(0);
   expect(JSON.stringify(await commands(page))).not.toContain("CAT");
+  expect(JSON.stringify(await commands(page))).not.toContain(viewedWord);
   await page.getByRole("button", { name: "Close word details", exact: true }).click();
   await page.getByLabel("Sort results", { exact: true }).selectOption("alpha");
   await expect(page.locator(".result-panel")).toHaveAttribute(

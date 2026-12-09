@@ -9,20 +9,39 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text: string, class
   return element;
 };
 
-export function createWordDetails(root: HTMLElement, copy: (word: string) => Promise<boolean>) {
+export function createWordDetails(root: HTMLElement, copy: (word: string) => Promise<boolean>, getResults: () => readonly string[]) {
   const dialog = root.querySelector<HTMLDialogElement>(".word-details")!;
   const title = dialog.querySelector<HTMLElement>("#word-details-title")!;
   const content = dialog.querySelector<HTMLElement>(".word-details-content")!;
   const copyStatus = dialog.querySelector<HTMLElement>(".word-detail-copy-status")!;
+  const navigation = dialog.querySelector<HTMLElement>(".word-details-navigation")!;
+  const previous = navigation.querySelector<HTMLButtonElement>(".previous-word-detail")!;
+  const next = navigation.querySelector<HTMLButtonElement>(".next-word-detail")!;
+  const position = navigation.querySelector<HTMLElement>(".word-detail-position")!;
   let revision = 0;
   let selected = "";
+  // Results are replaced, never mutated, when a query or order changes.
+  let sequence: readonly string[] = [];
+  let index = -1;
   let opener: HTMLButtonElement | undefined;
   dialog.querySelector(".close-word-details")!.addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => {
+    if (dialog.open) return;
     revision++;
+    sequence = [];
+    index = -1;
     if (opener?.isConnected) opener.focus();
   });
   root.addEventListener("wordnifty:tool-state-change", () => { if (dialog.open) dialog.close(); });
+  function move(offset: number, trigger: HTMLButtonElement) {
+    const target = index + offset;
+    if (!dialog.open || target < 0 || target >= sequence.length) return;
+    index = target;
+    open(sequence[index]);
+    if (trigger.disabled) (offset > 0 ? previous : next).focus();
+  }
+  previous.addEventListener("click", () => move(-1, previous));
+  next.addEventListener("click", () => move(1, next));
   dialog.querySelector(".copy-detail-word")!.addEventListener("click", async () => {
     const value = selected;
     const copied = await copy(value);
@@ -72,13 +91,17 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
     return fragment;
   }
 
-  async function open(word: string, trigger: HTMLButtonElement) {
+  function open(word: string) {
     const words = word.toLowerCase().split(" ");
     if (!words.length || words.length > 2 || words.some((value) => !/^[a-z]{2,45}$/.test(value))) return;
     const token = ++revision;
     selected = word;
-    opener = trigger;
     title.textContent = `${word.toUpperCase()}: word details`;
+    navigation.hidden = sequence.length < 2;
+    previous.disabled = index <= 0;
+    next.disabled = index >= sequence.length - 1;
+    position.textContent = `${(index + 1).toLocaleString("en")} of ${sequence.length.toLocaleString("en")}`;
+    position.setAttribute("aria-label", `Matching result ${index + 1} of ${sequence.length}: ${word.toUpperCase()}`);
     copyStatus.textContent = "";
     content.replaceChildren();
     if (words.length === 2) content.append(make("p", "Meanings below describe each word separately, not the phrase."));
@@ -192,6 +215,7 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
       directReady = Promise.resolve().then(load);
       void Promise.resolve().then(loadForms);
     }
+    content.scrollTop = 0;
     if (!dialog.open) dialog.showModal();
   }
 
@@ -201,7 +225,13 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
       button.type = "button";
       button.setAttribute("aria-label", `Word details for ${word.toUpperCase()}`);
       button.title = "Word details and meanings";
-      button.addEventListener("click", () => open(word, button));
+      button.addEventListener("click", () => {
+        sequence = getResults();
+        index = sequence.indexOf(word);
+        if (index < 0) { sequence = [word]; index = 0; }
+        opener = button;
+        open(word);
+      });
       return button;
     },
   };

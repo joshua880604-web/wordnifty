@@ -23,11 +23,14 @@
 .word-details::backdrop { background: #15243a80; }
 .word-details[open] { display: flex; flex-direction: column; }
 .word-details-content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.word-details-header, .word-details-actions, .meaning-source { flex-shrink: 0; }
+.word-details-header, .word-details-navigation, .word-details-actions, .meaning-source { flex-shrink: 0; }
 .word-details-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
 .word-details-header h2 { font-size: 24px; overflow-wrap: anywhere; margin-bottom: 16px; }
 .word-details-header .eyebrow { margin-bottom: 8px; }
 .close-word-details { flex-shrink: 0; min-height: 44px; }
+.word-details-navigation { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-bottom: 12px; }
+.word-details-navigation .button { min-height: 44px; min-width: 0; padding: 6px; font-size: 13px; }
+.word-detail-position { margin: 0; font-size: 12px; text-align: center; }
 .word-detail-entry { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 8px; }
 .word-detail-entry h3 { font-size: 19px; overflow-wrap: anywhere; }
 .word-detail-entry h4 { margin: 20px 0 10px; font-size: 15px; }

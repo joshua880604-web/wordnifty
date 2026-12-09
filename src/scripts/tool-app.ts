@@ -23,7 +23,7 @@ if (app) {
   const heading = root.querySelector<HTMLElement>(".result-title")!;
   const status = root.querySelector<HTMLElement>(".result-status")!;
   const results = root.querySelector<HTMLElement>(".word-results")!;
-  const wordDetails = createWordDetails(root, (word) => copy(word.toUpperCase(), "single", 1));
+  const wordDetails = createWordDetails(root, (word) => copy(word.toUpperCase(), "single", 1), () => words);
   const copyAll = root.querySelector<HTMLButtonElement>(".copy-all")!;
   const more = root.querySelector<HTMLButtonElement>(".more-results")!;
   const sort = root.querySelector<HTMLSelectElement>("select[name=sort]")!;
