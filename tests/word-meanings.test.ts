@@ -51,7 +51,7 @@ describe("optional local word meanings", () => {
     const compressed = readFileSync(new URL("../data/meanings/en.json.gz", import.meta.url));
     const meta = JSON.parse(readFileSync(new URL("../data/meanings/metadata.json", import.meta.url), "utf8"));
     expect(createHash("sha256").update(compressed).digest("hex")).toBe(meta.dataset_sha256);
-    const { entries } = JSON.parse(gunzipSync(compressed).toString("utf8"));
+    const { entries, forms } = JSON.parse(gunzipSync(compressed).toString("utf8"));
     const matching = new Set(readFileSync(wordListPath, "utf8").split(/\r?\n/));
     expect(Object.keys(entries)).toHaveLength(59202);
     expect(Object.keys(entries).filter((word) => word.length === 5)).toHaveLength(4001);
@@ -61,5 +61,61 @@ describe("optional local word meanings", () => {
     expect(entries.constructor[0].pos).toBe("n");
     expect(Object.hasOwn(entries, "mice")).toBe(false);
     expect(Object.hasOwn(entries, "crwth")).toBe(false);
+    expect(Object.keys(forms)).toHaveLength(4238);
+    expect(Object.values(forms).reduce((n: number, refs: any) => n + refs.length, 0)).toBe(4298);
+    expect(Object.keys(forms).filter((word) => !Object.hasOwn(entries, word))).toHaveLength(3644);
+    expect(new Set([...Object.keys(entries), ...Object.keys(forms)]).size).toBe(62846);
+    expect(forms.mice[0]).toMatchObject({ lemma: "mouse", pos: "n", entry: "oewn-mouse-n" });
+    expect(forms.ran[0]).toMatchObject({ lemma: "run", pos: "v" });
+    expect(forms.clung[0].lemma).toBe("cling");
+    expect(forms.saw[0].lemma).toBe("see");
+    expect(entries.saw).toHaveLength(4);
+    expect(forms.goes.map((ref: any) => ref.pos)).toEqual(["n"]);
+    expect(Object.hasOwn(forms, "flies")).toBe(false);
+    expect(forms.torn.map((ref: any) => ref.entry)).toEqual(["oewn-tear-v-1", "oewn-tear-v-2"]);
+    for (const [word, refs] of Object.entries(forms) as [string, any[]][]) {
+      expect(matching.has(word)).toBe(true);
+      for (const ref of refs) {
+        expect(ref.lemma).not.toBe(word);
+        expect(ref.senses.length).toBeGreaterThan(0);
+        expect(ref.senses.every((id: string) => entries[ref.lemma].some((m: any) => m.id === id && m.pos === ref.pos))).toBe(true);
+      }
+    }
+  });
+  it("loads only listed forms and shares the manifest while preserving independent exact entries", async () => {
+    const ref = { lemma: "see", pos: "v", entry: "oewn-see-v", senses: ["oewn-02133754-v"] };
+    const formFile = "forms-sa-0123456789abcdef.json";
+    const index = { version: "oewn-2025", files: { sa: { file: "meanings-sa-0123456789abcdef.json", count: 1 } }, formFiles: { sa: { file: formFile, words: ["saw"], count: 1 } } };
+    let formCalls = 0;
+    const get = vi.fn(async (url: unknown) => {
+      if (String(url).includes("manifest")) return response(index);
+      if (String(url).includes("/forms-")) {
+        formCalls++;
+        if (formCalls === 1) return response({}, 503);
+        return response({ saw: [formCalls === 2 ? { ...ref, senses: [] } : ref] });
+      }
+      return response({ saw: [meaning] });
+    });
+    const lookup = createMeaningLookup(get as typeof fetch);
+    expect(await lookup("saw")).toEqual([meaning]);
+    await expect(lookup.forms("saw")).rejects.toThrow();
+    expect(await lookup("saw")).toEqual([meaning]);
+    await expect(lookup.forms("saw")).rejects.toThrow(/form entry/);
+    expect(await lookup.forms("SAW")).toEqual([ref]);
+    expect(await lookup.forms("saw")).toEqual([ref]);
+    expect(await lookup.forms("salt")).toBeUndefined();
+    expect(await lookup.forms("../saw")).toBeUndefined();
+    expect(formCalls).toBe(3);
+    expect(get.mock.calls.filter(([url]) => String(url).includes("manifest"))).toHaveLength(1);
+  });
+  it("rejects self references and invalid source IDs and supports manifests without forms", async () => {
+    const ref = { lemma: "mouse", pos: "n", entry: "oewn-mouse-n", senses: ["oewn-02332897-n"] };
+    const index = { ...manifest, formFiles: { mi: { file: "forms-mi-0123456789abcdef.json", words: ["mice"], count: 1 } } };
+    for (const invalid of [{ ...ref, lemma: "mice" }, { ...ref, pos: "constructor" }, { ...ref, entry: "oewn-other-n" }, { ...ref, senses: ["not-a-synset"] }]) {
+      const lookup = createMeaningLookup((async (url: unknown) => response(String(url).includes("manifest") ? index : { mice: [invalid] })) as typeof fetch);
+      await expect(lookup.forms("mice")).rejects.toThrow(/form entry/);
+    }
+    const legacy = createMeaningLookup((async () => response(manifest)) as typeof fetch);
+    expect(await legacy.forms("mice")).toBeUndefined();
   });
 });

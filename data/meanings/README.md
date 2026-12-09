@@ -21,6 +21,10 @@ node scripts/prepare-meanings.mjs
 
 The importer rejects an unexpected source checksum. It retains exact lowercase
 A–Z lemmas that are already in word-list 4.1.0, including all supplied senses,
-definitions and examples. It does not infer inflections or generate text.
+definitions and examples. Explicit source Form links are retained separately,
+with lexical entry and sense IDs, for matching spellings whose headword has
+exact meanings. Definitions are not copied onto the form spelling. Source
+entries with the same spelling/POS but different numbered IDs remain
+auditable. No tense, sense applicability, regular inflection or text is inferred.
 Build preparation verifies the adaptation checksums and generates shared,
 content-hashed prefix shards in the ignored `public/meanings/` directory.

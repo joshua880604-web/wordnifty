@@ -2,8 +2,8 @@
   "version": "oewn-2025",
   "source_url": "https://en-word.net/downloads/english-wordnet-2025.xml.gz",
   "source_sha256": "9ca6d1dcb75f822fdd66617f7d9da48142ace38dd544d6ad5e2feca1674ad3fe",
-  "dataset_sha256": "0d78d335230651251f37c426af02bc6c4e20e2f923671f79bb37319facb93679",
-  "json_sha256": "132d1f3c201abadccecb9ba9d1c1117b5511ad642c9c02b41b05919b55edfbf9",
+  "dataset_sha256": "e45d7108a5e16f3b55e24cad8bbfddded5bfba1fd9e4573598e94d3442b0e1a3",
+  "json_sha256": "de0bd8b7307e712c20934471a6e4f5a4ed27b0af81c7c9d72981e2db070813b9",
   "license": "CC-BY-4.0 with underlying WordNet notice",
   "source_lexicon": {
     "id": "oewn",
@@ -20,5 +20,10 @@
   "senses": 109990,
   "five_letter_count": 4001,
   "five_letter_dictionary_count": 12578,
-  "adaptation": "Exact lowercase A–Z lemmas intersected with word-list 4.1.0; all supplied senses, definitions and examples retained. Relations, pronunciations, other spellings and inflected forms omitted. JSON serialization and prefix sharding added. No wording generated or stemmed."
+  "form_spelling_count": 4238,
+  "form_link_count": 4298,
+  "form_only_count": 3644,
+  "covered_count": 62846,
+  "covered_five_letter_count": 4170,
+  "adaptation": "Exact lowercase A–Z lemmas intersected with word-list 4.1.0; all supplied senses, definitions and examples retained. Explicit Form writtenForm links to those headwords are stored separately, with source entry and part of speech. No grammatical tense or sense applicability is inferred. Other relations, pronunciations and spellings omitted. JSON serialization and prefix sharding added. No wording generated or stemmed."
 }

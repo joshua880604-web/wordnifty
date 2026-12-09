@@ -31,6 +31,13 @@
 .word-detail-entry { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 8px; }
 .word-detail-entry h3 { font-size: 19px; overflow-wrap: anywhere; }
 .word-detail-entry h4 { margin: 20px 0 10px; font-size: 15px; }
+.word-detail-entry h5 { margin: 16px 0 10px; font-size: 14px; }
+.word-form-info { border-top: 1px solid var(--line); margin-top: 20px; }
+.word-forms-note, .word-form-info p { font-size: 13px; }
+.word-form-reference { margin: 10px 0; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; }
+.word-form-reference > summary { min-height: 44px; }
+.word-headword-meanings { padding-bottom: 10px; }
+.headword-label { font-weight: 650; }
 .word-spelling { font-size: 12px; }
 .detail-letter-positions { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; }
 .detail-letter-positions li { border: 1px solid #dbe4df; background: var(--mint-light); border-radius: 5px; padding: 6px 9px; font-size: 13px; }

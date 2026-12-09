@@ -1,4 +1,4 @@
-import { createMeaningLookup, partOfSpeech, type WordMeaning } from "../lib/word-meanings";
+import { createMeaningLookup, partOfSpeech, type WordMeaning, type WordFormReference } from "../lib/word-meanings";
 import { countVowels } from "../lib/vowels";
 
 const lookup = createMeaningLookup();
@@ -30,7 +30,7 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
       copyStatus.textContent = copied ? `${value.toUpperCase()} copied.` : "Copy unavailable. Select the word above to copy it manually.";
   });
 
-  function meaningsList(meanings: WordMeaning[]) {
+  function meaningsList(meanings: WordMeaning[], heading: "h4" | "h5" = "h4") {
     const groups = new Map<string, WordMeaning[]>();
     for (const meaning of meanings) {
       const pos = partOfSpeech[meaning.pos];
@@ -41,7 +41,7 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
       const senses = groups.get(pos);
       if (!senses) continue;
       const section = document.createElement("section");
-      section.append(make("h4", pos));
+      section.append(make(heading, pos));
       const list = document.createElement("ol");
       const add = (rows: WordMeaning[], target: HTMLOListElement) => {
         for (const sense of rows) {
@@ -99,24 +99,94 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
       section.append(positions);
       const body = document.createElement("div");
       body.setAttribute("aria-live", "polite");
-      section.append(body);
+      const formBody = document.createElement("div");
+      formBody.setAttribute("aria-live", "polite");
+      section.append(body, formBody);
       content.append(section);
-      const load = async () => {
+      let directReady: Promise<boolean | undefined>;
+      const load = async (): Promise<boolean | undefined> => {
         body.replaceChildren(make("p", "Loading meanings…", "meaning-load-state"));
         try {
           const meanings = await lookup(value);
-          if (token !== revision || !dialog.open) return;
+          if (token !== revision || !dialog.open) return undefined;
           body.replaceChildren(meanings ? meaningsList(meanings) : make("p", "No exact meaning is included for this spelling in our source. It remains a match in our word list.", "meaning-unavailable"));
+          return !!meanings;
         } catch {
           if (token !== revision || !dialog.open) return;
           const retry = make("button", "Retry meanings", "text-button");
           retry.type = "button";
-          retry.addEventListener("click", load);
+          retry.addEventListener("click", () => { directReady = load(); });
           body.replaceChildren(make("p", "Meanings could not load. Your search results are still available."), retry);
+          return undefined;
+        }
+      };
+      const renderForms = (refs: WordFormReference[], hasDirect: boolean | undefined) => {
+        const groups = new Map<string, { lemma: string; pos: string; ids: Set<string> }>();
+        for (const ref of refs) {
+          const pos = partOfSpeech[ref.pos];
+          const key = `${ref.lemma}:${pos}`;
+          const group = groups.get(key) ?? { lemma: ref.lemma, pos, ids: new Set<string>() };
+          ref.senses.forEach((id) => group.ids.add(`${ref.pos}:${id}`));
+          groups.set(key, group);
+        }
+        formBody.replaceChildren();
+        formBody.className = "word-form-info";
+        formBody.append(make("h4", "Source-listed forms"), make("p", "Explore the listed headwords. Their meanings are labelled separately from this spelling.", "word-forms-note"));
+        if (hasDirect === false) {
+          const missing = body.querySelector(".meaning-unavailable");
+          if (missing) missing.textContent = "No separate definition is included for this spelling. Explore its source-listed headword below.";
+        }
+        for (const group of groups.values()) {
+          const reference = document.createElement("details");
+          reference.className = "word-form-reference";
+          reference.setAttribute("aria-label", `${group.lemma.toUpperCase()} ${group.pos} headword`);
+          reference.append(make("summary", `${group.lemma.toUpperCase()} · ${group.pos} headword`));
+          const headword = document.createElement("div");
+          headword.className = "word-headword-meanings";
+          reference.append(headword);
+          let loaded = false, pending = false;
+          const loadHeadword = async () => {
+            if (pending) return;
+            pending = true;
+            headword.replaceChildren(make("p", "Loading headword meanings…"));
+            try {
+              const meanings = await lookup(group.lemma);
+              if (token !== revision || !dialog.open || !reference.isConnected) return;
+              const allowed = meanings?.filter((m) => partOfSpeech[m.pos] === group.pos && group.ids.has(`${m.pos}:${m.id}`));
+              if (!allowed?.length) throw new Error("Headword meanings unavailable.");
+              headword.replaceChildren(make("p", `Meanings of ${group.lemma.toUpperCase()}`, "headword-label"), meaningsList(allowed, "h5"));
+              loaded = true;
+            } catch {
+              if (token !== revision || !dialog.open || !reference.isConnected) return;
+              const retry = make("button", "Retry headword meanings", "text-button");
+              retry.type = "button";
+              retry.addEventListener("click", loadHeadword);
+              headword.replaceChildren(make("p", "Headword meanings could not load."), retry);
+            } finally { pending = false; }
+          };
+          reference.addEventListener("toggle", () => { if (reference.open && !loaded) void loadHeadword(); });
+          formBody.append(reference);
+          if (hasDirect === false && groups.size === 1) reference.open = true;
+        }
+      };
+      const loadForms = async () => {
+        try {
+          const refs = await lookup.forms(value);
+          const hasDirect = await directReady;
+          if (token !== revision || !dialog.open) return;
+          if (refs) renderForms(refs, hasDirect);
+          else { formBody.replaceChildren(); formBody.className = ""; }
+        } catch {
+          if (token !== revision || !dialog.open) return;
+          const retry = make("button", "Retry form information", "text-button");
+          retry.type = "button";
+          retry.addEventListener("click", loadForms);
+          formBody.replaceChildren(make("p", "Form information could not load. Available definitions remain above."), retry);
         }
       };
       // Open the dialog before asynchronous responses can update its content.
-      Promise.resolve().then(load);
+      directReady = Promise.resolve().then(load);
+      void Promise.resolve().then(loadForms);
     }
     if (!dialog.open) dialog.showModal();
   }

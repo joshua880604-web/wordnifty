@@ -18,7 +18,9 @@ this attribution does not imply endorsement.
 
 We retained exact lowercase A–Z lemmas already present in word-list 4.1.0,
 with their supplied senses, definitions and examples. Pronunciations,
-relations, other spellings and inflected forms were omitted. We converted
+relations and other spellings were omitted. Explicit source Form links for
+matching spellings are stored separately, with the headword, part of speech,
+source lexical entry and its sense identifiers. We converted
 the data to JSON and split it into shared two-letter-prefix files for
 on-demand loading. We did not generate, rewrite or infer definition text.
 The interface groups nouns, verbs, adjectives and adverbs, initially showing
@@ -26,7 +28,13 @@ two meanings per part of speech. More supplied meanings and up to two usage
 examples per meaning can be expanded.
 
 This adaptation contains 59,202 exact spellings and 109,990 senses, including
-4,001 five-letter spellings. Missing definitions do not remove a word from
+4,001 five-letter spellings. It additionally contains 4,298 source Form links
+for 4,238 matching spellings; 3,644 of those have no separate exact definition.
+The union is 62,846 matching spellings with exact meanings or headword
+references, including 4,170 five-letter spellings. Exact definitions appear
+first. Headword meanings are displayed separately and limited to senses of
+the source entry. Form records do not specify tense or applicable senses;
+none are inferred. Missing definitions do not remove a word from
 the matching dictionary. No automatic stemming is performed. Parts of speech
 are lexical information for individual meanings, not a filter or a game
 acceptance classification.

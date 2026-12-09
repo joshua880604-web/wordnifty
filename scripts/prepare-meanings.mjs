@@ -30,8 +30,31 @@ for (const [prefix, entries] of buckets) {
   await writeFile(new URL(file, directory), body);
   files[prefix] = { file, count: Object.keys(entries).length };
 }
+const formBuckets = new Map();
+for (const [word, refs] of Object.entries(dataset.forms)) {
+  if (!/^[a-z]{2,45}$/.test(word) || !Array.isArray(refs) || !refs.length || refs.some((ref) =>
+    ref.lemma === word || !Object.hasOwn(dataset.entries, ref.lemma) || !new RegExp(`^oewn-${ref.lemma}-${ref.pos}(?:-\\d+)?$`).test(ref.entry) ||
+    !Array.isArray(ref.senses) || !ref.senses.length || !ref.senses.every((sid) => dataset.entries[ref.lemma].some((m) => m.pos === ref.pos && m.id === sid))))
+    throw new Error("Invalid source form reference.");
+  const prefix = word.slice(0, 2);
+  const bucket = formBuckets.get(prefix) ?? {};
+  bucket[word] = refs;
+  formBuckets.set(prefix, bucket);
+}
+if (Object.keys(dataset.forms).length !== metadata.form_spelling_count) throw new Error("Form reference count mismatch.");
+const formFiles = {};
+for (const [prefix, entries] of formBuckets) {
+  const body = JSON.stringify(entries);
+  const file = `forms-${prefix}-${digest(body).slice(0, 16)}.json`;
+  await writeFile(new URL(file, directory), body);
+  formFiles[prefix] = { file, count: Object.keys(entries).length, words: Object.keys(entries) };
+}
 await writeFile(new URL("manifest.json", directory), JSON.stringify({
   version: dataset.version, count: metadata.count, fiveLetterCount: metadata.five_letter_count,
-  source: "Open English Wordnet 2025", license: "CC-BY-4.0", notice: "/licenses/word-meanings-notice.md", files,
+  formSpellingCount: metadata.form_spelling_count, formLinkCount: metadata.form_link_count,
+  formOnlyCount: metadata.form_only_count, coveredCount: metadata.covered_count,
+  coveredFiveLetterCount: metadata.covered_five_letter_count,
+  source: "Open English Wordnet 2025", license: "CC-BY-4.0", notice: "/licenses/word-meanings-notice.md", files, formFiles,
 }));
 console.log(`Prepared ${metadata.count.toLocaleString("en")} word meanings in ${buckets.size} on-demand prefix shards.`);
+console.log(`Prepared ${metadata.form_link_count.toLocaleString("en")} explicit form links in ${formBuckets.size} on-demand prefix shards.`);
