@@ -12,6 +12,7 @@ import { createToolProgress } from "./tool-progress";
 import { PROGRESS_FIELDS, type ToolProgress } from "../lib/progress";
 import { countVowels } from "../lib/vowels";
 import { createWordDetails } from "./word-details";
+import { inspectHelperClues } from "../lib/helper-clues";
 
 const app = document.querySelector<HTMLElement>(".tool-app");
 if (app) {
@@ -517,6 +518,33 @@ if (app) {
       line.append(remove);
       container.append(line);
     });
+    const conflict = inspectHelperClues(rounds);
+    const notice = root.querySelector<HTMLElement>(".helper-conflict")!;
+    notice.hidden = !conflict;
+    root.querySelector("#helper-conflict-message")!.textContent = conflict?.message ?? "";
+    const actions = notice.querySelector(".helper-review-actions")!;
+    actions.replaceChildren();
+    if (conflict) {
+      const buttons = container.querySelectorAll<HTMLButtonElement>(".feedback-tile");
+      for (const tile of conflict.tiles) {
+        const button = buttons[tile.round * 5 + tile.position];
+        button.classList.add("conflicting-clue");
+        button.setAttribute("aria-describedby", "helper-conflict-message");
+      }
+      for (const row of [...new Set(conflict.tiles.map((tile) => tile.round))].sort((a, b) => a - b)) {
+        const review = document.createElement("button");
+        review.type = "button";
+        review.className = "button secondary";
+        review.textContent = `Review round ${row + 1}`;
+        review.addEventListener("click", () => {
+          const tile = conflict.tiles.find((tile) => tile.round === row)!;
+          const button = buttons[tile.round * 5 + tile.position];
+          button.focus({ preventScroll: true });
+          button.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+        });
+        actions.append(review);
+      }
+    }
   }
   form.addEventListener("submit", (event) => {
     event.preventDefault();

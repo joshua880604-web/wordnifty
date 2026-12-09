@@ -134,6 +134,10 @@ export const tools = [
         "Yes. Add up to six rounds. Candidates must reproduce all of their feedback exactly.",
       ],
       [
+        "Why are there no candidate words?",
+        "First compare every tile with your puzzle. When the tool identifies a definite color conflict, it highlights related tiles; use Review round to jump back to them. It checks position and repeated-letter contradictions, but cannot explain every possible combination. Zero candidates can also mean that no entry in our general dictionary matches your colors.",
+      ],
+      [
         "Is this an official game tool?",
         "WordNifty is an independent word helper. It is not affiliated with or endorsed by any third-party word game.",
       ],

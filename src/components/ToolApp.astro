@@ -212,6 +212,12 @@ const example =
             </>
           </div>
           <div class="rounds" role="group" aria-label="Guess rounds" />
+          <aside class="helper-conflict" aria-labelledby="helper-conflict-title" hidden>
+            <h3 id="helper-conflict-title">Check these colors</h3>
+            <p id="helper-conflict-message" aria-live="polite" />
+            <p>Compare the highlighted tiles with your puzzle before changing a color.</p>
+            <div class="helper-review-actions" role="group" aria-label="Review conflicting rounds" />
+          </aside>
         </>
       ) : (
         !anagram && (

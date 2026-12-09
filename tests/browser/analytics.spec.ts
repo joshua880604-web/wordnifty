@@ -280,6 +280,19 @@ test("restoring saved inputs does not replay a search or reveal stored text", as
   expect(await events(page, "tool_search")).toHaveLength(0);
 });
 
+test("reviewing color conflicts adds no search or copy events and keeps feedback private", async ({ page, context }) => {
+  await context.addInitScript(() => localStorage.setItem("wordnifty-analytics-v1", "allow"));
+  await page.goto("/five-letter-word-helper/#example=repeated-letter-clues");
+  await expect(page.getByRole("button", { name: "Copy APPLE", exact: true })).toBeVisible();
+  await page.getByLabel("Enter a five-letter guess", { exact: true }).fill("ARISE");
+  await page.getByRole("button", { name: "Add round", exact: true }).click();
+  await expect(page.locator(".result-title")).toHaveText("0 candidates");
+  const before = await commands(page);
+  await page.getByRole("button", { name: "Review round 2", exact: true }).click();
+  expect(await commands(page)).toEqual(before);
+  expect(JSON.stringify(before)).not.toMatch(/ALLEE|ARISE|APPLE|feedback|conflict|yellow|green/);
+});
+
 test("stored consent loads once and withdrawing removes analytics cookies and requests", async ({
   page,
   context,
