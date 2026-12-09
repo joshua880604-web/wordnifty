@@ -5,11 +5,13 @@ import { resolve } from "node:path";
 const manifest = JSON.parse(
   await readFile(resolve("public/dictionary/manifest.json"), "utf8"),
 );
+const frequencyManifest = JSON.parse(await readFile(resolve("public/frequency/manifest.json"), "utf8"));
+const meaningsManifest = JSON.parse(await readFile(resolve("public/meanings/manifest.json"), "utf8"));
 ---
 
 <Article
   title="Our English Dictionary — Sources & Licenses"
-  description="Learn about WordNifty’s English word list, MIT and CC0 licensing, spelling coverage, matching rules, and game dictionary limitations."
+  description="Learn about WordNifty’s English word list, word meanings, source licenses, spelling coverage, common-first ordering, and game dictionary limitations."
   heading="The words behind the tools."
 >
   <p>
@@ -61,7 +63,12 @@ const manifest = JSON.parse(
     information.
   </p>
   <h2 id="frequency">Common-first ordering</h2>
-  <p>Common first uses English frequency estimates from <a href="https://github.com/rspeer/wordfreq/" rel="external">wordfreq</a> 3.1.1 by Robyn Speer and contributors. We retain A–Z words with a Zipf score of at least 3.00 (roughly one occurrence per million words), then intersect them with our dictionary. This build rates 23,244 dictionary entries. Frequency comes from general language sources; it is not a game answer probability, a suitability rating, or a guarantee of acceptance.</p>
+  <p>Common first uses English frequency estimates from <a href="https://github.com/rspeer/wordfreq/" rel="external">wordfreq</a> 3.1.1 by Robyn Speer and contributors. We retain A–Z words with a Zipf score of at least 3.00 (roughly one occurrence per million words), then intersect them with our dictionary. This build rates {frequencyManifest.count.toLocaleString("en")} dictionary entries. Frequency comes from general language sources; it is not a game answer probability, a suitability rating, or a guarantee of acceptance.</p>
   <p>All matching dictionary entries remain available. Rated words come first, followed by unranked entries in alphabetical order. A–Z and Length ordering remain available. Two-word results prioritize the less frequent word in each pair, then their combined scores; this ranks words, not phrase meaning. When a pair search is capped, ordering applies only to the returned set.</p>
   <p>The adapted frequency dataset is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="external">CC BY-SA 4.0</a>. We acknowledge Google Books Ngrams, the Leeds Internet Corpus, Wikipedia, ParaCrawl, OpenSubtitles, and the SUBTLEX authors including Marc Brysbaert and colleagues. SUBTLEX is freely available data. Read the <a href="/licenses/wordfreq-data-notice.md">full source acknowledgements and adaptation notice</a> and <a href="/licenses/CC-BY-SA-4.0.txt">license text</a>. The <a href="/frequency/manifest.json">frequency manifest</a> links to the downloadable adapted data, separate from application code.</p>
+  <h2 id="meanings">Word meanings and parts of speech</h2>
+  <p>Word details use <a href="https://en-word.net/" rel="external">Open English Wordnet 2025</a>, by the Open English Wordnet team, derived from Princeton University WordNet. This build includes meanings for {meaningsManifest.count.toLocaleString("en")} exact lowercase spellings already in our word list, including {meaningsManifest.fiveLetterCount.toLocaleString("en")} five-letter spellings. Definitions, parts of speech and quoted examples come from that source; they are not generated summaries or official game rulings.</p>
+  <p>Use the ⓘ button beside a result to see its spelling, letter positions and available meanings. The interface groups nouns, verbs, adjectives and adverbs and shows two meanings per part of speech initially; additional supplied meanings can be expanded. Usage examples can be expanded to show up to two supplied examples for each meaning. Inflected forms and uncommon spellings may have no exact definition in this edition. We do not guess a base form, and missing definitions never remove matching words.</p>
+  <p>Meanings load from this website only when you open word details. Shared two-letter-prefix files are downloaded and looked up in your browser. We do not call an external dictionary API or send the selected word to analytics. Source coverage is independent of the complete matching word list.</p>
+  <p>The adaptation is provided under <a href="https://creativecommons.org/licenses/by/4.0/" rel="external">CC BY 4.0</a>, with the underlying WordNet copyright and license retained. Read the <a href="/licenses/word-meanings-notice.md">source attribution and changes</a>, <a href="/licenses/Open-English-Wordnet-LICENSE.md">Open English Wordnet license</a> and <a href="/licenses/WordNet-underlying-license.txt">underlying WordNet notice</a>. The <a href="/meanings/manifest.json">meanings manifest</a> links to the downloadable adapted files.</p>
 </Article>

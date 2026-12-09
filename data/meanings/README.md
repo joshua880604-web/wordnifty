@@ -1,0 +1,26 @@
+# Reproducible word meanings
+
+`en.json.gz` is a separately licensed adaptation of **Open English Wordnet
+2025**, not a new source of matching words. Attribution, license texts and
+changes are retained in `public/licenses/word-meanings-notice.md` and its linked
+notices. Source and adaptation SHA-256 values, exact coverage counts and edition
+metadata are recorded in `metadata.json`.
+
+Deployment builds use the checked-in adaptation and Node.js built-ins. They do
+not contact a dictionary service or run the Python importer.
+
+To reproduce the adaptation, use Python 3 with `lxml`, install the locked Node
+dependencies, prepare the matching dictionary, download the versioned source
+linked in metadata, and run:
+
+```sh
+node scripts/prepare-dictionary.mjs
+python scripts/import-meanings.py /path/to/english-wordnet-2025.xml.gz
+node scripts/prepare-meanings.mjs
+```
+
+The importer rejects an unexpected source checksum. It retains exact lowercase
+A–Z lemmas that are already in word-list 4.1.0, including all supplied senses,
+definitions and examples. It does not infer inflections or generate text.
+Build preparation verifies the adaptation checksums and generates shared,
+content-hashed prefix shards in the ignored `public/meanings/` directory.

@@ -114,6 +114,12 @@ test("tool events contain only allowed aggregates and do not count sorting twice
     tool_name: "word-finder",
     result_group: "2_to_10",
   });
+  await page.getByRole("button", { name: "Word details for CAT", exact: true }).click();
+  await expect(page.getByRole("dialog").getByRole("heading", { name: "Noun", exact: true })).toBeVisible();
+  expect(await events(page, "tool_search")).toHaveLength(1);
+  expect(await events(page, "tool_copy")).toHaveLength(0);
+  expect(JSON.stringify(await commands(page))).not.toContain("CAT");
+  await page.getByRole("button", { name: "Close word details", exact: true }).click();
   await page.getByLabel("Sort results", { exact: true }).selectOption("alpha");
   await expect(page.locator(".result-panel")).toHaveAttribute(
     "aria-busy",

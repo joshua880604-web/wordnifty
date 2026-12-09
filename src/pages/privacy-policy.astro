@@ -8,13 +8,14 @@ import { integrations } from "../lib/config";
   description="How WordNifty processes word searches locally, handles hosting logs, optional analytics, advertising consent, and privacy requests."
   heading="Privacy policy"
 >
-  <p class="muted">Last updated December 8, 2026.</p>
+  <p class="muted">Last updated December 9, 2026.</p>
   <h2>Your searches</h2><p>
     Word matching runs in your browser. WordNifty has no query database or user
     accounts. The word lists and site files are downloaded from our hosting
     service. Letters passed from the homepage use a URL fragment, which is not
     included in the HTTP request.
   </p>
+  <p>Opening word details downloads shared two-letter-prefix meaning files from this website. The selected word is looked up in your browser; no external dictionary API is called. These file requests can reveal the downloaded prefix to our hosting provider, but do not contain your complete search, filters, or a word-specific lookup parameter. Opening details is not sent as an analytics event. A successful copy from the details panel uses the same aggregate copy event described below.</p>
   <h2>Hosting and technical information</h2><p>
     Our hosting provider may process IP addresses, requested URLs, browser
     information, timestamps, and security events to deliver and protect the

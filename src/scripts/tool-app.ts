@@ -11,6 +11,7 @@ import { rackUsage } from "../lib/rack-usage";
 import { createToolProgress } from "./tool-progress";
 import { PROGRESS_FIELDS, type ToolProgress } from "../lib/progress";
 import { countVowels } from "../lib/vowels";
+import { createWordDetails } from "./word-details";
 
 const app = document.querySelector<HTMLElement>(".tool-app");
 if (app) {
@@ -22,6 +23,7 @@ if (app) {
   const heading = root.querySelector<HTMLElement>(".result-title")!;
   const status = root.querySelector<HTMLElement>(".result-status")!;
   const results = root.querySelector<HTMLElement>(".word-results")!;
+  const wordDetails = createWordDetails(root, (word) => copy(word.toUpperCase(), "single", 1));
   const copyAll = root.querySelector<HTMLButtonElement>(".copy-all")!;
   const more = root.querySelector<HTMLButtonElement>(".more-results")!;
   const sort = root.querySelector<HTMLSelectElement>("select[name=sort]")!;
@@ -267,6 +269,9 @@ if (app) {
       button.addEventListener("click", () =>
         copy(word.toUpperCase(), "single", 1),
       );
+      const actions = document.createElement("div");
+      actions.className = "word-result-actions";
+      actions.append(button, wordDetails.button(word));
       if (tool === "word-unscrambler") {
         const usage = rackUsage(resultRack, word);
         button.replaceChildren();
@@ -287,7 +292,7 @@ if (app) {
           .join(", ");
         info.textContent = `Blank: ${blanks || "none"} · Left: ${usage.unused.toUpperCase() || "none"}`;
         button.setAttribute("aria-describedby", info.id);
-        wrap.append(button, info);
+        wrap.append(actions, info);
         fragment.append(wrap);
       } else if (resultVowelCounts) {
         const wrap = document.createElement("div");
@@ -297,9 +302,9 @@ if (app) {
         counts.id = `vowel-result-${visible}`;
         counts.textContent = `${countVowels(word)} occurrences · ${countVowels(word, "distinct")} kinds`;
         button.setAttribute("aria-describedby", counts.id);
-        wrap.append(button, counts);
+        wrap.append(actions, counts);
         fragment.append(wrap);
-      } else fragment.append(button);
+      } else fragment.append(actions);
     }
     results.append(fragment);
     more.hidden = visible >= words.length;
@@ -314,9 +319,11 @@ if (app) {
           ? "The returned pairs have been copied."
           : "All matching words copied."
         : `${text} copied.`;
+      return true;
     } catch {
       status.textContent =
         "Clipboard access is unavailable. Select and copy the words below.";
+      return false;
     }
   }
   function clearResults(message: string) {
@@ -394,16 +401,16 @@ if (app) {
       visible = 0;
       heading.textContent = `${words.length.toLocaleString("en")} ${tool === "five-letter-word-helper" ? (words.length === 1 ? "candidate" : "candidates") : words.length === 1 ? "word found" : "words found"}`;
       status.textContent = words.length
-        ? "Click any word to copy it. All results match your current clues."
+        ? "Click a word to copy it, or ⓘ for meanings and letter positions. All results match your current clues."
         : "No matches. Check your letters or try relaxing a filter.";
       if (tool === "five-letter-word-helper")
         status.textContent = words.length
-          ? "Candidate words fit every entered clue. Click a word in the list to copy it."
+          ? "Candidate words fit every entered clue. Click a word to copy it, or ⓘ for word details."
           : "These colors match no dictionary entry. Recheck each round, especially repeated letters.";
       if (anagramSettings?.mode === "two") {
         heading.textContent = `${words.length.toLocaleString("en")} ${event.data.truncated ? "pairs shown" : words.length === 1 ? "pair found" : "pairs found"}`;
         status.textContent = words.length
-          ? "Click a pair to copy it. Every letter is used across both words."
+          ? "Click a pair to copy it, or ⓘ for each word’s details. Every letter is used across both words."
           : "No pairs match. Check the required and excluded words, or allow shorter words.";
         pairNote!.hidden = false;
         pairNote!.textContent = event.data.truncated

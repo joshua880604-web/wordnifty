@@ -59,7 +59,7 @@ for (const length of Object.keys(files).map(Number)) {
     words
       .filter(
         (word) =>
-          word.length === length && frequency.entries[word] !== undefined,
+          word.length === length && Object.hasOwn(frequency.entries, word),
       )
       .map((word) => [word, frequency.entries[word]]),
   );

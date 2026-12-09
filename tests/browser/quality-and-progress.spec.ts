@@ -69,7 +69,7 @@ test("blank letters, unused tiles, full-rack filtering and copying agree", async
       has: page.getByRole("button", { name: "Copy AT", exact: true }),
     });
   await expect(at.locator(".rack-info")).toHaveText("Blank: none · Left: C?");
-  await coat.getByRole("button").click();
+  await coat.getByRole("button", { name: "Copy COAT", exact: true }).click();
   await expect
     .poll(() => page.evaluate(() => navigator.clipboard.readText()))
     .toBe("COAT");

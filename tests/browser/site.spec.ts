@@ -506,6 +506,29 @@ for (const condition of [
   });
 }
 
+for (const navigation of ["click", "direct"] as const) {
+test(`${navigation} section jump waits for delayed result layout before scrolling`, async ({ page }) => {
+  let held = false;
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/dictionary/words-5-*.json", async (route) => {
+    held = true;
+    await gate;
+    await route.continue();
+  });
+  try {
+    await page.goto(`/5-letter-words/${navigation === "direct" ? "#ending-letters" : ""}`);
+    await expect.poll(() => held).toBe(true);
+    if (navigation === "click") await page.getByRole("navigation", { name: "Five-letter page sections", exact: true })
+      .getByRole("link", { name: "Ending letters ↓", exact: true }).click();
+    release();
+    await expect(page.locator(".result-title")).toHaveText("12,578 words found");
+    await expect(page.getByRole("heading", { name: "Ending letters", exact: true })).toBeInViewport();
+    await expect(page).toHaveURL(/#ending-letters$/);
+  } finally { release(); }
+});
+}
+
 test("five-letter navigation connects categories, collections, and the finder", async ({
   page,
 }) => {

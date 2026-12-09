@@ -8,5 +8,6 @@ test-results/
 playwright-report/
 public/dictionary/
 public/frequency/
+public/meanings/
 research/
 artifacts/

@@ -1,0 +1,24 @@
+{
+  "version": "oewn-2025",
+  "source_url": "https://en-word.net/downloads/english-wordnet-2025.xml.gz",
+  "source_sha256": "9ca6d1dcb75f822fdd66617f7d9da48142ace38dd544d6ad5e2feca1674ad3fe",
+  "dataset_sha256": "0d78d335230651251f37c426af02bc6c4e20e2f923671f79bb37319facb93679",
+  "json_sha256": "132d1f3c201abadccecb9ba9d1c1117b5511ad642c9c02b41b05919b55edfbf9",
+  "license": "CC-BY-4.0 with underlying WordNet notice",
+  "source_lexicon": {
+    "id": "oewn",
+    "label": "Open English Wordnet",
+    "language": "en",
+    "email": "english-wordnet@googlegroups.com",
+    "license": "https://creativecommons.org/licenses/by/4.0",
+    "version": "2025",
+    "url": "https://github.com/globalwordnet/english-wordnet"
+  },
+  "dictionary_version": "word-list-4.1.0",
+  "dictionary_count": 274137,
+  "count": 59202,
+  "senses": 109990,
+  "five_letter_count": 4001,
+  "five_letter_dictionary_count": 12578,
+  "adaptation": "Exact lowercase A–Z lemmas intersected with word-list 4.1.0; all supplied senses, definitions and examples retained. Relations, pronunciations, other spellings and inflected forms omitted. JSON serialization and prefix sharding added. No wording generated or stemmed."
+}
