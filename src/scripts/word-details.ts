@@ -131,10 +131,10 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
         }
         formBody.replaceChildren();
         formBody.className = "word-form-info";
-        formBody.append(make("h4", "Source-listed forms"), make("p", "Explore the listed headwords. Their meanings are labelled separately from this spelling.", "word-forms-note"));
+        formBody.append(make("h4", "Headword references"), make("p", `${value.toUpperCase()} is listed as a form of the dictionary entries below.`, "word-forms-note"));
         if (hasDirect === false) {
           const missing = body.querySelector(".meaning-unavailable");
-          if (missing) missing.textContent = "No separate definition is included for this spelling. Explore its source-listed headword below.";
+          if (missing) missing.textContent = `No separate definition is included for ${value.toUpperCase()} in this dictionary. See the headword references below.`;
         }
         for (const group of groups.values()) {
           const reference = document.createElement("details");
@@ -154,7 +154,11 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
               if (token !== revision || !dialog.open || !reference.isConnected) return;
               const allowed = meanings?.filter((m) => partOfSpeech[m.pos] === group.pos && group.ids.has(`${m.pos}:${m.id}`));
               if (!allowed?.length) throw new Error("Headword meanings unavailable.");
-              headword.replaceChildren(make("p", `Meanings of ${group.lemma.toUpperCase()}`, "headword-label"), meaningsList(allowed, "h5"));
+              headword.replaceChildren(
+                make("p", `Meanings of ${group.lemma.toUpperCase()}`, "headword-label"),
+                make("p", `These meanings describe ${group.lemma.toUpperCase()}. They may not all apply to ${value.toUpperCase()}.`, "headword-scope"),
+                meaningsList(allowed, "h5"),
+              );
               loaded = true;
             } catch {
               if (token !== revision || !dialog.open || !reference.isConnected) return;
