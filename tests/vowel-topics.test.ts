@@ -17,6 +17,7 @@ function independent(word: string, pattern = "", f: Filters = {}) {
   return (!pattern || [...pattern.toLowerCase()].every((letter, i) => letter === "?" || word[i] === letter)) &&
     (!f.starts || word.startsWith(f.starts.toLowerCase())) &&
     (!f.ends || word.endsWith(f.ends.toLowerCase())) &&
+    (!f.contains || [...f.contains.toLowerCase()].every((letter) => word.includes(letter))) &&
     (!f.excludes || ![...f.excludes.toLowerCase()].some((letter) => word.includes(letter))) &&
     (!f.excludeY || !word.includes("y")) &&
     (f.vowels === undefined || (f.vowelMode === "distinct" ? new Set(vowelLetters).size : vowelLetters.length) === f.vowels);
@@ -63,13 +64,27 @@ describe("vowel and middle-letter topics", () => {
       }
     });
   }
-  it("does not mistake other middle fragments for A/I third", () => {
+  it("does not mistake other middle fragments for A/I/O third", () => {
     expect(wordFinder(dictionary, "??I??").length).toBe(1022);
     expect(wordFinder(dictionary, "??A??").length).toBe(1219);
     expect(wordFinder(dictionary, "??I??")).not.toContain("width");
     expect(wordFinder(dictionary, "?IDT?")).toContain("width");
     expect(wordFinder(dictionary, "??A??")).not.toContain("carol");
     expect(wordFinder(dictionary, "?ARO?")).toContain("carol");
+    const middleO = wordFinder(dictionary, "??O??");
+    expect(middleO).toHaveLength(965);
+    expect(middleO).toContain("chord");
+    expect(middleO).not.toContain("worst");
+    expect(middleO).not.toContain("motif");
+    expect(wordFinder(dictionary, "?OTI?")).toContain("motif");
+    const withE = wordFinder(dictionary, "??O??", { contains: "E" });
+    expect(withE).toHaveLength(206);
+    expect(withE).toContain("epoch");
+    expect(withE).toContain("stone");
+    expect(wordFinder(dictionary, "?OO??")).toHaveLength(210);
+    expect(wordFinder(dictionary, "?OO??")).not.toContain("bloom");
+    expect(wordFinder(dictionary, "??OO?")).toHaveLength(81);
+    expect(wordFinder(dictionary, "??OO?")).not.toContain("boost");
   });
   it("retains the new options through local-progress encoding", () => {
     const state = { fields: { letters: "??I??", vowels: "0", vowelMode: "distinct", excludeY: true }, rounds: [] };

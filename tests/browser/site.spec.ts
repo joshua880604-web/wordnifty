@@ -38,6 +38,7 @@ const routes = [
   "/5-letter-words-with-no-vowels/",
   "/5-letter-words-with-a-in-the-middle/",
   "/5-letter-words-with-i-in-the-middle/",
+  "/5-letter-words-with-o-in-the-middle/",
   "/guides/",
   "/guides/how-to-unscramble-words/",
   "/guides/word-finder-patterns-and-filters/",
@@ -518,7 +519,7 @@ test("five-letter navigation connects categories, collections, and the finder", 
     name: "Five-letter word collections",
     exact: true,
   });
-  await expect(collections.getByRole("link")).toHaveCount(19);
+  await expect(collections.getByRole("link")).toHaveCount(20);
   const combinedPath = "/5-letter-words-starting-with-s-and-ending-with-e/";
   await expect(page.locator(`#first-and-last a[href="${combinedPath}"]`)).toHaveCount(1);
   await expect(page.locator(`#starting-letters a[href="${combinedPath}"]`)).toHaveCount(0);

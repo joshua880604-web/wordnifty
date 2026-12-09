@@ -33,6 +33,16 @@ export const fiveLetterTopics: readonly FiveLetterTopic[] = [
     searches: ["middle-i-ending-e", "middle-i-starting-s", "middle-i-only-vowel"],
   },
   {
+    slug: "5-letter-words-with-o-in-the-middle",
+    label: "O in the middle",
+    group: "positions",
+    pattern: "??O??",
+    filters: {},
+    examplePattern: "??O?E",
+    examples: ["ABOVE", "ALONE", "BROWN", "CHOSE", "STONE", "WHOLE"],
+    searches: ["middle-o-containing-e", "middle-o-pair-second", "middle-o-pair-third"],
+  },
+  {
     slug: "5-letter-words-with-most-vowels",
     label: "The most vowels",
     group: "vowels",

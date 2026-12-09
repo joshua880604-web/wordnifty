@@ -1,0 +1,71 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+const words = await fiveLetterWords("??O??");
+const questions = [
+  ["What are some five-letter words with O in the middle?", "ABOVE, ALONE, BROWN, CHOSE, STONE, and WHOLE have O in position three. The pattern ??O?? keeps two letters before the O and two after it."],
+  ["Does a five-letter word containing O always have O in the middle?", "No. HOUSE has O second and CAROL has O fourth. Neither meets ??O??. Enter a five-position pattern when the position is known; Contains letters O alone allows it anywhere."],
+  ["Can I require E as well as O in the middle?", "Yes. Choose O third, includes E, or keep ??O?? in the pattern and put E in Contains letters. E may be anywhere else: EPOCH has E first, while ABOVE and STONE have E last. If E must be last, use ??O?E or put E in Ends with."],
+  ["Where can OO appear while keeping O third?", "Use ?OO?? for O in positions two and three, as in BOOST, GOOSE, and TOOTH. Use ??OO? for positions three and four, as in BLOOM, FLOOD, and SPOON. Both patterns keep the third letter O; the examples let you choose which neighboring position is known."],
+  ["Does OTI in the middle mean O is the third letter?", "No. In the five-position pattern ?OTI?, O is second, T third, and I fourth. MOTIF fits that pattern but not ??O??. An inner OR pair is also ambiguous: WORST has O second, while CHORD has O third."],
+  ["Are these all official Wordle answers?", "No. Our general English dictionary includes regional spellings, inflections, and uncommon entries. Check your game’s accepted dictionary. Common first changes the order of matches but does not certify game acceptance."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words with O in the Middle — Third-Letter Finder | WordNifty"
+  description={`Browse ${words.length} five-letter words with O third. Add E anywhere, explore both middle OO positions, and narrow the complete word list using your other clues.`}
+  heading="5 Letter Words with O in the Middle"
+  introduction="ABOVE, BROWN, and STONE have O in the third position. Keep the default pattern ??O??, then add required letters or known positions to narrow the four letters around it."
+  pattern="??O??"
+  examples={["ABOVE", "ALONE", "BROWN", "CHOSE", "STONE", "WHOLE"]}
+  questions={questions}
+>
+  <h2>Keep O in the exact middle position</h2>
+  <p>
+    A five-letter word has two positions before its middle and two after it.
+    <strong>??O??</strong> fixes O third, as in BROWN and STONE. Each ? stands
+    for one unknown letter. Simply requiring O in Contains letters would
+    also allow O elsewhere, as in HOUSE or CAROL.
+  </p>
+  <h2>Add another letter without moving the middle O</h2>
+  <ul>
+    <li><strong>O third, includes E</strong> keeps ??O?? and allows E anywhere else. EPOCH has E first, while ABOVE and STONE have E last. If your clue specifies the ending, use <strong>??O?E</strong> instead.</li>
+    <li><strong>?OO??</strong> fixes O second and third. BOOST, GOOSE, and TOOTH fit. Choose OO in positions 2–3 to load this pattern.</li>
+    <li><strong>??OO?</strong> fixes O third and fourth. BLOOM, FLOOD, and SPOON fit. This puts the additional O on the other side of the middle.</li>
+  </ul>
+  <h2>Distinguish a middle letter from a middle fragment</h2>
+  <p>
+    <strong>?O???</strong> places O second, as in HOUSE.
+    <strong>???O?</strong> places it fourth, as in CAROL. Neither is a
+    substitute for ??O??. Likewise, <strong>?OTI?</strong> fits MOTIF but fixes
+    T in the middle rather than O.
+  </p>
+  <p>
+    If O is first, browse
+    <a href="/5-letter-words-starting-with-o/">five-letter words starting with O</a>.
+    That beginning is a separate condition from O third.
+  </p>
+  <p>
+    A clue about an inner OR pair needs another position clue. WORST has OR
+    in positions two and three; CHORD has it in positions three and four.
+    Only CHORD has O third. Edit all five pattern positions or use the
+    <a href="/word-finder/">Word Finder</a> for that different search.
+  </p>
+  <h2>Browse the complete dictionary set</h2>
+  <p>
+    The alphabetical list below contains all {words.length} matches in this
+    build of our <a href="/dictionary/">general English dictionary</a>.
+    Common first reorders the live results while preserving every match.
+    Uncommon entries and regional spellings are included; a result is not
+    a guarantee that your game accepts the word.
+  </p>
+  <p>
+    You can edit the pattern and save your clues on this page. Reset filters
+    restores ??O?? and clears the added conditions. Compare
+    <a href="/5-letter-words-with-a-in-the-middle/">A in the middle</a> or
+    <a href="/5-letter-words-with-i-in-the-middle/">I in the middle</a> for
+    another known central letter. For green, yellow, and gray feedback across
+    guesses, use the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a>.
+  </p>
+</FiveLetterCollection>

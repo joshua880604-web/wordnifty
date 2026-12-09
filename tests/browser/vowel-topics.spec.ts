@@ -11,6 +11,7 @@ function accepts(word: string, pattern = "", f: Filters = {}) {
   return (!pattern || [...pattern].every((letter, i) => letter === "?" || word[i] === letter.toUpperCase())) &&
     (!f.starts || word.startsWith(f.starts.toUpperCase())) &&
     (!f.ends || word.endsWith(f.ends.toUpperCase())) &&
+    (!f.contains || [...f.contains.toUpperCase()].every((letter) => word.includes(letter))) &&
     (!f.excludes || ![...f.excludes.toUpperCase()].some((letter) => word.includes(letter))) &&
     (!f.excludeY || !word.includes("Y")) &&
     (f.vowels === undefined || (f.vowelMode === "distinct" ? new Set(vowelLetters).size : vowelLetters.length) === f.vowels);
@@ -52,6 +53,7 @@ for (const topic of fiveLetterTopics) {
       await page.getByRole("button", { name: example.label, exact: true }).click();
       await expect(page.getByLabel("Your pattern", { exact: true })).toHaveValue(example.input ?? "");
       await expect(page.getByLabel("Exclude letters", { exact: true })).toHaveValue(example.filters.excludes ?? "");
+      await expect(page.getByLabel("Contains letters", { exact: true })).toHaveValue(example.filters.contains ?? "");
       await expect(page.getByLabel("Vowel count", { exact: true })).toHaveValue(example.filters.vowels === undefined ? "" : String(example.filters.vowels));
       await expect(page.getByLabel("Count vowels by", { exact: true })).toHaveValue(example.filters.vowelMode ?? "occurrences");
       if (example.filters.excludeY) await expect(page.getByLabel("Exclude Y", { exact: true })).toBeChecked();

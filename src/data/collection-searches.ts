@@ -11,6 +11,9 @@ export interface CollectionSearch {
 }
 
 export const collectionSearches: readonly CollectionSearch[] = [
+  { id: "middle-o-containing-e", tool: "word-finder", label: "O third, includes E", description: "Keep O in the middle and allow E in any other position.", input: "??O??", filters: { min: 5, max: 5, contains: "E" }, words: ["EPOCH", "ABOVE", "STONE"] },
+  { id: "middle-o-pair-second", tool: "word-finder", label: "OO in positions 2–3", description: "Add another O immediately before the middle O.", input: "?OO??", filters: { min: 5, max: 5 }, words: ["BOOST", "GOOSE", "TOOTH"] },
+  { id: "middle-o-pair-third", tool: "word-finder", label: "OO in positions 3–4", description: "Add another O immediately after the middle O.", input: "??OO?", filters: { min: 5, max: 5 }, words: ["BLOOM", "FLOOD", "SPOON"] },
   { id: "c-prefix-car", tool: "word-finder", label: "Starts with CAR", description: "Keep C, A and R together in the first three positions.", input: "CAR??", filters: { min: 5, max: 5, starts: "CAR" }, words: ["CARAT", "CARGO", "CAROL"] },
   { id: "c-prefix-clu", tool: "word-finder", label: "Starts with CLU", description: "Fix the opening and explore the seven dictionary matches.", input: "CLU??", filters: { min: 5, max: 5, starts: "CLU" }, words: ["CLUMP", "CLUNG", "CLUNK"] },
   { id: "c-containing-e", tool: "word-finder", label: "Starts C, includes E", description: "Allow E anywhere after the first C, including the ending.", filters: { min: 5, max: 5, starts: "C", contains: "E" }, words: ["CACHE", "CABLE", "CRANE"] },
