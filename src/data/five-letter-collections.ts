@@ -1,3 +1,5 @@
+import type { Filters } from "../lib/filters";
+
 export interface FiveLetterCollectionDefinition {
   slug: string;
   label: string;
@@ -8,6 +10,8 @@ export interface FiveLetterCollectionDefinition {
   searches?: readonly string[];
   groupBy?: "prefix" | "suffix";
   groupLength?: number;
+  filters?: Pick<Filters, "starts" | "ends">;
+  group?: "combinations";
 }
 
 export const fiveLetterCollections: readonly FiveLetterCollectionDefinition[] =
@@ -46,6 +50,16 @@ export const fiveLetterCollections: readonly FiveLetterCollectionDefinition[] =
       examplePattern: "S?A?E",
       examples: ["SCALE", "SHARE", "SMILE", "SPACE", "STONE", "SWEET"],
       searches: ["s-prefix-st", "s-prefix-sh", "s-ending-e"],
+    },
+    {
+      slug: "5-letter-words-starting-with-sh",
+      label: "Starting with SH",
+      field: "starts",
+      value: "SH",
+      examplePattern: "SH??E",
+      examples: ["SHADE", "SHAPE", "SHARE", "SHEEP", "SHIRT", "SHORE"],
+      searches: ["sh-ending-e", "sh-prefix-shi", "sh-prefix-she", "sh-prefix-sho"],
+      groupLength: 3,
     },
     {
       slug: "5-letter-words-starting-with-st",
@@ -104,7 +118,29 @@ export const fiveLetterCollections: readonly FiveLetterCollectionDefinition[] =
       groupBy: "suffix",
       groupLength: 2,
     },
+    {
+      slug: "5-letter-words-starting-with-s-and-ending-with-e",
+      label: "Starting S, ending E",
+      field: "starts",
+      value: "S",
+      filters: { ends: "E" },
+      group: "combinations",
+      examplePattern: "S?A?E",
+      examples: ["SCALE", "SHARE", "SMILE", "SPACE", "STONE", "SUITE"],
+      searches: ["sh-ending-e", "st-ending-e", "s-ending-ne", "s-ending-ue"],
+    },
   ];
+
+export function collectionFilters(collection: FiveLetterCollectionDefinition): Pick<Filters, "starts" | "ends"> {
+  return { ...collection.filters, [collection.field]: collection.value };
+}
+
+export function collectionNavigationLabel(collection: FiveLetterCollectionDefinition) {
+  const filters = collectionFilters(collection);
+  return filters.starts && filters.ends
+    ? `5 letter words starting with ${filters.starts} and ending in ${filters.ends}`
+    : `5 letter words ${collection.field === "starts" ? "starting with" : "ending in"} ${collection.value}`;
+}
 
 export const fiveLetterGroups = [
   {
@@ -119,5 +155,11 @@ export const fiveLetterGroups = [
     id: "ending-letters",
     heading: "Ending letters",
     description: "Choose a final letter or consecutive ending such as ER.",
+  },
+  {
+    field: "combinations",
+    id: "first-and-last",
+    heading: "First and last",
+    description: "Combine a known beginning with a known ending.",
   },
 ] as const;

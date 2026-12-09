@@ -2,6 +2,8 @@
 import {
   fiveLetterCollections,
   fiveLetterGroups,
+  collectionFilters,
+  collectionNavigationLabel,
 } from "../data/five-letter-collections";
 const currentPath = Astro.url.pathname;
 import { fiveLetterTopics } from "../data/five-letter-topics";
@@ -14,17 +16,19 @@ import { fiveLetterTopics } from "../data/five-letter-topics";
         <p>{group.heading}</p>
         <ul>
           {fiveLetterCollections
-            .filter((collection) => collection.field === group.field)
+            .filter((collection) => (collection.group ?? collection.field) === group.field)
             .map((collection) => (
               <li>
                 <a
                   href={`/${collection.slug}/`}
-                  aria-label={`5 letter words ${collection.field === "starts" ? "starting with" : "ending in"} ${collection.value}`}
+                  aria-label={collectionNavigationLabel(collection)}
                   aria-current={
                     currentPath === `/${collection.slug}/` ? "page" : undefined
                   }
                 >
-                  {collection.value}
+                  {collectionFilters(collection).starts && collectionFilters(collection).ends
+                    ? `${collectionFilters(collection).starts} → ${collectionFilters(collection).ends}`
+                    : collection.value}
                 </a>
               </li>
             ))}

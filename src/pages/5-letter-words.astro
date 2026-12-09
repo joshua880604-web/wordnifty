@@ -6,15 +6,14 @@ import FiveLetterNavigation from "../components/FiveLetterNavigation.astro";
 import {
   fiveLetterCollections,
   fiveLetterGroups,
+  collectionFilters,
 } from "../data/five-letter-collections";
 import { fiveLetterWords } from "../lib/five-letter-words.server";
 import { fiveLetterTopics } from "../data/five-letter-topics";
 const allWords = await fiveLetterWords();
 const collections = await Promise.all(
   fiveLetterCollections.map(async (collection) => {
-    const words = await fiveLetterWords("", {
-      [collection.field]: collection.value,
-    });
+    const words = await fiveLetterWords("", collectionFilters(collection));
     if (collection.examples.some((word) => !words.includes(word.toLowerCase())))
       throw new Error(`Invalid dictionary example in ${collection.slug}`);
     return { ...collection, words };
@@ -117,7 +116,7 @@ const questions = [
           <p>{group.description}</p>
           <div class="word-collection-grid">
             {collections
-              .filter((collection) => collection.field === group.field)
+              .filter((collection) => (collection.group ?? collection.field) === group.field)
               .map((collection) => (
                 <article class="word-collection-card">
                   <h4>

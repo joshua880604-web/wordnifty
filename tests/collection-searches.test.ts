@@ -4,7 +4,7 @@ import wordListPath from "word-list";
 import { Dictionary } from "../src/lib/dictionary";
 import { wordFinder } from "../src/lib/word-finder";
 import { collectionSearches } from "../src/data/collection-searches";
-import { fiveLetterCollections } from "../src/data/five-letter-collections";
+import { fiveLetterCollections, collectionFilters } from "../src/data/five-letter-collections";
 
 const words = [
   ...new Set(
@@ -21,14 +21,14 @@ describe("collection examples remain within the page's actual dictionary conditi
     (entry) => entry.searches?.length,
   )) {
     it(`${collection.slug}: complete default set and independently checked combination examples`, () => {
+      const defaults = collectionFilters(collection);
       const accept = (word: string) =>
-        collection.field === "starts"
-          ? word.startsWith(collection.value.toLowerCase())
-          : word.endsWith(collection.value.toLowerCase());
+        (!defaults.starts || word.startsWith(defaults.starts.toLowerCase())) &&
+        (!defaults.ends || word.endsWith(defaults.ends.toLowerCase()));
       const full = wordFinder(dictionary, "", {
         min: 5,
         max: 5,
-        [collection.field]: collection.value,
+        ...defaults,
       });
       expect(new Set(full)).toEqual(new Set(words.filter(accept)));
       for (const id of collection.searches!) {
@@ -81,6 +81,10 @@ describe("collection examples remain within the page's actual dictionary conditi
     expect(run("ee-ending-see")).toEqual(["besee", "fusee", "resee", "upsee"]);
     expect(run("ee-containing-r")).toContain("rupee");
     expect(run("ee-containing-r")).not.toContain("emcee");
+    expect(run("sh-ending-e")).toHaveLength(18);
+    expect(run("sh-ending-e")).toContain("shine");
+    expect(run("sh-ending-e")).not.toContain("shirt");
+    expect(run("s-ending-ue")).toEqual(["salue", "segue", "sprue"]);
     expect(
       wordFinder(dictionary, "", { min: 5, max: 5, ends: "E", contains: "EE" }),
     ).toContain("these");

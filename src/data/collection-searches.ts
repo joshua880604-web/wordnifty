@@ -11,6 +11,12 @@ export interface CollectionSearch {
 }
 
 export const collectionSearches: readonly CollectionSearch[] = [
+  { id: "sh-ending-e", tool: "word-finder", label: "SH first, E last", description: "Fix SH in the first two positions and E in the last.", input: "SH??E", filters: { min: 5, max: 5, starts: "SH", ends: "E" }, words: ["SHADE", "SHARE", "SHINE"] },
+  { id: "sh-prefix-shi", tool: "word-finder", label: "Starts with SHI", description: "Fix I third and leave the last two positions open.", filters: { min: 5, max: 5, starts: "SHI" }, words: ["SHIFT", "SHINE", "SHIRT"] },
+  { id: "sh-prefix-she", tool: "word-finder", label: "Starts with SHE", description: "Keep S, H and E together at the beginning.", filters: { min: 5, max: 5, starts: "SHE" }, words: ["SHEEP", "SHEET", "SHELL"] },
+  { id: "sh-prefix-sho", tool: "word-finder", label: "Starts with SHO", description: "Fix O third, then add any other clues.", filters: { min: 5, max: 5, starts: "SHO" }, words: ["SHOCK", "SHORE", "SHORT"] },
+  { id: "s-ending-ne", tool: "word-finder", label: "S first, NE last", description: "Keep S first and N immediately before the final E.", input: "S??NE", filters: { min: 5, max: 5, starts: "S", ends: "NE" }, words: ["SCENE", "SHINE", "STONE"] },
+  { id: "s-ending-ue", tool: "word-finder", label: "S first, UE last", description: "Three dictionary matches, including uncommon entries.", input: "S??UE", filters: { min: 5, max: 5, starts: "S", ends: "UE" }, words: ["SALUE", "SEGUE", "SPRUE"] },
   { id: "ee-containing-r", tool: "word-finder", label: "Ends EE, includes R", description: "Keep EE at the end and allow R anywhere before it.", filters: { min: 5, max: 5, ends: "EE", contains: "R" }, words: ["PUREE", "RUPEE", "THREE"] },
   { id: "ee-ending-see", tool: "word-finder", label: "Ends in SEE", description: "Fix the last three letters. These four dictionary matches are uncommon.", input: "??SEE", filters: { min: 5, max: 5, ends: "SEE" }, words: ["BESEE", "FUSEE", "RESEE"] },
   { id: "st-prefix-sta", tool: "word-finder", label: "Starts with STA", description: "Fix A in the third position after ST.", filters: { min: 5, max: 5, starts: "STA" }, words: ["STACK", "STAGE", "START"] },

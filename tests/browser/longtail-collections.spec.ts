@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import wordListPath from "word-list";
 import { collectionSearches } from "../../src/data/collection-searches";
-import { fiveLetterCollections } from "../../src/data/five-letter-collections";
+import { fiveLetterCollections, collectionFilters, collectionNavigationLabel } from "../../src/data/five-letter-collections";
 
 const sourceWords = [
   ...new Set(
@@ -13,15 +13,17 @@ const sourceWords = [
   ),
 ].sort();
 const counts: Record<string, number> = {
-  "starts:O": 260,
-  "starts:E": 289,
-  "starts:S": 1529,
-  "starts:ST": 182,
-  "ends:E": 1485,
-  "ends:EE": 56,
-  "ends:ER": 432,
-  "ends:ET": 87,
-  "ends:Y": 1252,
+  "5-letter-words-starting-with-o": 260,
+  "5-letter-words-starting-with-e": 289,
+  "5-letter-words-starting-with-s": 1529,
+  "5-letter-words-starting-with-sh": 144,
+  "5-letter-words-starting-with-st": 182,
+  "5-letter-words-ending-in-e": 1485,
+  "5-letter-words-ending-in-ee": 56,
+  "5-letter-words-ending-in-er": 432,
+  "5-letter-words-ending-in-et": 87,
+  "5-letter-words-ending-in-y": 1252,
+  "5-letter-words-starting-with-s-and-ending-with-e": 196,
 };
 const collections = fiveLetterCollections.filter(
   (entry) => entry.searches?.length,
@@ -34,17 +36,17 @@ test.beforeEach(async ({ context }) => {
 });
 
 for (const collection of collections) {
-  const count = counts[`${collection.field}:${collection.value}`];
-  test(`${collection.field} ${collection.value}: full static word list works without JavaScript`, async ({
+  const count = counts[collection.slug];
+  const defaults = collectionFilters(collection);
+  test(`${collection.slug}: full static word list works without JavaScript`, async ({
     browser,
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto(`http://127.0.0.1:4321/${collection.slug}/`);
     const accepts = (word: string) =>
-      collection.field === "starts"
-        ? word.startsWith(collection.value)
-        : word.endsWith(collection.value);
+      (!defaults.starts || word.startsWith(defaults.starts)) &&
+      (!defaults.ends || word.endsWith(defaults.ends));
     const actual = await page.locator(".static-word-list li").allTextContents();
     expect(actual.length).toBe(count);
     expect(new Set(actual).size).toBe(actual.length);
@@ -62,7 +64,7 @@ for (const collection of collections) {
       } else {
         const prefix = label.match(/^Starts with ([A-Z]+)/)![1];
         expect(values.every((word) => word.startsWith(prefix))).toBe(true);
-        if (collection.value === "ST") expect(prefix.length).toBe(3);
+        if (["ST", "SH"].includes(collection.value)) expect(prefix.length).toBe(3);
       }
     }
     await page.locator(".dictionary-group summary").first().click();
@@ -70,7 +72,7 @@ for (const collection of collections) {
     await context.close();
   });
 
-  test(`${collection.field} ${collection.value}: examples replace stale clues and reset restores the page`, async ({
+  test(`${collection.slug}: examples replace stale clues and reset restores the page`, async ({
     page,
   }) => {
     await page.goto(`/${collection.slug}/`);
@@ -135,12 +137,8 @@ for (const collection of collections) {
     await page
       .getByRole("button", { name: "Reset filters", exact: true })
       .click();
-    await expect(
-      page.getByLabel(
-        collection.field === "starts" ? "Starts with" : "Ends with",
-        { exact: true },
-      ),
-    ).toHaveValue(collection.value);
+    await expect(page.getByLabel("Starts with", { exact: true })).toHaveValue(defaults.starts ?? "");
+    await expect(page.getByLabel("Ends with", { exact: true })).toHaveValue(defaults.ends ?? "");
     await expect(page.locator(".result-title")).toHaveText(
       `${count.toLocaleString("en")} words found`,
     );
@@ -163,7 +161,7 @@ test("new collections connect through hub navigation and remain usable on mobile
         exact: true,
       })
       .getByRole("link", {
-        name: `5 letter words ${collection.field === "starts" ? "starting with" : "ending in"} ${collection.value}`,
+        name: collectionNavigationLabel(collection),
         exact: true,
       })
       .click();

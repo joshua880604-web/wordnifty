@@ -21,6 +21,8 @@ const routes = [
   "/5-letter-words/",
   "/5-letter-words-starting-with-a/",
   "/5-letter-words-starting-with-s/",
+  "/5-letter-words-starting-with-sh/",
+  "/5-letter-words-starting-with-s-and-ending-with-e/",
   "/5-letter-words-starting-with-st/",
   "/5-letter-words-starting-with-o/",
   "/5-letter-words-starting-with-e/",
@@ -513,7 +515,13 @@ test("five-letter navigation connects categories, collections, and the finder", 
     name: "Five-letter word collections",
     exact: true,
   });
-  await expect(collections.getByRole("link")).toHaveCount(14);
+  await expect(collections.getByRole("link")).toHaveCount(16);
+  const combinedPath = "/5-letter-words-starting-with-s-and-ending-with-e/";
+  await expect(page.locator(`#first-and-last a[href="${combinedPath}"]`)).toHaveCount(1);
+  await expect(page.locator(`#starting-letters a[href="${combinedPath}"]`)).toHaveCount(0);
+  await expect(
+    page.locator(".word-collection-card").filter({ has: page.locator(`a[href="${combinedPath}"]`) }),
+  ).toContainText("196 matches");
   await collections
     .getByRole("link", { name: "5 letter words ending in ER", exact: true })
     .click();

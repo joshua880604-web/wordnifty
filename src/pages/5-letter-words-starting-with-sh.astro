@@ -1,0 +1,54 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What are some five-letter words starting with SH?", "SHADE, SHAPE, SHARE, SHEEP, SHIRT, and SHORE begin with S followed by H. Browse the complete list or add more clues to narrow the matches."],
+  ["How do I use a clue written as sh--e?", "Use SH??E as the five-position pattern: S first, H second, E last, and two unknown letters between them. SHADE, SHARE, and SHINE fit. Each question mark stands for one unknown letter."],
+  ["Can I find words starting with SHI, SHE, or SHO?", "Yes. Choose an example or enter the longer beginning in Starts with. SHI includes SHIFT, SHINE, and SHIRT; SHE includes SHEEP, SHEET, and SHELL; SHO includes SHOCK, SHORE, and SHORT. Word length stays at five."],
+  ["Is SH at the beginning the same as SH anywhere?", "No. Starts with SH fixes the first two positions. FISHY has adjacent SH elsewhere, while SOUTH contains S and H separately. Neither begins with SH. Use Word Finder for those other positions or for an SH ending."],
+  ["Can I filter this list to nouns or adjectives?", "This finder filters spelling and letter positions, rather than part of speech. A matching word is not classified here as a noun, adjective, or another grammatical category."],
+  ["Are these official game words?", "No. The list uses a general English dictionary that includes regional spellings, inflections, and uncommon entries. Check your game’s accepted dictionary. Common first changes result order but does not certify game acceptance."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with SH — Word List & Finder | WordNifty"
+  description="Find five-letter words starting with SH, such as SHADE, SHARE, and SHIRT. Browse the complete list, try SHI or SHO, and combine known positions and endings."
+  heading="5 Letter Words Starting with SH"
+  introduction="Keep S first and H second, then work on the remaining three letters. Start with words such as SHADE, SHARE, and SHIRT, or use your next clue to narrow the list."
+  starts="SH"
+  examples={["SHADE", "SHAPE", "SHARE", "SHEEP", "SHIRT", "SHORE"]}
+  questions={questions}
+>
+  <h2>Turn a partial clue into a pattern</h2>
+  <p>
+    SH is already filled in under Starts with. Leave the pattern blank to keep
+    all matches, or use <strong>SH???</strong> to show the same opening in five
+    positions. A clue written as <strong>sh--e</strong> becomes
+    <strong>SH??E</strong> here: each ? represents one unknown letter.
+  </p>
+  <ul>
+    <li><strong>SH??E</strong> fixes E last. SHADE, SHARE, and SHINE fit. Choose SH first, E last above, then edit either unknown position.</li>
+    <li><strong>SHI??</strong> fixes I third. SHIFT, SHINE, and SHIRT fit; the last two letters remain open.</li>
+    <li><strong>SHE??</strong> fixes E third. SHEEP, SHEET, and SHELL fit. This is different from E in the last position.</li>
+    <li><strong>SHO??</strong> fixes O third. SHOCK, SHORE, and SHORT fit. Add an ending or exclusions when another letter is known.</li>
+  </ul>
+  <p>
+    The full alphabetical list below is grouped by the first three letters,
+    including SHA, SHE, SHI, and SHO. Other groups contain less familiar or
+    regional entries; a spelling match does not establish acceptance by your game.
+  </p>
+  <h2>A beginning, a letter pair, and an ending are different clues</h2>
+  <p>
+    Contains sequence SH keeps the pair together but can put it elsewhere,
+    as in FISHY. Contains letters SH allows S and H separately, as in SOUTH.
+    For those conditions, other word lengths, or an SH ending, use the
+    <a href="/word-finder/">Word Finder</a>.
+  </p>
+  <p>
+    If only S is known, browse
+    <a href="/5-letter-words-starting-with-s/">five-letter words starting with S</a>.
+    If E is last and you want to explore other S beginnings, use the
+    <a href="/5-letter-words-starting-with-s-and-ending-with-e/">S first, E last collection</a>.
+    Reset filters on this page returns to five letters and the SH beginning.
+  </p>
+</FiveLetterCollection>

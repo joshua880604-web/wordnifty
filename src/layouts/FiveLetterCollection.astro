@@ -104,6 +104,8 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
         <p>
           {topic?.group === "vowels"
             ? "The vowel count is already filled in. Change the counting rule or add known positions and letters. Reset filters returns to this page’s starting count."
+            : starts && ends
+              ? "The beginning and ending are already filled in. Add known positions, required letters, or exclusions. Reset filters restores both ends."
             : pattern
               ? "The middle letter is already in the pattern. Keep five positions and use ? for each unknown. Add other clues, or reset to the original pattern."
               : "The starting or ending letter is already filled in. Add known positions, required letters, or exclusions. All conditions apply together."}
