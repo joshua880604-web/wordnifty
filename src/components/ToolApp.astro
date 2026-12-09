@@ -443,6 +443,13 @@ const example =
         <div class="recovery-actions" role="group" aria-label="Adjust search conditions" />
       </aside>
     )}
+    {(unscrambler || anagram) && (
+      <aside class="letter-recovery finder-recovery" hidden aria-label="Letter search suggestions">
+        <h3>Try one change</h3>
+        <p class="letter-diagnosis finder-diagnosis" />
+        <div class="letter-recovery-actions recovery-actions" role="group" aria-label="Adjust letter search" />
+      </aside>
+    )}
     <div class="word-results" role="group" aria-label="Matching words"></div>
     <button class="button secondary more-results" type="button" hidden
       >Show more words</button

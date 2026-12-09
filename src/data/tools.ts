@@ -27,6 +27,10 @@ export const tools = [
         "Yes. For example, BOOK can make BOOK and BOO, but cannot make a word that needs two Ks.",
       ],
       [
+        "Why are there no matching words?",
+        "Check the word lengths, required and excluded letters, and Use all tiles. Each blank supplies one missing letter copy. When no match is found, the tool explains common conflicts and offers changes to one condition at a time. Other conditions stay in place, and some words may still be absent from this dictionary.",
+      ],
+      [
         "Are these tournament words?",
         "The shared dictionary covers a broad range of English words and spelling variants. Acceptance varies by game, so check your game’s rules.",
       ],
@@ -58,6 +62,10 @@ export const tools = [
       [
         "Why does my original word appear?",
         "A word has the same letter signature as itself, so it is included if it is in the dictionary.",
+      ],
+      [
+        "Can I use blank tiles or find shorter words?",
+        "Anagram Solver uses every known letter. Use Word Unscrambler for blanks or shorter words made from part of your rack. When an anagram search has no result, the recovery link carries your letters to that tool so you can try a broader search.",
       ],
       [
         "Can I find multi-word anagrams?",

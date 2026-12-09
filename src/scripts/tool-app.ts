@@ -13,6 +13,7 @@ import { PROGRESS_FIELDS, type ToolProgress } from "../lib/progress";
 import { countVowels } from "../lib/vowels";
 import { createWordDetails } from "./word-details";
 import { inspectHelperClues } from "../lib/helper-clues";
+import { rackRecovery, anagramRecovery } from "../lib/letter-recovery";
 
 const app = document.querySelector<HTMLElement>(".tool-app");
 if (app) {
@@ -40,7 +41,8 @@ if (app) {
   let resultRack = "";
   let resultVowelCounts = false;
   const frequencyNote = root.querySelector<HTMLElement>(".frequency-note")!;
-  const recovery = root.querySelector<HTMLElement>(".finder-recovery");
+  const recovery = root.querySelector<HTMLElement>(".finder-recovery:not(.letter-recovery)");
+  const letterRecovery = root.querySelector<HTMLElement>(".letter-recovery");
   const pairNote = root.querySelector<HTMLElement>(".anagram-result-note");
   const suggestions = createGuessSuggestions(
     root,
@@ -76,7 +78,7 @@ if (app) {
   }
   form.addEventListener("input", detachLinkedInput);
 
-  function readAnagramSettings() {
+  function readAnagramSettings(): { mode: "single" | "two"; options: TwoWordOptions } | undefined {
     if (tool !== "anagram-solver") return undefined;
     const data = new FormData(form);
     const mode = data.get("anagramMode") === "two" ? "two" : "single";
@@ -193,7 +195,7 @@ if (app) {
   }
 
   function showFinderRecovery() {
-    if (!recovery) return;
+    if (tool !== "word-finder" || !recovery) return;
     recovery.hidden = false;
     recovery.querySelector(".finder-diagnosis")!.textContent = finderView
       ?.conflicts.length
@@ -255,6 +257,47 @@ if (app) {
     });
     for (const field of fields.slice(0, 3))
       action(labels[field], () => adjustFinder(field));
+  }
+
+  function showLetterRecovery(validationError = false) {
+    if (!letterRecovery) return;
+    const settings = readAnagramSettings();
+    const view = tool === "word-unscrambler" ? rackRecovery(input.value, readFilters())
+      : anagramRecovery(input.value, settings!.mode, settings!.options);
+    // A dictionary download failure is not a missing match or a bad condition.
+    if (validationError && !view.invalidInput) return;
+    letterRecovery.hidden = false;
+    letterRecovery.querySelector(".letter-diagnosis")!.textContent = view.message;
+    const actions = letterRecovery.querySelector(".letter-recovery-actions")!;
+    actions.replaceChildren();
+    for (const action of view.actions) {
+      const control = form.elements.namedItem(action.field);
+      if (!(control instanceof HTMLInputElement)) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "recovery-button";
+      button.textContent = action.label;
+      button.addEventListener("click", () => {
+        if (action.value !== undefined) {
+          detachLinkedInput();
+          if (control.type === "checkbox") control.checked = action.value !== false;
+          else control.value = String(action.value);
+          search();
+        }
+        const group = control.closest("details");
+        if (group) group.open = true;
+        control.focus();
+        if (control.type === "text") control.select();
+      });
+      actions.append(button);
+    }
+    if (view.handoff) {
+      const link = document.createElement("a");
+      link.className = "recovery-button";
+      link.href = view.handoff.href;
+      link.textContent = view.handoff.label;
+      actions.append(link);
+    }
   }
 
   function renderWords() {
@@ -331,6 +374,7 @@ if (app) {
     root.dispatchEvent(new Event("wordnifty:tool-state-change"));
     suggestions?.hide();
     if (recovery) recovery.hidden = true;
+    if (letterRecovery) letterRecovery.hidden = true;
     if (pairNote) pairNote.hidden = true;
     lastSearchSignature = "";
     request++;
@@ -346,6 +390,7 @@ if (app) {
   }
   function search(compareNext = false, trackCompleted = true) {
     root.dispatchEvent(new Event("wordnifty:tool-state-change"));
+    if (letterRecovery) letterRecovery.hidden = true;
     progress?.record();
     const filters = readFilters();
     const anagramSettings = readAnagramSettings();
@@ -389,6 +434,7 @@ if (app) {
           (!finderView || finderView.conflicts.length)
         )
           showFinderRecovery();
+        showLetterRecovery(true);
         return;
       }
       words = event.data.words;
@@ -436,6 +482,7 @@ if (app) {
       root.dispatchEvent(new Event("wordnifty:tool-state-change"));
       suggestions?.render(words, rounds, event.data.guessAnalysis);
       if (!words.length) showFinderRecovery();
+      if (!words.length) showLetterRecovery();
     };
     worker.onerror = () => {
       clearResults(

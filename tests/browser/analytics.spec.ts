@@ -293,6 +293,26 @@ test("reviewing color conflicts adds no search or copy events and keeps feedback
   expect(JSON.stringify(before)).not.toMatch(/ALLEE|ARISE|APPLE|feedback|conflict|yellow|green/);
 });
 
+test("letter recovery counts only a completed changed search and never sends rack or conditions", async ({ page }) => {
+  await page.goto("/word-unscrambler/");
+  await page.getByRole("button", { name: "Allow analytics", exact: true }).click();
+  await page.getByLabel("Your letters", { exact: true }).fill("TAC");
+  await page.locator(".filters > summary").click();
+  await page.getByLabel("Starts with", { exact: true }).fill("ZZ");
+  await page.getByRole("button", { name: "Find words", exact: true }).click();
+  await expect(page.locator(".result-title")).toHaveText("0 words found");
+  expect(await events(page, "tool_search")).toHaveLength(1);
+  const before = await commands(page);
+  await page.getByRole("button", { name: "Edit tiles", exact: true }).click();
+  expect(await commands(page)).toEqual(before);
+  await page.getByRole("button", { name: "Remove starting letters", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Copy CAT", exact: true })).toBeVisible();
+  expect(await events(page, "tool_search")).toHaveLength(2);
+  expect(await events(page, "tool_no_results")).toHaveLength(1);
+  expect(await events(page, "tool_copy")).toHaveLength(0);
+  expect(JSON.stringify(await commands(page))).not.toMatch(/TAC|CAT|ZZ|missing copies|starts|rack/);
+});
+
 test("stored consent loads once and withdrawing removes analytics cookies and requests", async ({
   page,
   context,
