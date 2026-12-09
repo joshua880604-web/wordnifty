@@ -11,6 +11,15 @@ export interface CollectionSearch {
 }
 
 export const collectionSearches: readonly CollectionSearch[] = [
+  { id: "c-prefix-car", tool: "word-finder", label: "Starts with CAR", description: "Keep C, A and R together in the first three positions.", input: "CAR??", filters: { min: 5, max: 5, starts: "CAR" }, words: ["CARAT", "CARGO", "CAROL"] },
+  { id: "c-prefix-clu", tool: "word-finder", label: "Starts with CLU", description: "Fix the opening and explore the seven dictionary matches.", input: "CLU??", filters: { min: 5, max: 5, starts: "CLU" }, words: ["CLUMP", "CLUNG", "CLUNK"] },
+  { id: "c-containing-e", tool: "word-finder", label: "Starts C, includes E", description: "Allow E anywhere after the first C, including the ending.", filters: { min: 5, max: 5, starts: "C", contains: "E" }, words: ["CACHE", "CABLE", "CRANE"] },
+  { id: "t-ending-at", tool: "word-finder", label: "Ends in AT", description: "Fix A fourth and T fifth, leaving the first three positions open.", input: "???AT", filters: { min: 5, max: 5, ends: "AT" }, words: ["BLEAT", "FLOAT", "GREAT"] },
+  { id: "t-ending-rt", tool: "word-finder", label: "Ends in RT", description: "Keep R immediately before the final T.", input: "???RT", filters: { min: 5, max: 5, ends: "RT" }, words: ["ALERT", "SHORT", "SPORT"] },
+  { id: "t-starting-a", tool: "word-finder", label: "A first, T last", description: "Combine a known beginning and ending; leave three positions open.", input: "A???T", filters: { min: 5, max: 5, starts: "A", ends: "T" }, words: ["ABOUT", "ADAPT", "ALERT"] },
+  { id: "le-ending-ale", tool: "word-finder", label: "Ends in ALE", description: "Fix A third, L fourth and E fifth.", input: "??ALE", filters: { min: 5, max: 5, ends: "ALE" }, words: ["SCALE", "SHALE", "STALE"] },
+  { id: "le-second-a", tool: "word-finder", label: "A second, LE last", description: "Keep A in position two rather than at the beginning.", input: "?A?LE", filters: { min: 5, max: 5, ends: "LE" }, words: ["CABLE", "FABLE", "TABLE"] },
+  { id: "le-starting-a", tool: "word-finder", label: "A first, LE last", description: "Fix the first and final two letters, leaving two unknowns.", input: "A??LE", filters: { min: 5, max: 5, starts: "A", ends: "LE" }, words: ["AGILE", "AMBLE", "APPLE"] },
   { id: "sh-ending-e", tool: "word-finder", label: "SH first, E last", description: "Fix SH in the first two positions and E in the last.", input: "SH??E", filters: { min: 5, max: 5, starts: "SH", ends: "E" }, words: ["SHADE", "SHARE", "SHINE"] },
   { id: "sh-prefix-shi", tool: "word-finder", label: "Starts with SHI", description: "Fix I third and leave the last two positions open.", filters: { min: 5, max: 5, starts: "SHI" }, words: ["SHIFT", "SHINE", "SHIRT"] },
   { id: "sh-prefix-she", tool: "word-finder", label: "Starts with SHE", description: "Keep S, H and E together at the beginning.", filters: { min: 5, max: 5, starts: "SHE" }, words: ["SHEEP", "SHEET", "SHELL"] },

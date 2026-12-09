@@ -1,0 +1,47 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What word starts with C and has five letters?", "CABLE, CACHE, CARAT, CHARM, CLUMP, and CRANE are examples. Every word in the complete list has five letters and C in the first position. Add other known letters or an ending to narrow your choices."],
+  ["How can I find words starting with CAR or CLU?", "Choose Starts with CAR or Starts with CLU above, or enter the longer opening in Starts with. CARAT, CARGO, and CAROL start with CAR. CLUMP, CLUNG, and CLUNK start with CLU. Each example keeps the word length at five."],
+  ["Can I require E as well as the first C?", "Yes. Keep C in Starts with and enter E in Contains letters. E can be anywhere after the opening C: CHEST has E third, while CRANE ends in E. If E must be last, enter it in Ends with instead."],
+  ["Does containing C mean the word starts with C?", "No. CABLE starts with C, while ACTOR contains C second. A pattern such as ??C?? puts C third. Use Word Finder for those other positions rather than changing the meaning of the C-starting list."],
+  ["Can I limit the results to a topic such as trees?", "The finder filters spelling and letter positions, rather than meaning. It does not classify these results as trees, animals, nouns, or other semantic groups. Check a word’s meaning separately when your puzzle requires a category."],
+  ["Are all listed words official Wordle answers?", "No. Our general English dictionary includes regional spellings, inflections, and uncommon words. Check the dictionary accepted by your game. Common first changes the order of results but does not certify game acceptance."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with C — Word List & Finder | WordNifty"
+  description="Find five-letter words starting with C. Explore CAR and CLU prefixes, require extra letters, and narrow the complete list using your puzzle clues."
+  heading="5 Letter Words Starting with C"
+  introduction="Keep C in the first position and work on the four letters that follow. Start with CABLE, CHARM, or CRANE, then add a longer opening, an ending, or letters you have ruled out."
+  starts="C"
+  examples={["CABLE", "CACHE", "CARAT", "CHARM", "CLUMP", "CRANE"]}
+  questions={questions}
+>
+  <h2>Work from the opening C to your next clue</h2>
+  <p>
+    C is already entered in Starts with. The equivalent five-position pattern
+    is <strong>C????</strong>. Leave the pattern blank to browse the whole set,
+    or use ? for each unknown position when some other letters are known.
+  </p>
+  <ul>
+    <li><strong>CAR??</strong> keeps A second and R third. CARAT, CARGO, and CAROL fit. Choose Starts with CAR above to load this opening.</li>
+    <li><strong>CLU??</strong> fixes L second and U third. The seven dictionary matches include CLUMP, CLUNG, and CLUNK; you can still add an ending or exclusions.</li>
+    <li><strong>Starts C, includes E</strong> allows E in any later position. CHEST and CRANE fit even though their Es are in different places.</li>
+  </ul>
+  <p>
+    The complete list is grouped by the first two letters, including CA, CH,
+    CL, and CR. A longer beginning reduces that set. Reset filters returns to
+    the original five-letter length and first C.
+  </p>
+  <h2>A starting letter and a letter elsewhere are different clues</h2>
+  <p>
+    ACTOR contains C but does not start with it. Use the
+    <a href="/word-finder/">Word Finder</a> when C is elsewhere or when your
+    puzzle uses a different word length. If the last letter is known instead,
+    browse <a href="/5-letter-words-ending-in-e/">words ending in E</a> or
+    <a href="/5-letter-words-ending-in-t/">words ending in T</a>, then add C
+    under Starts with to combine the clues.
+  </p>
+</FiveLetterCollection>

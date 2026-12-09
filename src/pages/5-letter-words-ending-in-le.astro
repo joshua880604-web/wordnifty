@@ -1,0 +1,47 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What are some five-letter words ending in LE?", "AGILE, AMPLE, APPLE, CABLE, SMILE, and TABLE have L fourth and E fifth. The complete list includes every matching entry in our general English dictionary."],
+  ["Do L E and LE mean the same ending?", "Yes, when the clue specifies the final two letters. Enter LE without spaces in Ends with, or use ???LE as the five-position pattern. A clue that only says the word contains L and E does not fix their positions."],
+  ["How do I require A in the second position?", "Use ?A?LE as the pattern. CABLE, FABLE, and TABLE fit. A is second, L fourth, and E fifth; the first and third positions remain unknown. This is different from requiring A first."],
+  ["Which words start with A and end in LE?", "AGILE, AMBLE, and APPLE fit. Choose A first, LE last or use A??LE with A in Starts with and LE in Ends with. Only the second and third letters remain unknown."],
+  ["Does an ALE or LEAT ending belong in this list?", "ALE ends in LE, so SCALE, SHALE, and STALE belong here. LEAT ends in AT, and LET ends in ET; neither ending satisfies final LE. Keeping the last two positions fixed avoids mixing these different clues."],
+  ["Are these all official game words?", "No. Our general English dictionary includes regional spellings, inflections, and uncommon entries. Check your game’s accepted dictionary. Common first changes result order without certifying that a game accepts a word."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Ending in LE — Word List & Finder | WordNifty"
+  description="Find five-letter words ending in LE. Explore ALE endings, put A first or second, and use known letters to narrow the complete list of matching words."
+  heading="5 Letter Words Ending in LE"
+  introduction="Keep L fourth and E fifth, then work on the three letters before them. Start with AGILE, APPLE, or TABLE and add the positions or letters your puzzle has already revealed."
+  ends="LE"
+  examples={["AGILE", "AMPLE", "APPLE", "CABLE", "SMILE", "TABLE"]}
+  questions={questions}
+>
+  <h2>Place the next known letter around the LE ending</h2>
+  <p>
+    LE is already entered in Ends with. The equivalent pattern is
+    <strong>???LE</strong>: three unknown letters followed by L and E.
+    A clue written with spaces as “L E” still describes those two consecutive
+    final positions. Enter LE without spaces in the ending field.
+  </p>
+  <ul>
+    <li><strong>??ALE</strong> puts A third as well as LE last. SCALE, SHALE, and STALE fit. Choose Ends in ALE to load this longer ending.</li>
+    <li><strong>?A?LE</strong> fixes A second. CABLE, FABLE, and TABLE fit, while the first and third letters remain open.</li>
+    <li><strong>A??LE</strong> fixes A first instead. AGILE, AMBLE, and APPLE fit; this is a different clue from A in the second position.</li>
+  </ul>
+  <h2>Keep LE at the end rather than anywhere in the word</h2>
+  <p>
+    BLEAT has consecutive LE inside the word, but its final letters are AT.
+    It does not belong in the LE-ending set. Contains letters LE also allows
+    the two letters separately, as in LEARN. For those other positions or
+    word lengths, use the <a href="/word-finder/">Word Finder</a>.
+  </p>
+  <p>
+    Every LE-ending word also ends in E. To relax the known L, browse
+    <a href="/5-letter-words-ending-in-e/">five-letter words ending in E</a>.
+    Here, Reset filters restores both final letters and the five-letter length;
+    the full alphabetical list always shows that complete LE set.
+  </p>
+</FiveLetterCollection>

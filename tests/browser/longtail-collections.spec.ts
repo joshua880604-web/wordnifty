@@ -13,6 +13,7 @@ const sourceWords = [
   ),
 ].sort();
 const counts: Record<string, number> = {
+  "5-letter-words-starting-with-c": 898,
   "5-letter-words-starting-with-o": 260,
   "5-letter-words-starting-with-e": 289,
   "5-letter-words-starting-with-s": 1529,
@@ -22,6 +23,8 @@ const counts: Record<string, number> = {
   "5-letter-words-ending-in-ee": 56,
   "5-letter-words-ending-in-er": 432,
   "5-letter-words-ending-in-et": 87,
+  "5-letter-words-ending-in-le": 147,
+  "5-letter-words-ending-in-t": 715,
   "5-letter-words-ending-in-y": 1252,
   "5-letter-words-starting-with-s-and-ending-with-e": 196,
 };
@@ -58,7 +61,7 @@ for (const collection of collections) {
       const label = await group.locator("summary").innerText();
       const values = await group.locator("li").allTextContents();
       expect(values).toEqual([...values].sort());
-      if (collection.value === "Y") {
+      if (collection.groupBy === "suffix") {
         const suffix = label.match(/Ends in ([A-Z]{2})/)![1];
         expect(values.every((word) => word.endsWith(suffix))).toBe(true);
       } else {

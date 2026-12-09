@@ -1,0 +1,48 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What are some five-letter words ending in T?", "ABOUT, ADAPT, ALERT, BEAST, CRAFT, and TRUST all have T in the fifth position. Browse the complete list or add other letters to narrow the matches."],
+  ["How can I find words ending in AT or RT?", "Choose Ends in AT or Ends in RT above, or enter that consecutive ending in Ends with. BLEAT, FLOAT, and GREAT end in AT. ALERT, SHORT, and SPORT end in RT. All results stay at five letters."],
+  ["Which words start with A and end in T?", "ABOUT, ADAPT, and ALERT fit. Use A???T as the pattern, or combine A in Starts with and T in Ends with. The three positions between them remain unknown."],
+  ["Is ending in T the same as containing T or starting with T?", "No. T at the end means position five. TABLE starts with T but ends in E, and TI at the end puts T fourth rather than fifth. Use Word Finder for those different positions."],
+  ["What if T appears twice?", "A final T does not rule out another T. TRUST starts and ends with T. Add T under Starts with to require both ends; use Contains letters TT to require at least two Ts without fixing the other one’s position."],
+  ["Does every word here work in my game?", "Not necessarily. Our general English dictionary includes regional spellings, inflections, and uncommon entries. Check your game’s accepted dictionary. Common first changes the order, not the set of accepted game words."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Ending in T — Word List & Finder | WordNifty"
+  description="Find five-letter words ending in T. Explore AT and RT endings, combine A first with T last, and filter the complete word list using your other clues."
+  heading="5 Letter Words Ending in T"
+  introduction="T is fixed in the final position. Browse words such as ABOUT, ALERT, and CRAFT, then narrow the remaining four letters with a longer ending, a known beginning, or exclusions."
+  ends="T"
+  examples={["ABOUT", "ADAPT", "ALERT", "BEAST", "CRAFT", "TRUST"]}
+  questions={questions}
+>
+  <h2>Use the letter immediately before T</h2>
+  <p>
+    Ends with is already set to T. The equivalent pattern
+    <strong>????T</strong> leaves four unknown letters. The full list below is
+    grouped by the final two letters, so you can browse endings such as AT,
+    ET, and RT without losing the final T.
+  </p>
+  <ul>
+    <li><strong>???AT</strong> fixes A fourth and T fifth. BLEAT, FLOAT, and GREAT fit; the first three positions remain open.</li>
+    <li><strong>???RT</strong> fixes R fourth. ALERT, SHORT, and SPORT fit. An RT ending is different from merely containing R and T separately.</li>
+    <li><strong>A???T</strong> combines A first and T last. ABOUT, ADAPT, and ALERT fit. Choose the example above, then fill in another known position.</li>
+  </ul>
+  <h2>Keep the last position distinct from the first</h2>
+  <p>
+    A clue about T at the beginning asks for a different set. TABLE starts
+    with T but is not a T-ending word; TRUST fits both conditions. Use the
+    <a href="/word-finder/">Word Finder</a> for other positions or lengths.
+    Reset filters here restores the original final T and five-letter length.
+  </p>
+  <p>
+    If E is immediately before the final T, open the
+    <a href="/5-letter-words-ending-in-et/">five-letter ET collection</a>.
+    If your known beginning is C, explore
+    <a href="/5-letter-words-starting-with-c/">five-letter words starting with C</a>
+    and enter T in Ends with. All clues apply together.
+  </p>
+</FiveLetterCollection>

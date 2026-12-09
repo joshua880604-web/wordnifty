@@ -85,6 +85,18 @@ describe("collection examples remain within the page's actual dictionary conditi
     expect(run("sh-ending-e")).toContain("shine");
     expect(run("sh-ending-e")).not.toContain("shirt");
     expect(run("s-ending-ue")).toEqual(["salue", "segue", "sprue"]);
+    expect(run("c-prefix-clu")).toHaveLength(7);
+    expect(run("c-containing-e")).toContain("chest");
+    expect(run("c-containing-e")).not.toContain("actor");
+    expect(run("t-ending-at")).toContain("bleat");
+    expect(run("t-ending-at")).not.toContain("table");
+    expect(run("t-ending-rt")).toHaveLength(51);
+    expect(run("le-ending-ale")).toContain("scale");
+    expect(run("le-ending-ale")).not.toContain("bleat");
+    expect(run("le-second-a")).toContain("cable");
+    expect(run("le-second-a")).not.toContain("agile");
+    expect(run("le-starting-a")).toContain("agile");
+    expect(run("le-starting-a")).not.toContain("cable");
     expect(
       wordFinder(dictionary, "", { min: 5, max: 5, ends: "E", contains: "EE" }),
     ).toContain("these");
