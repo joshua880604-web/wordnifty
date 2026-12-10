@@ -75,6 +75,7 @@ const questions = [
       }
       <a href="#known-positions">Known positions ↓</a>
       <a href="#vowel-letters">Vowel letters ↓</a>
+      <a href="#letter-rules">Letter rules ↓</a>
     </nav>
   </section>
   <div class="container hub-navigation"><FiveLetterNavigation /></div>
@@ -170,11 +171,11 @@ const questions = [
             data-finder-preset="middle">Find words with A in the middle</button
           >
         </article>
-        {topics.filter((topic) => topic.pattern === "??I??").map((topic) => (
+        {topics.filter((topic) => topic.group === "positions" && topic.pattern !== "??A??").map((topic) => (
           <article class="word-collection-card">
             <h4><a href={`/${topic.slug}/`}>{topic.label} →</a></h4>
-            <p>{topic.words.length.toLocaleString("en")} matches with I third. Start with ??I?? and add another position or ending.</p>
-            <ul class="word-examples" aria-label="I in the middle examples">{topic.examples.map((word) => <li>{word}</li>)}</ul>
+            <p>{topic.words.length.toLocaleString("en")} matches with {topic.pattern?.[2]} third. Start with {topic.pattern} and add another position or ending.</p>
+            <ul class="word-examples" aria-label={`${topic.label} examples`}>{topic.examples.map((word) => <li>{word}</li>)}</ul>
           </article>
         ))}
         <article class="word-collection-card">
@@ -203,6 +204,19 @@ const questions = [
       </div>
     </section>
   </section>
+    <section class="container section collection-category" id="letter-rules" aria-labelledby="letter-rules-heading">
+      <h3 id="letter-rules-heading">Letter rules</h3>
+      <p>Require a letter anywhere, or allow each letter only once within each word. Then add the positions you know.</p>
+      <div class="word-collection-grid">
+        {topics.filter((topic) => topic.group === "letters").map((topic) => (
+          <article class="word-collection-card">
+            <h4><a href={`/${topic.slug}/`}>{topic.label} →</a></h4>
+            <p>{topic.words.length.toLocaleString("en")} default matches. {topic.filters.unique ? "Each word has five different letters. Add an ending or a vowel count." : "The required letter can appear anywhere. Add a known position or exclude repeats."}</p>
+            <ul class="word-examples" aria-label={`${topic.label} examples`}>{topic.examples.map((word) => <li>{word}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </section>
   <section class="container tool-guide">
     <div>
       <p class="eyebrow">FIND YOUR FIT</p><h2>

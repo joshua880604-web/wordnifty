@@ -3,7 +3,7 @@ import type { Filters } from "../lib/filters";
 interface FiveLetterTopic {
   slug: string;
   label: string;
-  group: "positions" | "vowels";
+  group: "positions" | "vowels" | "letters";
   pattern?: string;
   filters: Filters;
   examplePattern: string;
@@ -12,6 +12,24 @@ interface FiveLetterTopic {
 }
 
 export const fiveLetterTopics: readonly FiveLetterTopic[] = [
+  {
+    slug: "5-letter-words-with-z",
+    label: "Z anywhere",
+    group: "letters",
+    filters: { contains: "Z" },
+    examplePattern: "??Z??",
+    examples: ["AZURE", "BLAZE", "FROZE", "GLAZE", "PRIZE", "ZEBRA"],
+    searches: ["z-starting-z", "z-third", "z-no-repeats"],
+  },
+  {
+    slug: "5-letter-words-with-no-repeating-letters",
+    label: "No repeated letters",
+    group: "letters",
+    filters: { unique: true },
+    examplePattern: "S???E",
+    examples: ["ABOUT", "BRAIN", "CRANE", "OCEAN", "SHINE", "STORM"],
+    searches: ["unique-starting-s", "unique-ending-e", "unique-three-vowels"],
+  },
   {
     slug: "5-letter-words-with-a-in-the-middle",
     label: "A in the middle",

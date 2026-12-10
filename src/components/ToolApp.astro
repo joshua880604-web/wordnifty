@@ -9,6 +9,8 @@ interface Props {
   fixedLength?: number;
   defaultStarts?: string;
   defaultEnds?: string;
+  defaultContains?: string;
+  defaultUnique?: boolean;
   defaultPattern?: string;
   defaultVowels?: number;
   defaultVowelMode?: VowelMode;
@@ -21,6 +23,8 @@ const {
   fixedLength,
   defaultStarts = "",
   defaultEnds = "",
+  defaultContains = "",
+  defaultUnique = false,
   defaultPattern = "",
   defaultVowels,
   defaultVowelMode = "occurrences",
@@ -292,6 +296,7 @@ const example =
                 Contains letters
                 <input
                   name="contains"
+                  value={defaultContains}
                   type="text"
                   placeholder="e.g. AE"
                   maxlength="45"
@@ -349,7 +354,7 @@ const example =
             )}
             {finder && (
               <div class="unique-filter">
-                <label><input type="checkbox" name="unique" aria-describedby="unique-help" /> No repeated letters</label>
+                <label><input type="checkbox" name="unique" checked={defaultUnique} aria-describedby="unique-help" /> No repeated letters</label>
                 <p class="filter-help" id="unique-help">Each letter may appear only once anywhere in a word.</p>
               </div>
             )}

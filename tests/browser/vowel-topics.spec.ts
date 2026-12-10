@@ -14,6 +14,7 @@ function accepts(word: string, pattern = "", f: Filters = {}) {
     (!f.contains || [...f.contains.toUpperCase()].every((letter) => word.includes(letter))) &&
     (!f.excludes || ![...f.excludes.toUpperCase()].some((letter) => word.includes(letter))) &&
     (!f.excludeY || !word.includes("Y")) &&
+    (!f.unique || new Set(word).size === word.length) &&
     (f.vowels === undefined || (f.vowelMode === "distinct" ? new Set(vowelLetters).size : vowelLetters.length) === f.vowels);
 }
 const countTitle = (n: number) => `${n.toLocaleString("en")} ${n === 1 ? "word found" : "words found"}`;
@@ -46,6 +47,9 @@ for (const topic of fiveLetterTopics) {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(`/${topic.slug}/`);
     await expect(page.locator(".result-title")).toHaveText(countTitle(expected.length));
+    await expect(page.getByLabel("Contains letters", { exact: true })).toHaveValue(topic.filters.contains ?? "");
+    if (topic.filters.unique) await expect(page.getByLabel("No repeated letters", { exact: true })).toBeChecked();
+    else await expect(page.getByLabel("No repeated letters", { exact: true })).not.toBeChecked();
     for (const id of topic.searches) {
       await page.getByLabel("Exclude letters", { exact: true }).fill("Z");
       await page.getByLabel("Exclude Y", { exact: true }).check();
@@ -58,9 +62,19 @@ for (const topic of fiveLetterTopics) {
       await expect(page.getByLabel("Count vowels by", { exact: true })).toHaveValue(example.filters.vowelMode ?? "occurrences");
       if (example.filters.excludeY) await expect(page.getByLabel("Exclude Y", { exact: true })).toBeChecked();
       else await expect(page.getByLabel("Exclude Y", { exact: true })).not.toBeChecked();
+      if (example.filters.unique) await expect(page.getByLabel("No repeated letters", { exact: true })).toBeChecked();
+      else await expect(page.getByLabel("No repeated letters", { exact: true })).not.toBeChecked();
       const matches = source.filter((word) => accepts(word, example.input, example.filters));
       await expect(page.locator(".result-title")).toHaveText(countTitle(matches.length));
-      for (const word of example.words) await expect(page.getByRole("button", { name: `Copy ${word}`, exact: true })).toBeVisible();
+      for (const word of example.words) {
+        const button = page.getByRole("button", { name: `Copy ${word}`, exact: true });
+        while (await button.count() === 0 && await page.locator(".more-results").isVisible()) {
+          const previousCount = await page.locator(".word-chip").count();
+          await page.locator(".more-results").click();
+          await expect(page.locator(".word-chip")).not.toHaveCount(previousCount);
+        }
+        await expect(button).toBeVisible();
+      }
       expect((await page.locator(".word-chip").allTextContents()).every((word) => matches.includes(word))).toBe(true);
     }
     const last = collectionSearches.find((entry) => entry.id === topic.searches.at(-1))!;
@@ -73,10 +87,38 @@ for (const topic of fiveLetterTopics) {
     await expect(page.getByLabel("Vowel count", { exact: true })).toHaveValue(topic.filters.vowels === undefined ? "" : String(topic.filters.vowels));
     await expect(page.getByLabel("Count vowels by", { exact: true })).toHaveValue("occurrences");
     await expect(page.getByLabel("Exclude Y", { exact: true })).not.toBeChecked();
+    await expect(page.getByLabel("Contains letters", { exact: true })).toHaveValue(topic.filters.contains ?? "");
+    if (topic.filters.unique) await expect(page.getByLabel("No repeated letters", { exact: true })).toBeChecked();
+    else await expect(page.getByLabel("No repeated letters", { exact: true })).not.toBeChecked();
     await expect(page.locator(".result-title")).toHaveText(countTitle(expected.length));
     await page.reload();
     await expect(page.locator(".result-title")).toHaveText(countTitle(expected.length));
     expect(errors).toEqual([]);
+  });
+}
+
+for (const rule of ["z", "unique"] as const) {
+  test(`${rule}: an editable page rule survives undo and reset without dropping other clues`, async ({ page }) => {
+    const slug = rule === "z" ? "5-letter-words-with-z" : "5-letter-words-with-no-repeating-letters";
+    await page.goto(`/${slug}/`);
+    await page.getByLabel("Starts with", { exact: true }).fill("S");
+    const defaultFilter: Filters = rule === "z" ? { contains: "Z", starts: "S" } : { unique: true, starts: "S" };
+    const narrowed = source.filter((word) => accepts(word, "", defaultFilter));
+    await expect(page.locator(".result-title")).toHaveText(countTitle(narrowed.length));
+    if (rule === "z") await page.getByLabel("Contains letters", { exact: true }).fill("");
+    else await page.getByLabel("No repeated letters", { exact: true }).uncheck();
+    await expect(page.locator(".result-title")).toHaveText("1,529 words found");
+    await expect(page.getByLabel("Starts with", { exact: true })).toHaveValue("S");
+    await page.getByRole("button", { name: "Undo last change", exact: true }).click();
+    await expect(page.locator(".result-title")).toHaveText(countTitle(narrowed.length));
+    await expect(page.getByLabel("Starts with", { exact: true })).toHaveValue("S");
+    await page.reload();
+    await expect(page.locator(".result-title")).toHaveText(countTitle(narrowed.length));
+    await page.getByRole("button", { name: "Reset filters", exact: true }).click();
+    await expect(page.getByLabel("Starts with", { exact: true })).toHaveValue("");
+    await expect(page.locator(".result-title")).toHaveText(rule === "z" ? "371 words found" : "8,079 words found");
+    if (rule === "z") await expect(page.getByLabel("Contains letters", { exact: true })).toHaveValue("Z");
+    else await expect(page.getByLabel("No repeated letters", { exact: true })).toBeChecked();
   });
 }
 

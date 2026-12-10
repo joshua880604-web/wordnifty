@@ -90,6 +90,8 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
       fixedLength={5}
       defaultStarts={starts}
       defaultEnds={ends}
+      defaultContains={filters.contains}
+      defaultUnique={filters.unique}
       defaultPattern={pattern}
       defaultVowels={filters.vowels}
       defaultVowelMode={filters.vowelMode}
@@ -104,6 +106,8 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
         <p>
           {topic?.group === "vowels"
             ? "The vowel count is already filled in. Change the counting rule or add known positions and letters. Reset filters returns to this page’s starting count."
+            : topic?.group === "letters"
+              ? "This page’s letter rule is already applied. Add known positions, a beginning or an ending. You can edit the rule; Reset filters restores this page’s original condition."
             : starts && ends
               ? "The beginning and ending are already filled in. Add known positions, required letters, or exclusions. Reset filters restores both ends."
             : pattern

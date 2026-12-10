@@ -20,6 +20,7 @@ function independent(word: string, pattern = "", f: Filters = {}) {
     (!f.contains || [...f.contains.toLowerCase()].every((letter) => word.includes(letter))) &&
     (!f.excludes || ![...f.excludes.toLowerCase()].some((letter) => word.includes(letter))) &&
     (!f.excludeY || !word.includes("y")) &&
+    (!f.unique || new Set(word).size === word.length) &&
     (f.vowels === undefined || (f.vowelMode === "distinct" ? new Set(vowelLetters).size : vowelLetters.length) === f.vowels);
 }
 
@@ -60,7 +61,7 @@ describe("vowel and middle-letter topics", () => {
         const result = wordFinder(dictionary, example.input ?? "", example.filters);
         expect(new Set(result)).toEqual(new Set(words.filter((word) => independent(word, example.input, example.filters))));
         for (const word of example.words) expect(result).toContain(word.toLowerCase());
-        if (topic.group === "positions") expect(result.every((word) => found.includes(word))).toBe(true);
+        if (topic.group !== "vowels") expect(result.every((word) => found.includes(word))).toBe(true);
       }
     });
   }

@@ -11,6 +11,12 @@ export interface CollectionSearch {
 }
 
 export const collectionSearches: readonly CollectionSearch[] = [
+  { id: "z-starting-z", tool: "word-finder", label: "Z in position 1", description: "Move from Z anywhere to a known first Z.", input: "Z????", filters: { min: 5, max: 5, starts: "Z", contains: "Z" }, words: ["ZEBRA", "ZESTY", "ZONAL"] },
+  { id: "z-third", tool: "word-finder", label: "Z in position 3", description: "Keep two letters on either side of Z. Repeats remain allowed.", input: "??Z??", filters: { min: 5, max: 5, contains: "Z" }, words: ["HAZEL", "PIZZA", "FUZZY"] },
+  { id: "z-no-repeats", tool: "word-finder", label: "Z, no repeated letters", description: "Require Z anywhere and allow each letter at most once within a word.", filters: { min: 5, max: 5, contains: "Z", unique: true }, words: ["ZEBRA", "GLAZE", "PRIZE"] },
+  { id: "unique-starting-s", tool: "word-finder", label: "No repeats, S first", description: "Keep five different letters and put S first.", input: "S????", filters: { min: 5, max: 5, starts: "S", unique: true }, words: ["SCALE", "SHINE", "STORM"] },
+  { id: "unique-ending-e", tool: "word-finder", label: "No repeats, E last", description: "Keep five different letters with E in the final position.", input: "????E", filters: { min: 5, max: 5, ends: "E", unique: true }, words: ["CRANE", "GUIDE", "STONE"] },
+  { id: "unique-three-vowels", tool: "word-finder", label: "No repeats, 3 vowels", description: "Count exactly three A, E, I, O or U occurrences while keeping every letter different.", filters: { min: 5, max: 5, unique: true, vowels: 3, vowelMode: "occurrences" }, words: ["ABOUT", "OCEAN", "RAISE"] },
   { id: "r-prefix-ra", tool: "word-finder", label: "Starts with RA", description: "Keep R first and A second, with three positions left to fill.", input: "RA???", filters: { min: 5, max: 5, starts: "RA" }, words: ["RADAR", "RADIO", "RAISE"] },
   { id: "r-prefix-re", tool: "word-finder", label: "Starts with RE", description: "Place E immediately after the first R.", input: "RE???", filters: { min: 5, max: 5, starts: "RE" }, words: ["REACH", "READY", "RESET"] },
   { id: "r-prefix-ro", tool: "word-finder", label: "Starts with RO", description: "Fix O second while retaining the first R.", input: "RO???", filters: { min: 5, max: 5, starts: "RO" }, words: ["ROBIN", "ROBOT", "ROUGH"] },

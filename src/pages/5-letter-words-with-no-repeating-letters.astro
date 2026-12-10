@@ -1,0 +1,33 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What are some five-letter words with no repeating letters?", "ABOUT, BRAIN, CRANE, OCEAN, SHINE and STORM each have five different letters. The rule applies within each individual word. Add known positions, an ending or a vowel count to narrow the complete list."],
+  ["Does no repeating letters only exclude double letters?", "It excludes every repetition, including separated copies. APPLE repeats adjacent P; RADAR repeats A and R in separated positions. Neither qualifies. Every letter in CRANE appears once."],
+  ["Does this find several words with no letters shared between them?", "No. Each result is checked separately. CRANE and STORM each have no repeated letter, but they share R across the two words. This page does not construct sets of words with disjoint letters."],
+  ["Can I combine no repeated letters with a first or last letter?", "Yes. Choose No repeats, S first for SCALE, SHINE and STORM, or No repeats, E last for CRANE, GUIDE and STONE. All active conditions continue to apply together."],
+  ["Can a word have three vowels without repeated letters?", "Yes. ABOUT, OCEAN and RAISE each contain three A, E, I, O or U occurrences and five different letters. Choose No repeats, 3 vowels. Y is controlled separately and is not counted among those five vowel letters."],
+  ["Are these guaranteed Wordle answers or the best opening guesses?", "No. These are general English entries that meet a spelling rule. Common first helps compare familiar words but does not certify game acceptance or an optimal guess. For a puzzle's colored clues, use the Five-Letter Word Helper."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words with No Repeating Letters — List & Finder | WordNifty"
+  description="Find five-letter words with five different letters. Keep no repeats selected, add a starting letter, ending or vowel count, and browse the complete word list."
+  heading="5 Letter Words with No Repeating Letters"
+  introduction="Each letter may appear only once within a word. Start with ABOUT, CRANE or STORM, then combine this rule with the positions, ending or vowel count you know."
+  filters={{ unique: true }}
+  examples={["ABOUT", "BRAIN", "CRANE", "OCEAN", "SHINE", "STORM"]}
+  questions={questions}
+>
+  <h2>Use five different letters within each word</h2>
+  <p>No repeated letters is already selected, with word length fixed at five. CRANE passes because each letter appears once. APPLE fails because P repeats; RADAR fails because A and R repeat even though their copies are separated. A word has to avoid both kinds of repetition.</p>
+  <ul>
+    <li><strong>No repeats, S first</strong> gives 821 matches, including SCALE, SHINE and STORM.</li>
+    <li><strong>No repeats, E last</strong> gives 923 matches, including CRANE, GUIDE and STONE.</li>
+    <li><strong>No repeats, 3 vowels</strong> gives 600 matches, including ABOUT, OCEAN and RAISE. The vowel count uses A, E, I, O and U.</li>
+  </ul>
+  <p>Choose an example above, then add or change the other clues. The checkbox is editable: clearing it allows repeats while preserving your other conditions. Reset filters returns to five letters with No repeated letters selected and clears the added clues.</p>
+  <h2>Check one word at a time</h2>
+  <p>CRANE and STORM both qualify individually, but they share R. This list does not find a group of four or five words with no letters shared across the group. It also does not require a particular number of vowels unless you add that condition. For a separate counting comparison, explore <a href="/5-letter-words-with-most-vowels/">five-letter words with the most vowels</a>.</p>
+  <p>The complete list below contains every matching entry in our <a href="/dictionary/">general English dictionary</a>, including regional and uncommon words. Common first changes the live ordering, and ⓘ shows available meanings. To require Z as well, use the no-repeats example on the <a href="/5-letter-words-with-z/">five-letter words with Z page</a>. For green, yellow and gray feedback, use the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a>.</p>
+</FiveLetterCollection>
