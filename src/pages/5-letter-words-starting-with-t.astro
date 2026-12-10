@@ -1,0 +1,33 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What are some five-letter words starting with T?", "TABLE, TEACH, THINK, TOAST, TOUCH and TRUST all have T in the first position. Every entry in the full list has exactly five letters. Add an ending, a longer prefix or known positions to narrow the matches."],
+  ["How can I find words starting with TO or TEA?", "Choose Starts with TO or Starts with TEA above. TO??? leaves three unknown positions, while TEA?? leaves two. TOAST, TODAY and TOUCH start with TO; TEACH, TEAMS and TEARS start with TEA."],
+  ["Which words start with T and end with E?", "TABLE, TASTE and THERE fit. Choose T first, E last, or use T???E with T in Starts with and E in Ends with. The three middle positions remain open."],
+  ["Does containing T mean that the word starts with T?", "No. ACTOR has T third, and PARTY has T fourth. Neither starts with T. This list keeps T first; use Word Finder if another position is required."],
+  ["Is this the same as five-letter words ending in T?", "The ending list fixes T fifth, while this page fixes T first. A word such as TRUST can satisfy both. Enter T in both Starts with and Ends with when both positions are known."],
+  ["Are all these words official Wordle answers?", "No. This is a general English dictionary with regional spellings, inflections and uncommon words. Common first changes the order, and word details provide available meanings; neither certifies acceptance by a particular game."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with T — Word List & Finder | WordNifty"
+  description="Find five-letter words starting with T. Explore TO and TEA prefixes, keep T first while ending in E, and filter the full word list."
+  heading="5 Letter Words Starting with T"
+  introduction="Keep T first and work on the four letters that follow. Start with TABLE, TEACH or TOUCH, then combine a longer opening, an ending or other known positions to find a word that fits your clues."
+  starts="T"
+  examples={["TABLE", "TEACH", "THINK", "TOAST", "TOUCH", "TRUST"]}
+  questions={questions}
+>
+  <h2>Start with T and add one useful clue</h2>
+  <p>T is already entered in Starts with, and the word length is fixed at five. The equivalent pattern is <strong>T????</strong>. Use ? for each unknown position, or leave the pattern blank to browse every word with this beginning.</p>
+  <ul>
+    <li><strong>TO???</strong> fixes O second. The 141 dictionary matches include TOAST, TODAY and TOUCH. Choose Starts with TO, then add more of your puzzle’s clues.</li>
+    <li><strong>TEA??</strong> fixes E second and A third. The 12 matches include TEACH, TEAMS and TEARS; the final two letters remain open.</li>
+    <li><strong>T???E</strong> keeps E last. TABLE, TASTE and THERE are among the 97 matches. This differs from requiring E anywhere in the word.</li>
+  </ul>
+  <p>The complete alphabetical list is grouped by its first two letters, including TA, TE, TH and TO. Common first is available in the finder when you want to compare more familiar words before less common entries. Open ⓘ beside a result for letter positions and available meanings.</p>
+  <h2>Keep the first T separate from other T positions</h2>
+  <p>ACTOR contains T in position three, while PARTY has T in position four. For those clues, use the <a href="/word-finder/">Word Finder</a> with a pattern such as <strong>??T??</strong> or <strong>???T?</strong>. This page’s starting condition continues to mean T in position one.</p>
+  <p>If T is last, browse <a href="/5-letter-words-ending-in-t/">words ending in T</a>. For a final E, the <a href="/5-letter-words-ending-in-e/">E-ending list</a> lets you explore other beginnings as well. Here, Reset filters restores the original first T and five-letter length.</p>
+</FiveLetterCollection>

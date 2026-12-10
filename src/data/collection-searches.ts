@@ -11,6 +11,15 @@ export interface CollectionSearch {
 }
 
 export const collectionSearches: readonly CollectionSearch[] = [
+  { id: "t-prefix-to", tool: "word-finder", label: "Starts with TO", description: "Fix T first and O second, leaving three unknown positions.", input: "TO???", filters: { min: 5, max: 5, starts: "TO" }, words: ["TOAST", "TODAY", "TOUCH"] },
+  { id: "t-prefix-tea", tool: "word-finder", label: "Starts with TEA", description: "Keep the first three letters together and explore the twelve matches.", input: "TEA??", filters: { min: 5, max: 5, starts: "TEA" }, words: ["TEACH", "TEAMS", "TEARS"] },
+  { id: "t-first-ending-e", tool: "word-finder", label: "T first, E last", description: "Combine the first and last letters while keeping three positions open.", input: "T???E", filters: { min: 5, max: 5, starts: "T", ends: "E" }, words: ["TABLE", "TASTE", "THERE"] },
+  { id: "m-prefix-mo", tool: "word-finder", label: "Starts with MO", description: "Keep M first and O second, rather than allowing O anywhere.", input: "MO???", filters: { min: 5, max: 5, starts: "MO" }, words: ["MODEL", "MONEY", "MOTOR"] },
+  { id: "m-prefix-mi", tool: "word-finder", label: "Starts with MI", description: "Place I immediately after the first M.", input: "MI???", filters: { min: 5, max: 5, starts: "MI" }, words: ["MIGHT", "MINOR", "MIXER"] },
+  { id: "m-prefix-my", tool: "word-finder", label: "Starts with MY", description: "Keep Y in position two and explore the fifteen matching words.", input: "MY???", filters: { min: 5, max: 5, starts: "MY" }, words: ["MYLAR", "MYRRH", "MYTHS"] },
+  { id: "al-ending-eal", tool: "word-finder", label: "Ends in EAL", description: "Fix E third, A fourth and L fifth.", input: "??EAL", filters: { min: 5, max: 5, ends: "EAL" }, words: ["AREAL", "IDEAL", "STEAL"] },
+  { id: "al-ending-ral", tool: "word-finder", label: "Ends in RAL", description: "Keep R immediately before the final AL.", input: "??RAL", filters: { min: 5, max: 5, ends: "RAL" }, words: ["CORAL", "MORAL", "RURAL"] },
+  { id: "al-ending-ial", tool: "word-finder", label: "Ends in IAL", description: "Fix I third while retaining the final A and L.", input: "??IAL", filters: { min: 5, max: 5, ends: "IAL" }, words: ["AXIAL", "GLIAL", "TRIAL"] },
   { id: "middle-o-containing-e", tool: "word-finder", label: "O third, includes E", description: "Keep O in the middle and allow E in any other position.", input: "??O??", filters: { min: 5, max: 5, contains: "E" }, words: ["EPOCH", "ABOVE", "STONE"] },
   { id: "middle-o-pair-second", tool: "word-finder", label: "OO in positions 2–3", description: "Add another O immediately before the middle O.", input: "?OO??", filters: { min: 5, max: 5 }, words: ["BOOST", "GOOSE", "TOOTH"] },
   { id: "middle-o-pair-third", tool: "word-finder", label: "OO in positions 3–4", description: "Add another O immediately after the middle O.", input: "??OO?", filters: { min: 5, max: 5 }, words: ["BLOOM", "FLOOD", "SPOON"] },

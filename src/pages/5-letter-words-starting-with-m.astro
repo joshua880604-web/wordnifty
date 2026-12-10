@@ -1,0 +1,33 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What are some five-letter words starting with M?", "MAGIC, MAJOR, METAL, MIGHT, MODEL and MONEY have M first and five letters in total. The complete list includes every matching entry in our general English word list."],
+  ["How do MO, MI and MY searches work?", "Each prefix fixes the second letter as well as the first M. MODEL starts with MO, MIGHT starts with MI, and MYTHS starts with MY. Choose the corresponding example to load that prefix and keep refining the other three positions."],
+  ["Does an M word containing Y always start with MY?", "No. MONEY starts with MO and has Y fifth; MYTHS starts with MY and has Y second. Use Starts with MY for the second position, or keep M first and put Y in Contains letters when its position is unknown."],
+  ["Can I keep M first and E last?", "Yes. Keep M in Starts with and enter E in Ends with, or use M???E. MOOSE, MOUSE and MINCE fit. A requirement to contain E anywhere is a different condition."],
+  ["Does MI require I in the middle of the word?", "No. MI puts I second. A five-letter word’s middle position is third. MERIT contains I fourth and does not start with MI; use a pattern when the position is known."],
+  ["Are all listed M words accepted by my game?", "Game dictionaries differ. Our general English list includes uncommon words, regional spellings and inflections. Available meanings and common-first sorting help you compare results without certifying official game acceptance."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with M — Word List & Finder | WordNifty"
+  description="Find five-letter words starting with M. Explore MO, MI and MY prefixes, add known letters, and compare available meanings in our word list."
+  heading="5 Letter Words Starting with M"
+  introduction="Keep M in the first position and use your next clue to narrow the remaining letters. MAGIC, MIGHT and MONEY offer different openings; choose a longer prefix or add an ending and exclusions in the finder."
+  starts="M"
+  examples={["MAGIC", "MAJOR", "METAL", "MIGHT", "MODEL", "MONEY"]}
+  questions={questions}
+>
+  <h2>Choose MO, MI or MY to fix the second letter</h2>
+  <p>M is already entered in Starts with. The pattern <strong>M????</strong> describes the same first-letter condition. A two-letter prefix fixes the next position as well, leaving three unknown letters.</p>
+  <ul>
+    <li><strong>MO???</strong> includes MODEL, MONEY and MOTOR among 161 matches. Choose Starts with MO to keep O immediately after M.</li>
+    <li><strong>MI???</strong> includes MIGHT, MINOR and MIXER among 108 matches. I is second, even if another I appears later in a word.</li>
+    <li><strong>MY???</strong> gives 15 matches, including MYLAR, MYRRH and MYTHS. This requires the opening MY rather than an M word with Y somewhere else.</li>
+  </ul>
+  <p>The full list is grouped by the first two letters. Use Common first in the finder to compare more familiar entries, or open a result’s ⓘ button for letter positions, repeated letters and available definitions. Reset filters restores the first M and five-letter length.</p>
+  <h2>Combine M with an ending or a known position</h2>
+  <p>MOOSE, MOUSE and MINCE all fit <strong>M???E</strong>. Enter E in Ends with to require that final position. For E anywhere, use Contains letters instead; every selected condition continues to apply together.</p>
+  <p>MONEY contains Y but does not fit the prefix MY. MERIT contains I but does not fit MI. The <a href="/word-finder/">Word Finder</a> can place letters at any known position. To explore another first letter, return to <a href="/5-letter-words/">all five-letter words</a> or browse <a href="/5-letter-words-starting-with-t/">words starting with T</a>.</p>
+</FiveLetterCollection>
