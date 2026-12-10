@@ -1,0 +1,33 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What are some five-letter words starting with U?", "ULTRA, UMBRA, UNCLE, UNDER, UNION and URBAN have U first and five letters in total. Add a longer beginning, an ending or a known position to narrow the full list."],
+  ["How do UN, UP and UR searches work?", "Each opening fixes the second letter as well as the first U. UNCLE starts with UN, UPPER with UP and URBAN with UR. Choose the corresponding example above, then keep refining the remaining three positions."],
+  ["Does every U-starting word begin with UN?", "No. ULTRA begins with UL, UMBRA with UM and URBAN with UR. The first U alone does not determine the second letter or the meaning of the word."],
+  ["Does containing U mean the word starts with U?", "No. QUICK has U second and ABOUT has U fourth. Use Contains letters when U can appear anywhere, or a five-position pattern when its actual position is known."],
+  ["Can I keep U first and E last?", "Yes. Keep U in Starts with and add E in Ends with, or use U???E. UNCLE, UNTIE and URINE fit. All selected conditions must match together."],
+  ["Are all these words accepted by my game?", "Game dictionaries differ. Our general English word list includes uncommon words, regional spellings and inflections. Common first and available source meanings help compare results without certifying game acceptance."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with U — Word List & Finder | WordNifty"
+  description="Find five-letter words starting with U. Explore UN, UP and UR prefixes, add known letters or an ending, and browse the complete word list."
+  heading="5 Letter Words Starting with U"
+  introduction="Keep U first and work on the four letters after it. UNCLE, UPPER and URBAN have different second letters; choose the opening you know and add your other clues."
+  starts="U"
+  examples={["ULTRA", "UMBRA", "UNCLE", "UNDER", "UNION", "URBAN"]}
+  questions={questions}
+>
+  <h2>Fix a second letter after U</h2>
+  <p>U is already entered in Starts with, and the finder keeps the length at five. The pattern <strong>U????</strong> describes the same condition. A longer prefix fixes the following letters in their exact order.</p>
+  <ul>
+    <li><strong>UN???</strong> fixes N second. UNCLE, UNDER and UNION are among the 77 matches.</li>
+    <li><strong>UP???</strong> fixes P second. The 19 matches include UPEND, UPPER and UPSET.</li>
+    <li><strong>UR???</strong> fixes R second. URBAN, URGED and URINE are among the 31 matches.</li>
+  </ul>
+  <p>Choose a prefix example above and add another clue. UPPER is allowed to repeat P; if your puzzle excludes every repeated letter, select No repeated letters. The complete list is grouped by its first two letters, so you can also browse UL, UM and other beginnings directly.</p>
+  <h2>Distinguish starting U from a U elsewhere</h2>
+  <p>QUICK has U second, and ABOUT has U fourth. Neither starts with U. Use <strong>?U???</strong> or <strong>???U?</strong> in the <a href="/word-finder/">Word Finder</a> for those positions. A Contains letters U clue allows U anywhere and does not require Q.</p>
+  <p>To retain U first with E last, enter E in Ends with or use <strong>U???E</strong>; UNCLE, UNTIE and URINE fit. The <a href="/5-letter-words-ending-in-e/">E-ending list</a> explores other beginnings. Reset filters here restores first U and five-letter length. Use ⓘ for available meanings or return to <a href="/5-letter-words/">all five-letter words</a> to explore another clue.</p>
+</FiveLetterCollection>

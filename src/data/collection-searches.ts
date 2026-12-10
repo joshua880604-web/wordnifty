@@ -11,6 +11,15 @@ export interface CollectionSearch {
 }
 
 export const collectionSearches: readonly CollectionSearch[] = [
+  { id: "i-prefix-in", tool: "word-finder", label: "Starts with IN", description: "Keep I first and N second, with three unknown positions.", input: "IN???", filters: { min: 5, max: 5, starts: "IN" }, words: ["INDEX", "INNER", "INPUT"] },
+  { id: "i-prefix-im", tool: "word-finder", label: "Starts with IM", description: "Fix M immediately after the first I.", input: "IM???", filters: { min: 5, max: 5, starts: "IM" }, words: ["IMAGE", "IMBUE", "IMPEL"] },
+  { id: "i-ending-e", tool: "word-finder", label: "I first, E last", description: "Keep I first and place E in the final position.", input: "I???E", filters: { min: 5, max: 5, starts: "I", ends: "E" }, words: ["IMAGE", "IMBUE", "IRATE"] },
+  { id: "u-prefix-un", tool: "word-finder", label: "Starts with UN", description: "Keep U first and N second.", input: "UN???", filters: { min: 5, max: 5, starts: "UN" }, words: ["UNCLE", "UNDER", "UNION"] },
+  { id: "u-prefix-up", tool: "word-finder", label: "Starts with UP", description: "Fix P in position two while retaining the first U.", input: "UP???", filters: { min: 5, max: 5, starts: "UP" }, words: ["UPEND", "UPPER", "UPSET"] },
+  { id: "u-prefix-ur", tool: "word-finder", label: "Starts with UR", description: "Fix R immediately after the first U.", input: "UR???", filters: { min: 5, max: 5, starts: "UR" }, words: ["URBAN", "URGED", "URINE"] },
+  { id: "el-ending-eel", tool: "word-finder", label: "Ends in EEL", description: "Keep E third and fourth, with L fifth.", input: "??EEL", filters: { min: 5, max: 5, ends: "EEL" }, words: ["KNEEL", "STEEL", "WHEEL"] },
+  { id: "el-second-a", tool: "word-finder", label: "A second, EL last", description: "Fix A second and keep the final E and L in that order.", input: "?A?EL", filters: { min: 5, max: 5, ends: "EL" }, words: ["BAGEL", "CAMEL", "HAZEL"] },
+  { id: "el-no-repeats", tool: "word-finder", label: "Ends EL, no repeats", description: "Keep the final EL while allowing each letter only once within a word.", filters: { min: 5, max: 5, ends: "EL", unique: true }, words: ["ANGEL", "BAGEL", "HOTEL"] },
   { id: "z-starting-z", tool: "word-finder", label: "Z in position 1", description: "Move from Z anywhere to a known first Z.", input: "Z????", filters: { min: 5, max: 5, starts: "Z", contains: "Z" }, words: ["ZEBRA", "ZESTY", "ZONAL"] },
   { id: "z-third", tool: "word-finder", label: "Z in position 3", description: "Keep two letters on either side of Z. Repeats remain allowed.", input: "??Z??", filters: { min: 5, max: 5, contains: "Z" }, words: ["HAZEL", "PIZZA", "FUZZY"] },
   { id: "z-no-repeats", tool: "word-finder", label: "Z, no repeated letters", description: "Require Z anywhere and allow each letter at most once within a word.", filters: { min: 5, max: 5, contains: "Z", unique: true }, words: ["ZEBRA", "GLAZE", "PRIZE"] },

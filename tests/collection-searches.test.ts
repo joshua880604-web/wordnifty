@@ -52,7 +52,8 @@ describe("collection examples remain within the page's actual dictionary conditi
             (!f.contains ||
               [...f.contains.toLowerCase()].every((letter) =>
                 word.includes(letter),
-              ))
+              )) &&
+            (!f.unique || new Set(word).size === word.length)
           );
         });
         expect(new Set(found)).toEqual(new Set(independent));
@@ -88,6 +89,25 @@ describe("collection examples remain within the page's actual dictionary conditi
     expect(run("c-prefix-clu")).toHaveLength(7);
     expect(run("c-containing-e")).toContain("chest");
     expect(run("c-containing-e")).not.toContain("actor");
+    expect(run("i-prefix-in")).toHaveLength(53);
+    expect(run("i-prefix-im")).toHaveLength(23);
+    expect(run("i-ending-e")).toHaveLength(20);
+    expect(run("i-prefix-in")).toContain("index");
+    expect(run("i-prefix-in")).not.toContain("privy");
+    expect(run("u-prefix-un")).toHaveLength(77);
+    expect(run("u-prefix-up")).toHaveLength(19);
+    expect(run("u-prefix-ur")).toHaveLength(31);
+    expect(run("u-prefix-up")).toContain("upper");
+    expect(run("u-prefix-up")).not.toContain("quick");
+    expect(run("el-ending-eel")).toHaveLength(9);
+    expect(run("el-ending-eel")).toContain("wheel");
+    expect(run("el-ending-eel")).not.toContain("three");
+    expect(run("el-second-a")).toHaveLength(16);
+    expect(run("el-second-a")).not.toContain("angel");
+    expect(run("el-no-repeats")).toHaveLength(60);
+    expect(run("el-no-repeats")).toContain("bagel");
+    expect(run("el-no-repeats")).not.toContain("level");
+    expect(run("el-no-repeats")).not.toContain("wheel");
     expect(run("r-prefix-ra")).toHaveLength(139);
     expect(run("r-prefix-re")).toHaveLength(179);
     expect(run("r-prefix-ro")).toHaveLength(127);

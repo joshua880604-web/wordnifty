@@ -19,6 +19,9 @@ const routes = [
   "/anagram-solver/",
   "/word-finder/",
   "/5-letter-words/",
+  "/5-letter-words-starting-with-i/",
+  "/5-letter-words-starting-with-u/",
+  "/5-letter-words-ending-in-el/",
   "/5-letter-words-with-z/",
   "/5-letter-words-with-no-repeating-letters/",
   "/5-letter-words-starting-with-a/",
@@ -550,7 +553,7 @@ test("five-letter navigation connects categories, collections, and the finder", 
     name: "Five-letter word collections",
     exact: true,
   });
-  await expect(collections.getByRole("link")).toHaveCount(28);
+  await expect(collections.getByRole("link")).toHaveCount(31);
   const combinedPath = "/5-letter-words-starting-with-s-and-ending-with-e/";
   await expect(page.locator(`#first-and-last a[href="${combinedPath}"]`)).toHaveCount(1);
   await expect(page.locator(`#starting-letters a[href="${combinedPath}"]`)).toHaveCount(0);

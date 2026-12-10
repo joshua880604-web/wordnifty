@@ -1,0 +1,33 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What are some five-letter words ending in EL?", "ANGEL, BAGEL, CAMEL, HAZEL, HOTEL and LEVEL all have E fourth and L fifth. The full list contains every matching entry in our general English dictionary."],
+  ["Do EL and LE mean the same ending?", "No. BAGEL ends in EL, with E fourth and L fifth. TABLE ends in LE, with those letters reversed. A clue requiring E and L somewhere does not fix their order or final positions."],
+  ["Which words end in EEL?", "KNEEL, STEEL and WHEEL fit. Choose Ends in EEL, or use ??EEL. This fixes E third and fourth, with L fifth, and retains the final EL."],
+  ["Can I put A second while keeping EL last?", "Yes. Choose A second, EL last or use ?A?EL while retaining EL in Ends with. BAGEL, CAMEL and HAZEL fit; the first and third positions remain unknown."],
+  ["Can EL-ending words have no repeated letters?", "Yes. ANGEL, BAGEL and HOTEL each have five different letters. Choose Ends EL, no repeats. LEVEL and WHEEL are excluded because they repeat letters."],
+  ["Does this include words starting with EL or official game answers?", "A starting EL alone is a different condition: ELBOW ends in OW and does not qualify. This general English list includes uncommon and regional entries, and does not certify official game acceptance. Open ⓘ for available source meanings."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Ending in EL — Word List & Finder | WordNifty"
+  description="Find five-letter words ending in EL. Explore EEL, put A second, or exclude repeats, then refine the complete list using your other clues."
+  heading="5 Letter Words Ending in EL"
+  introduction="Keep E fourth and L fifth, from BAGEL and CAMEL to HOTEL and LEVEL. Add an earlier letter, a longer ending or a no-repeats rule to narrow the first three positions."
+  ends="EL"
+  examples={["ANGEL", "BAGEL", "CAMEL", "HAZEL", "HOTEL", "LEVEL"]}
+  questions={questions}
+>
+  <h2>Keep the final E and L in that order</h2>
+  <p>EL is already entered in Ends with. Its five-position pattern is <strong>???EL</strong>: three unknown letters followed by E and L. The rule allows repeated letters unless you choose otherwise.</p>
+  <ul>
+    <li><strong>??EEL</strong> fixes E third as well as fourth. The nine matches include KNEEL, STEEL and WHEEL.</li>
+    <li><strong>?A?EL</strong> fixes A second. BAGEL, CAMEL and HAZEL are among the 16 matches.</li>
+    <li><strong>Ends EL, no repeats</strong> gives 60 matches with five different letters, including ANGEL, BAGEL and HOTEL.</li>
+  </ul>
+  <p>Choose an example above to load it in the finder, then add your other clues. The complete list below is grouped by the last three letters, including EEL and IEL. Reset filters restores the final EL, five-letter length and the default permission to repeat letters.</p>
+  <h2>Separate EL from LE and from letters anywhere</h2>
+  <p>BAGEL ends in EL, while TABLE belongs in the separate <a href="/5-letter-words-ending-in-le/">LE-ending list</a>. ELBOW starts with EL but ends in OW. For E and L with unknown positions, use Contains letters in the <a href="/word-finder/">Word Finder</a>; their presence alone does not determine the final pair.</p>
+  <p>LEVEL repeats both E and L, while WHEEL repeats E. The <a href="/5-letter-words-with-no-repeating-letters/">no-repeating-letters page</a> explains that rule within each word. Here, keep EL in Ends with when adding it. Common first reorders the live matches and ⓘ opens available meanings; our <a href="/dictionary/">general English dictionary</a> also includes uncommon and regional entries.</p>
+</FiveLetterCollection>

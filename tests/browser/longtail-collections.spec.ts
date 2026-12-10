@@ -13,6 +13,9 @@ const sourceWords = [
   ),
 ].sort();
 const counts: Record<string, number> = {
+  "5-letter-words-starting-with-i": 161,
+  "5-letter-words-starting-with-u": 183,
+  "5-letter-words-ending-in-el": 107,
   "5-letter-words-starting-with-r": 609,
   "5-letter-words-ending-in-ly": 129,
   "5-letter-words-starting-with-t": 790,
@@ -115,11 +118,16 @@ for (const collection of collections) {
       await expect(
         page.getByLabel("Contains letters", { exact: true }),
       ).toHaveValue(example.filters.contains ?? "");
+      if (example.filters.unique)
+        await expect(page.getByLabel("No repeated letters", { exact: true })).toBeChecked();
+      else
+        await expect(page.getByLabel("No repeated letters", { exact: true })).not.toBeChecked();
       const matches = sourceWords.filter((word) =>
         (!example.input || [...example.input].every((letter, i) => letter === "?" || word[i] === letter)) &&
         (!example.filters.starts || word.startsWith(example.filters.starts)) &&
         (!example.filters.ends || word.endsWith(example.filters.ends)) &&
-        (!example.filters.contains || [...example.filters.contains].every((letter) => word.includes(letter))),
+        (!example.filters.contains || [...example.filters.contains].every((letter) => word.includes(letter))) &&
+        (!example.filters.unique || new Set(word).size === word.length),
       );
       await expect(page.locator(".result-title")).toHaveText(resultTitle(matches.length));
       for (const word of example.words)
@@ -148,6 +156,7 @@ for (const collection of collections) {
       .click();
     await expect(page.getByLabel("Starts with", { exact: true })).toHaveValue(defaults.starts ?? "");
     await expect(page.getByLabel("Ends with", { exact: true })).toHaveValue(defaults.ends ?? "");
+    await expect(page.getByLabel("No repeated letters", { exact: true })).not.toBeChecked();
     await expect(page.locator(".result-title")).toHaveText(
       `${count.toLocaleString("en")} words found`,
     );

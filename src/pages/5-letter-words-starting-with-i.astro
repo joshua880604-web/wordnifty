@@ -1,0 +1,33 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What are some five-letter words starting with I?", "IDEAL, IMAGE, INDEX, INNER, ISSUE and IVORY all have I first. The full list contains every matching five-letter entry in our general English dictionary."],
+  ["How do I find five-letter words beginning with IN or IM?", "Choose Starts with IN for INDEX, INNER and INPUT, or Starts with IM for IMAGE, IMBUE and IMPEL. IN??? fixes N second; IM??? fixes M second. Both retain the first I."],
+  ["Which words start with I and end with E?", "IMAGE, IMBUE and IRATE fit. Choose I first, E last, or use I???E with I in Starts with and E in Ends with. Three positions remain unknown."],
+  ["Does a word containing I belong in this starting list?", "Only when its first letter is I. PRIVY has I third and LIMIT has I second and fourth. Use a five-position pattern or Contains letters in Word Finder for those different clues."],
+  ["Do I-starting words allow repeated letters?", "Yes. INNER repeats N and ISSUE repeats S. Select No repeated letters if every letter must appear only once; that also excludes separated repetitions."],
+  ["Are these official Wordle answers?", "No. This general English dictionary includes uncommon entries, regional spellings and inflections. Common first changes the ordering and word details offer available meanings; check the accepted dictionary used by your game."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with I — Word List & Finder | WordNifty"
+  description="Find five-letter words starting with I. Explore IN and IM prefixes, keep E last if needed, and refine the complete alphabetical list with your clues."
+  heading="5 Letter Words Starting with I"
+  introduction="Keep I in the first position, from IDEAL and IMAGE to INDEX and IVORY. Choose a longer opening or add an ending to narrow the four letters that follow."
+  starts="I"
+  examples={["IDEAL", "IMAGE", "INDEX", "INNER", "ISSUE", "IVORY"]}
+  questions={questions}
+>
+  <h2>Choose the next letter after I</h2>
+  <p>I is already entered in Starts with, and word length is fixed at five. Its equivalent pattern is <strong>I????</strong>. Leave the pattern blank to browse all matching beginnings, or use ? for each unknown position.</p>
+  <ul>
+    <li><strong>IN???</strong> fixes N second. The 53 matches include INDEX, INNER and INPUT.</li>
+    <li><strong>IM???</strong> fixes M second. IMAGE, IMBUE and IMPEL are among the 23 matches.</li>
+    <li><strong>I???E</strong> fixes E last. The 20 matches include IMAGE, IMBUE and IRATE.</li>
+  </ul>
+  <p>Choose an example above to replace the current clues, then add your other known letters. The full list below is grouped by its first two letters. Repeats are allowed by default: INNER and ISSUE are valid starting-I examples even though they repeat a consonant.</p>
+  <h2>Separate the first I from I in another position</h2>
+  <p>PRIVY has I third, while LIMIT has I second and fourth. Neither starts with I. The <a href="/5-letter-words-with-i-in-the-middle/">I-in-the-middle list</a> keeps I third with <strong>??I??</strong>; the <a href="/word-finder/">Word Finder</a> can place it at any known position or require it anywhere.</p>
+  <p>For I first with E last, keep both conditions; requiring E somewhere is a wider search. You can explore other beginnings on the <a href="/5-letter-words-ending-in-e/">E-ending page</a>. Reset filters here restores first I and five-letter length. Common first reorders live matches, and ⓘ opens available word meanings.</p>
+</FiveLetterCollection>
