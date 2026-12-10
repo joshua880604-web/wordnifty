@@ -23,6 +23,16 @@ export const fiveLetterTopics: readonly FiveLetterTopic[] = [
     searches: ["middle-a-ear", "middle-a-oat", "middle-a-ending-e"],
   },
   {
+    slug: "5-letter-words-with-e-in-the-middle",
+    label: "E in the middle",
+    group: "positions",
+    pattern: "??E??",
+    filters: {},
+    examplePattern: "??E?R",
+    examples: ["AHEAD", "BREAD", "CHEER", "FRESH", "SHELF", "TREND"],
+    searches: ["middle-e-ending-r", "middle-e-pair-second", "middle-e-pair-third"],
+  },
+  {
     slug: "5-letter-words-with-i-in-the-middle",
     label: "I in the middle",
     group: "positions",

@@ -64,7 +64,7 @@ describe("vowel and middle-letter topics", () => {
       }
     });
   }
-  it("does not mistake other middle fragments for A/I/O third", () => {
+  it("does not mistake other middle fragments for A/E/I/O third", () => {
     expect(wordFinder(dictionary, "??I??").length).toBe(1022);
     expect(wordFinder(dictionary, "??A??").length).toBe(1219);
     expect(wordFinder(dictionary, "??I??")).not.toContain("width");
@@ -85,6 +85,18 @@ describe("vowel and middle-letter topics", () => {
     expect(wordFinder(dictionary, "?OO??")).not.toContain("bloom");
     expect(wordFinder(dictionary, "??OO?")).toHaveLength(81);
     expect(wordFinder(dictionary, "??OO?")).not.toContain("boost");
+    const middleE = wordFinder(dictionary, "??E??");
+    expect(middleE).toHaveLength(861);
+    expect(middleE).toContain("bread");
+    expect(middleE).not.toContain("reach");
+    expect(middleE).not.toContain("eerie");
+    expect(wordFinder(dictionary, "??E?R", { ends: "R" })).toHaveLength(35);
+    expect(wordFinder(dictionary, "?EE??")).toHaveLength(128);
+    expect(wordFinder(dictionary, "?EE??")).toContain("geese");
+    expect(wordFinder(dictionary, "?EE??")).not.toContain("sheep");
+    expect(wordFinder(dictionary, "??EE?")).toHaveLength(109);
+    expect(wordFinder(dictionary, "??EE?")).toContain("sheep");
+    expect(wordFinder(dictionary, "??EE?")).not.toContain("geese");
   });
   it("retains the new options through local-progress encoding", () => {
     const state = { fields: { letters: "??I??", vowels: "0", vowelMode: "distinct", excludeY: true }, rounds: [] };

@@ -1,0 +1,33 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What are some five-letter words ending in LY?", "APPLY, BADLY, BELLY, DAILY, EARLY and FULLY all have L fourth and Y fifth. The complete word list includes every matching entry in our general English dictionary."],
+  ["Do L Y and LY describe the same ending?", "Yes, when the clue specifies the consecutive final two letters. Enter LY in Ends with or use ???LY. Requiring L and Y somewhere in the word does not fix their order or positions."],
+  ["What is the difference between ILY and LLY endings?", "ILY fixes I in position three, as in DAILY and DOILY. LLY fixes L in position three and four, as in BELLY and FULLY. Both keep L fourth and Y fifth, and both have their own example above."],
+  ["Can I keep S first while ending in LY?", "Yes. Choose S first, LY last, or enter S in Starts with and LY in Ends with. The pattern S??LY fits SADLY, SHYLY and SURLY, with two positions left unknown."],
+  ["Are all five-letter words ending in LY adverbs?", "No. The ending is a spelling condition, not a part-of-speech filter. BELLY and JELLY have noun uses, and APPLY is a verb. Open a word's ⓘ button for available source definitions and parts of speech."],
+  ["Does this list include words with L and Y anywhere?", "Only when their last two letters are LY. LYRIC starts with LY but ends in IC; LAYER has L and Y but ends in ER. For other positions use Word Finder. The general English word list is not an official game dictionary."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Ending in LY — Word List & Finder | WordNifty"
+  description="Find five-letter words ending in LY. Compare ILY and LLY endings, keep S first if needed, and narrow the full list with your known letters."
+  heading="5 Letter Words Ending in LY"
+  introduction="Keep L fourth and Y fifth, then work on the first three positions. Explore DAILY, BELLY or EARLY, choose a longer ending, and add the other clues you know."
+  ends="LY"
+  examples={["APPLY", "BADLY", "BELLY", "DAILY", "EARLY", "FULLY"]}
+  questions={questions}
+>
+  <h2>Keep the final L and Y together</h2>
+  <p>LY is already entered in Ends with. The five-position pattern is <strong>???LY</strong>: three unknown letters followed by L and Y. A clue that only says “contains L and Y” describes a wider set of words.</p>
+  <ul>
+    <li><strong>??ILY</strong> fixes I third. The 12 matches include DAILY, DOILY and GAILY.</li>
+    <li><strong>??LLY</strong> fixes L third and fourth. BELLY, FULLY and JELLY are among the 42 matches.</li>
+    <li><strong>S??LY</strong> keeps S first and LY last. The 15 matches include SADLY, SHYLY and SURLY.</li>
+  </ul>
+  <p>Choose one of these examples to load its conditions in the finder. The complete list below is grouped by the last three letters, including ILY, LLY and RLY. Reset filters restores LY at the end and the five-letter length.</p>
+  <h2>Check spelling separately from word meaning</h2>
+  <p>LY fixes two letters, not a part of speech. BADLY has an adverb use, BELLY and JELLY have noun uses, and APPLY is a verb. Open ⓘ beside a live result to read available source meanings. Common first helps compare familiar words while preserving the complete matching set.</p>
+  <p>LYRIC begins with LY but does not end with it. LAYER contains L and Y but ends in ER. For another position, use the <a href="/word-finder/">Word Finder</a>. For Y without the preceding L, explore the wider <a href="/5-letter-words-ending-in-y/">Y-ending list</a>. A clue with S first can also be explored on the <a href="/5-letter-words-starting-with-s/">S-starting page</a>.</p>
+</FiveLetterCollection>

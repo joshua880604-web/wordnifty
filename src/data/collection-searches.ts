@@ -11,6 +11,15 @@ export interface CollectionSearch {
 }
 
 export const collectionSearches: readonly CollectionSearch[] = [
+  { id: "r-prefix-ra", tool: "word-finder", label: "Starts with RA", description: "Keep R first and A second, with three positions left to fill.", input: "RA???", filters: { min: 5, max: 5, starts: "RA" }, words: ["RADAR", "RADIO", "RAISE"] },
+  { id: "r-prefix-re", tool: "word-finder", label: "Starts with RE", description: "Place E immediately after the first R.", input: "RE???", filters: { min: 5, max: 5, starts: "RE" }, words: ["REACH", "READY", "RESET"] },
+  { id: "r-prefix-ro", tool: "word-finder", label: "Starts with RO", description: "Fix O second while retaining the first R.", input: "RO???", filters: { min: 5, max: 5, starts: "RO" }, words: ["ROBIN", "ROBOT", "ROUGH"] },
+  { id: "ly-ending-ily", tool: "word-finder", label: "Ends in ILY", description: "Fix I third, L fourth and Y fifth.", input: "??ILY", filters: { min: 5, max: 5, ends: "ILY" }, words: ["DAILY", "DOILY", "GAILY"] },
+  { id: "ly-ending-lly", tool: "word-finder", label: "Ends in LLY", description: "Place a second L immediately before the final LY.", input: "??LLY", filters: { min: 5, max: 5, ends: "LLY" }, words: ["BELLY", "FULLY", "JELLY"] },
+  { id: "ly-starting-s", tool: "word-finder", label: "S first, LY last", description: "Keep both ends fixed and explore the two unknown positions.", input: "S??LY", filters: { min: 5, max: 5, starts: "S", ends: "LY" }, words: ["SADLY", "SHYLY", "SURLY"] },
+  { id: "middle-e-ending-r", tool: "word-finder", label: "E third, R last", description: "Keep the middle E and fix R in the fifth position.", input: "??E?R", filters: { min: 5, max: 5, ends: "R" }, words: ["CHEER", "CLEAR", "SPEAR"] },
+  { id: "middle-e-pair-second", tool: "word-finder", label: "EE in positions 2–3", description: "Place an additional E immediately before the middle E.", input: "?EE??", filters: { min: 5, max: 5 }, words: ["BEECH", "GEESE", "TEETH"] },
+  { id: "middle-e-pair-third", tool: "word-finder", label: "EE in positions 3–4", description: "Place an additional E immediately after the middle E.", input: "??EE?", filters: { min: 5, max: 5 }, words: ["CHEER", "SHEEP", "SWEET"] },
   { id: "t-prefix-to", tool: "word-finder", label: "Starts with TO", description: "Fix T first and O second, leaving three unknown positions.", input: "TO???", filters: { min: 5, max: 5, starts: "TO" }, words: ["TOAST", "TODAY", "TOUCH"] },
   { id: "t-prefix-tea", tool: "word-finder", label: "Starts with TEA", description: "Keep the first three letters together and explore the twelve matches.", input: "TEA??", filters: { min: 5, max: 5, starts: "TEA" }, words: ["TEACH", "TEAMS", "TEARS"] },
   { id: "t-first-ending-e", tool: "word-finder", label: "T first, E last", description: "Combine the first and last letters while keeping three positions open.", input: "T???E", filters: { min: 5, max: 5, starts: "T", ends: "E" }, words: ["TABLE", "TASTE", "THERE"] },

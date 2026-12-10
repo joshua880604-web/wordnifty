@@ -61,6 +61,15 @@ export const fiveLetterCollections: readonly FiveLetterCollectionDefinition[] =
       searches: ["o-ending-e", "o-ending-en", "o-prefix-op"],
     },
     {
+      slug: "5-letter-words-starting-with-r",
+      label: "Starting with R",
+      field: "starts",
+      value: "R",
+      examplePattern: "R???E",
+      examples: ["RADIO", "RAISE", "REACH", "READY", "ROBOT", "ROUGH"],
+      searches: ["r-prefix-ra", "r-prefix-re", "r-prefix-ro"],
+    },
+    {
       slug: "5-letter-words-starting-with-s",
       label: "Starting with S",
       field: "starts",
@@ -153,6 +162,17 @@ export const fiveLetterCollections: readonly FiveLetterCollectionDefinition[] =
       examplePattern: "?A?LE",
       examples: ["AGILE", "AMPLE", "APPLE", "CABLE", "SMILE", "TABLE"],
       searches: ["le-ending-ale", "le-second-a", "le-starting-a"],
+    },
+    {
+      slug: "5-letter-words-ending-in-ly",
+      label: "Ending in LY",
+      field: "ends",
+      value: "LY",
+      examplePattern: "??ILY",
+      examples: ["APPLY", "BADLY", "BELLY", "DAILY", "EARLY", "FULLY"],
+      searches: ["ly-ending-ily", "ly-ending-lly", "ly-starting-s"],
+      groupBy: "suffix",
+      groupLength: 3,
     },
     {
       slug: "5-letter-words-ending-in-t",

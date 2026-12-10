@@ -29,6 +29,9 @@ const routes = [
   "/5-letter-words-starting-with-e/",
   "/5-letter-words-starting-with-t/",
   "/5-letter-words-starting-with-m/",
+  "/5-letter-words-starting-with-r/",
+  "/5-letter-words-ending-in-ly/",
+  "/5-letter-words-with-e-in-the-middle/",
   "/5-letter-words-ending-in-al/",
   "/5-letter-words-ending-in-e/",
   "/5-letter-words-ending-in-ee/",
@@ -545,7 +548,7 @@ test("five-letter navigation connects categories, collections, and the finder", 
     name: "Five-letter word collections",
     exact: true,
   });
-  await expect(collections.getByRole("link")).toHaveCount(23);
+  await expect(collections.getByRole("link")).toHaveCount(26);
   const combinedPath = "/5-letter-words-starting-with-s-and-ending-with-e/";
   await expect(page.locator(`#first-and-last a[href="${combinedPath}"]`)).toHaveCount(1);
   await expect(page.locator(`#starting-letters a[href="${combinedPath}"]`)).toHaveCount(0);

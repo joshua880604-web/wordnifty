@@ -20,7 +20,7 @@ for (const word of words) {
       <details class="dictionary-group">
         <summary>
           {groupBy === "suffix" ? "Ends in" : "Starts with"} {prefix}
-          <span>{entries.length.toLocaleString("en")} words</span>
+          <span>{entries.length.toLocaleString("en")} {entries.length === 1 ? "word" : "words"}</span>
         </summary>
         <ul
           class="static-word-list"

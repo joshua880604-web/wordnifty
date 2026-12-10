@@ -1,0 +1,33 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What are some five-letter words starting with R?", "RADIO, RAISE, REACH, READY, ROBOT and ROUGH all have R first. Every entry in the full list has exactly five letters; add more of your known letters to narrow the matches."],
+  ["How do I find words beginning with RA, RE or RO?", "Choose the corresponding starting example above. RA??? fixes A second, RE??? fixes E second, and RO??? fixes O second. Three positions remain unknown in each pattern."],
+  ["Does an R word containing E always start with RE?", "No. RAISE has E fifth but starts with RA. REACH has E second and starts with RE. Use Contains letters E when its position is unknown, or Starts with RE when it must come directly after R."],
+  ["Can a word start and end with R?", "Yes. RADAR, REFER and RIVER do. Keep R in Starts with and add R in Ends with, or use R???R. The page's default first R alone does not require a final R."],
+  ["What if R is somewhere other than the first position?", "Use a five-position pattern in Word Finder. BREAD has R second and CIDER has R fifth, so neither belongs in this starting-R list. A Contains letters clue alone allows R anywhere."],
+  ["Are all these words accepted by Wordle or Scrabble?", "Acceptance depends on your game's dictionary. This general English list includes uncommon entries, regional spellings and inflections. Common first changes the order, and available word meanings help you compare results; neither certifies game acceptance."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with R — Word List & Finder | WordNifty"
+  description="Find five-letter words starting with R. Explore RA, RE and RO prefixes, add known positions, and filter the complete alphabetical word list."
+  heading="5 Letter Words Starting with R"
+  introduction="Keep R in the first position and narrow the four letters after it. RADIO, REACH and ROBOT have different second letters; choose the opening you know, then add an ending or other clues."
+  starts="R"
+  examples={["RADIO", "RAISE", "REACH", "READY", "ROBOT", "ROUGH"]}
+  questions={questions}
+>
+  <h2>Choose the letter that follows R</h2>
+  <p>R is already entered in Starts with, and the word length is fixed at five. The equivalent pattern is <strong>R????</strong>. Leave the pattern blank to browse the entire list, or replace each known position while keeping ? for unknown letters.</p>
+  <ul>
+    <li><strong>RA???</strong> fixes A second. The 139 matches include RADAR, RADIO and RAISE.</li>
+    <li><strong>RE???</strong> fixes E second. REACH, READY and RESET are among the 179 matches.</li>
+    <li><strong>RO???</strong> fixes O second. The 127 matches include ROBIN, ROBOT and ROUGH.</li>
+  </ul>
+  <p>Choose an example above to load that prefix, then add an ending, required letters or exclusions. The full static list below is grouped by its first two letters. Common first reorders the live results, and each result's ⓘ button opens letter positions and available meanings.</p>
+  <h2>Keep a first R separate from an R elsewhere</h2>
+  <p>BREAD has R second; CIDER has R fifth. To search those positions, use <strong>?R???</strong> or <strong>????R</strong> in the <a href="/word-finder/">Word Finder</a>. This page starts with R first. If the final letter is also R, enter it in Ends with: RADAR, REFER and RIVER fit both ends.</p>
+  <p>RAISE contains E but does not begin with RE. A known final E belongs in Ends with; an E of unknown position belongs in Contains letters. You can compare the <a href="/5-letter-words-ending-in-e/">E-ending list</a> or return to <a href="/5-letter-words/">all five-letter words</a>. Reset filters here restores first R and the five-letter length.</p>
+</FiveLetterCollection>
