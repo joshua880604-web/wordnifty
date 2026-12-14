@@ -42,7 +42,7 @@ build 包含词库生成、Astro TypeScript 检查、静态构建与 404 路径�
 
 - `/` 和 `/tools/` 提供品牌入口与工具导航。
 - `/word-unscrambler/` 从字母池查词，支持两个 blank、长度、首尾和包含筛选。
-  支持 Use all tiles；结果标记空白牌替代的字母及未用牌，复制仍只包含单词。
+  支持 Use all tiles。结果标记空白牌替代的字母及未用牌。多种长度可切换查看，Copy all 只复制所选长度的全部匹配词。
 - `/anagram-solver/` 精确使用全部字母查找单词或双词组合。双词模式支持每词长度、必含完整单词、排除单词及最多 1,000 组结果，达到上限时明确提示。
 - `/word-finder/` 联合匹配位置、词长、首尾、任意顺序包含、连续片段、排除与字母不重复。位置预览与可编辑示例帮助输入；当前条件可逐项移除，无结果时显示具体冲突与调整入口。
   元音筛选精确匹配 AEIOU 出现次数或不同种类数；Y 可单独排除。筛选、结果计数、复制和本机进度共用同一条件。
@@ -52,6 +52,7 @@ build 包含词库生成、Astro TypeScript 检查、静态构建与 404 路径�
 - `/5-letter-words-starting-with-o/`、`/5-letter-words-starting-with-e/`、`/5-letter-words-ending-in-et/`、`/5-letter-words-ending-in-y/` 分别提供 260、289、87、1,252 个静态匹配词，以及 14 个可编辑的组合示例。Y 结尾完整列表按末两位分组；八个条件页与中心页互链。
 - `/5-letter-words-with-most-vowels/` 与 `/5-letter-words-with-no-vowels/` 分别提供 28 个四次元音词与 54 个无 AEIOU 词。专题额外展示四种不同元音的 9 词、排除 AEIOUY 的 5 词，以及计算口径和 FAQ。
 - `/5-letter-words-with-a-in-the-middle/` 与 `/5-letter-words-with-i-in-the-middle/` 提供第三位 A/I 的 1,219/1,022 词表；默认模式可编辑、保存、恢复和重置。四个新专题共增加 12 个可编辑示例，详见 [元音与位置页说明](docs/VOWEL-AND-POSITION-PAGES.md)。
+- H、IT、SE 结尾与 D、G 开头页增加 15 组可编辑示例。ET 页支持放宽 A 的位置，中间 I 页可切换是否限定第三位。详见[词表与筛选说明](docs/FIVE-LETTER-REFINEMENTS.md)。
 - `/guides/` 汇总三篇工具教程，分别说明字母池与 Anagram、位置及包含筛选、重复字母颜色反馈。教程、条件页与工具相互链接，共用可直接载入的查询示例。
 - `/about/`、`/contact/`、`/dictionary/`、`/privacy-policy/`、`/terms/`、`/disclaimer/` 提供信息与来源。
 - `/404/` 展示找不到页面的说明，根目录 404.html 供静态主机返回实际 404。

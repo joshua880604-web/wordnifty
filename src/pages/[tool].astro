@@ -36,6 +36,9 @@ const schema = {
     <p class="eyebrow">{tool.title}</p><h1>{tool.name}</h1><p>
       {tool.description}
     </p>
+    {tool.slug === "five-letter-word-helper" && (
+      <p>Only know a few positions? <a href="/5-letter-words/">Find five-letter words without color clues</a>.</p>
+    )}
   </section>
   <div class="container tool-layout">
     <div><ToolApp tool={tool.slug} /></div><aside class="tool-sidebar">

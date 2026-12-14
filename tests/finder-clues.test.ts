@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inspectFinderClues } from "../src/lib/finder-clues";
+import { inspectFinderClues, thirdLetterEdit } from "../src/lib/finder-clues";
 import { wordFinder } from "../src/lib/word-finder";
 import { Dictionary } from "../src/lib/dictionary";
 
@@ -122,5 +122,30 @@ describe("Finder without repeated letters", () => {
     expect(
       wordFinder(dictionary, "?????", { contains: "AA", unique: false }),
     ).toEqual(["cabal"]);
+  });
+});
+
+describe("third-letter edits", () => {
+  it("recognizes a split AET clue while keeping the other positions", () => {
+    expect(thirdLetterEdit("C*A??", { ends: "E T", contains: "CA" }, "a"))
+      .toMatchObject({ pattern: "c????", ends: "et", contains: "ca" });
+    expect(thirdLetterEdit("??AET", {}, "a"))
+      .toMatchObject({ pattern: "???et", ends: "et", contains: "a" });
+    expect(thirdLetterEdit("", { ends: "aet" }, "a"))
+      .toMatchObject({ pattern: "", ends: "et", contains: "a" });
+  });
+
+  it("never replaces unrelated, incomplete or conflicting endings", () => {
+    expect(thirdLetterEdit("??A??", { ends: "T" }, "a")).toBeUndefined();
+    expect(thirdLetterEdit("??I??", { ends: "AET" }, "a")).toBeUndefined();
+    expect(thirdLetterEdit("", { ends: "CAET" }, "a")).toBeUndefined();
+    expect(thirdLetterEdit("??AET", { starts: "STA" }, "a")).toBeUndefined();
+  });
+
+  it("avoids a misleading switch when another field fixes position three", () => {
+    expect(thirdLetterEdit("??I??", { starts: "BRI" }, "i")).toBeUndefined();
+    expect(thirdLetterEdit("??I??", { ends: "IET" }, "i")).toBeUndefined();
+    expect(thirdLetterEdit("??I??", { contains: "II" }, "i"))
+      .toMatchObject({ pattern: "", contains: "ii" });
   });
 });

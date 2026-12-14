@@ -1,0 +1,97 @@
+import { test, expect } from "@playwright/test";
+
+test.use({ viewport: { width: 375, height: 812 } });
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => localStorage.setItem("wordnifty-analytics-v1", "deny"));
+});
+
+test("AET stays empty until the user moves A, with other clues and undo intact", async ({ page }) => {
+  await page.goto("/5-letter-words-ending-in-et/");
+  const title = page.locator(".result-title");
+  const pattern = page.locator("[name=letters]");
+  const ends = page.locator("[name=ends]");
+  const action = page.getByRole("button", { name: "Keep ET, allow A anywhere" });
+  await expect(title).toHaveText("87 words found");
+  await ends.fill("AET");
+  await expect(title).toHaveText("0 words found");
+  await expect(ends).toHaveValue("AET");
+  await action.click();
+  await expect(title).toHaveText("17 words found");
+  await expect(ends).toHaveValue("ET");
+  await expect(page.locator("[name=contains]")).toHaveValue("A");
+  await expect(page.locator(".word-chip")).toContainText(["ASSET"]);
+  await page.locator(".undo-progress").click();
+  await expect(ends).toHaveValue("AET");
+  await expect(title).toHaveText("0 words found");
+  await ends.fill("ET");
+  await pattern.fill("C?AET");
+  await page.locator("[name=excludes]").fill("R");
+  await action.click();
+  await expect(pattern).toHaveValue("C??ET");
+  await expect(page.locator("[name=excludes]")).toHaveValue("R");
+  await expect(page.getByRole("button", { name: "Copy CADET", exact: true })).toBeVisible();
+  await expect(action).toBeHidden();
+});
+
+test("I can move and return to the middle without discarding known positions or repeated I", async ({ page }) => {
+  await page.goto("/5-letter-words-with-i-in-the-middle/");
+  const title = page.locator(".result-title");
+  const pattern = page.locator("[name=letters]");
+  const required = page.locator("[name=contains]");
+  const move = page.getByRole("button", { name: "Allow I anywhere" });
+  const fix = page.getByRole("button", { name: "Fix I in position 3" });
+  await expect(title).toHaveText("1,022 words found");
+  await move.click();
+  await expect(title).toHaveText("3,473 words found");
+  await fix.click();
+  await expect(title).toHaveText("1,022 words found");
+  await pattern.fill("S?I?E");
+  await required.fill("II");
+  await move.click();
+  await expect(pattern).toHaveValue("S???E");
+  await expect(required).toHaveValue("II");
+  await page.reload();
+  await fix.click();
+  await expect(pattern).toHaveValue("S?I?E");
+  await expect(required).toHaveValue("II");
+  await pattern.fill("S?A?E");
+  await expect(fix).toBeHidden();
+  await expect(move).toBeHidden();
+});
+
+test("rack lengths filter all matches, survive sorting and reset on input", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/word-unscrambler/");
+  const letters = page.locator("[name=letters]");
+  const submit = page.getByRole("button", { name: "Find words", exact: true });
+  const title = page.locator(".result-title");
+  const group = page.locator(".rack-lengths");
+  await letters.fill("TAC");
+  await submit.click();
+  await expect(title).toHaveText("4 words found");
+  await group.getByText("3 letters · All tiles (2)").click();
+  await expect(title).toHaveText("2 words found");
+  await page.locator("[name=sort]").selectOption("alpha");
+  await expect(group.locator("[aria-pressed=true]")).toHaveText("3 letters · All tiles (2)");
+  await expect(page.locator(".word-chip")).toHaveText(["ACT", "CAT"]);
+  await page.locator(".copy-all").click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("ACT\nCAT");
+  await group.getByText("2 letters (2)").click();
+  await expect(page.locator(".word-chip")).toHaveText(["AT", "TA"]);
+  await group.getByText("All lengths (4)").click();
+  await expect(page.locator(".word-chip")).toHaveCount(4);
+  await letters.fill("STARE??");
+  await expect(group).toBeHidden();
+  await submit.click();
+  await group.getByText(/^5 letters/).click();
+  await expect(page.locator(".word-chip")).toHaveCount(120);
+  await page.locator(".more-results").click();
+  const shown = await page.locator(".word-chip").allTextContents();
+  expect(shown.length).toBeGreaterThan(120);
+  expect(shown.every((word) => word.length === 5)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator("[name=useAll]").check();
+  await submit.click();
+  await expect(page.locator(".word-chip").first()).toBeVisible();
+  await expect(group).toBeHidden();
+});

@@ -1,0 +1,31 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What are common five-letter words ending in H?", "BEACH, COACH, EARTH, FRESH, MOUTH, NORTH and WATCH all fit ????H."],
+  ["Which ending has the most matches here?", "CH leads with 125 entries, followed by TH with 79 and SH with 59. These are counts of spellings in the WordNifty list."],
+  ["What five-letter words end in PH?", "GRAPH, GLYPH and LYMPH fit ???PH. In all three words the last two letters make an F sound."],
+  ["Can H be last if O is second?", "Yes. MOUTH, NORTH and TOUCH all fit ?O??H. Leave the two letters between O and H open if you do not know the ending."],
+  ["Can a five-letter word end in RH?", "MYRRH is the only match in this list. It needs two copies of R, so turn off No repeated letters to see it."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Ending in H — Word List & Finder | WordNifty"
+  description="Find five-letter words ending in H. Compare CH, TH, SH and PH endings, browse each group and filter by the other letters you know."
+  heading="5 Letter Words Ending in H"
+  introduction="BEACH, EARTH, FRESH and GRAPH all end in H. The letter just before H separates these words into smaller groups. Try CH, TH or PH below."
+  ends="H"
+  examples={["BEACH", "EARTH", "FRESH", "GRAPH", "NORTH", "WATCH"]}
+  questions={questions}
+>
+  <h2>Which letter comes before H?</h2>
+  <p>If your clue is a sound, check the spelling before you narrow the list. <strong>BEACH</strong> and <strong>WATCH</strong> both end in CH, even though WATCH has an extra T just before the pair. <strong>GRAPH</strong> ends with the same sound as STAFF, but only GRAPH has a final H.</p>
+  <ul>
+    <li><strong>???CH</strong> gives 125 matches. Try C first as well to find COACH or COUCH.</li>
+    <li><strong>???TH</strong> gives 79 matches. EARTH uses five different letters, while TOOTH repeats both O and T.</li>
+    <li><strong>???PH</strong> gives 17 matches. Add Y in the middle to find GLYPH and LYMPH.</li>
+  </ul>
+  <h2>Keep the ending open when the clue is earlier</h2>
+  <p>For an O in the second square, use <strong>?O??H</strong>. The 62 matches include NORTH and TOUCH. Choosing TH too soon would lose TOUCH. Reset filters restores the entire H list, grouped below by the final pair.</p>
+  <p>For SH at the end, enter SH in Ends with to find FRESH or BRUSH. The <a href="/5-letter-words-starting-with-sh/">SH starting list</a> puts the same pair at the other end, as in SHINE.</p>
+</FiveLetterCollection>

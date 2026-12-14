@@ -1,0 +1,30 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What are five-letter words starting with G?", "GIANT, GLASS, GLIDE, GLOVE, GRADE and GRAPE are six examples. All fit G????."],
+  ["Which G words end in E?", "GRAPE, GLIDE and GLOVE fit G???E. You can also put R second to find GRADE and GRACE."],
+  ["What starts with GI and has five letters?", "GIANT, GIDDY and GIFTS all begin with GI. Use GI??? for the complete group of 53 entries."],
+  ["Which G words have A as the third letter?", "GIANT, GLASS and GRAPE all fit G?A??. Add a final E to keep GRAPE and drop the other two."],
+  ["Can I look for GE rather than a final E?", "Yes. Enter GE in Starts with and clear any pattern or ending. GECKO, GEESE and GENIE begin with GE."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with G — Word List & Finder | WordNifty"
+  description="Browse five-letter words starting with G. Find G words ending in E, starting with GI or containing A in the middle, and combine your clues."
+  heading="5 Letter Words Starting with G"
+  introduction="Start with GIANT, GLASS and GRAPE. All three have A in the middle, but only GRAPE ends in E. Try each clue below, then combine them in the finder."
+  starts="G"
+  examples={["GIANT", "GLASS", "GLIDE", "GLOVE", "GRADE", "GRAPE"]}
+  questions={questions}
+>
+  <h2>Combine a middle A with a final E</h2>
+  <p>Choose <strong>G first, A third</strong> for 76 matches, including GIANT and GLASS. Now enter E in Ends with. The combined clues match <strong>G?A?E</strong>, which fits GRACE, GRADE and GRAPE. The fourth letter distinguishes those three.</p>
+  <p>If A was only a guess, choose <strong>G first, E last</strong> to see all 87 matches, including GLIDE and GLOVE. To keep the A but drop the G, open <a href="/5-letter-words-with-a-in-the-middle/">A in the middle</a>.</p>
+  <h2>Browse by the second or third letter</h2>
+  <ul>
+    <li><strong>GI???</strong> gives 53 matches. GIANT puts I second. GLIDE puts it third and belongs in the <a href="/5-letter-words-with-i-in-the-middle/">middle I list</a>.</li>
+    <li><strong>GE???</strong> gives 59 matches. GECKO has one E, GENIE has two and GEESE has three.</li>
+    <li><strong>GRA??</strong> gives 29 matches. Use this when R is also confirmed but the ending might be IN, as in GRAIN.</li>
+  </ul>
+</FiveLetterCollection>

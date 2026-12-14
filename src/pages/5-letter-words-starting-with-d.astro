@@ -1,0 +1,30 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["Which five-letter words start with D?", "DANCE, DEATH, DELTA, DONOR, DOUBT and DRIVE all fit D????. Browse the list by the first two letters."],
+  ["What starts with D and ends in E?", "DANCE, DODGE and DRIVE are among 62 matches for D???E. Enter E in Ends with to fix it in the last square."],
+  ["What are five-letter words beginning with DRA?", "DRAFT, DRAIN and DRAMA fit DRA??. There are 21 words in that group in this dictionary."],
+  ["Can D appear twice?", "Yes. DODGE has D first and third. Enter DD in Contains letters with D first to require another D anywhere."],
+  ["Which D words end in T?", "DEBIT, DONUT and DRIFT fit D???T. If the next-to-last letter is I, use D??IT to keep DEBIT."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with D — Word List & Finder | WordNifty"
+  description="Find five-letter words starting with D. Browse DE and DO words, fix E at the end or narrow the list by known middle letters and repeats."
+  heading="5 Letter Words Starting with D"
+  introduction="DANCE, DODGE and DRIVE share a first D and a final E. Choose D first, E last to see that group, or start with DE or DO if you know the second letter."
+  starts="D"
+  examples={["DANCE", "DEATH", "DELTA", "DODGE", "DONOR", "DRIVE"]}
+  questions={questions}
+>
+  <h2>Move E from the second square to the last</h2>
+  <p>Try <strong>DE???</strong> for DEATH, DELTA and DEPTH. Those are three of 133 matches. If the E belongs at the end, choose <strong>D first, E last</strong> to get 62 matches. DRIVE now fits. DEPTH drops out because it ends in H.</p>
+  <p>When E could be anywhere, keep D in Starts with and put E in Contains letters. This brings both DRIVE and DEPTH into play. To compare other first letters, see <a href="/5-letter-words-ending-in-e/">all E endings</a>.</p>
+  <h2>Use another clue to separate similar starts</h2>
+  <ul>
+    <li><strong>DO???</strong> gives 145 matches. DODGE repeats D, DONOR repeats O and DOUBT uses each letter once. No repeated letters keeps DOUBT.</li>
+    <li><strong>DRA??</strong> gives 21 matches. A final T picks DRAFT over DRAIN and DRAMA.</li>
+    <li><strong>D???T</strong> gives 43 matches, including DEBIT, DONUT and DRIFT. Compare <a href="/5-letter-words-ending-in-it/">IT endings</a> if I is confirmed fourth.</li>
+  </ul>
+</FiveLetterCollection>

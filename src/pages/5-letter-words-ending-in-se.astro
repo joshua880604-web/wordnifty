@@ -1,0 +1,27 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What are some five-letter words ending in SE?", "AMUSE, ARISE, CLOSE, HORSE, HOUSE and MOUSE have S fourth and E fifth."],
+  ["Which words start with A and end in SE?", "ABUSE, AMUSE, ARISE and AROSE all fit A??SE. The complete group contains seven entries here."],
+  ["Which five-letter words end in ISE?", "RAISE, NOISE and POISE are among the 19 words matching ??ISE. The I is the middle letter."],
+  ["Is an O in the second position the same as ending in OSE?", "No. HOUSE fits ?O?SE and has U third. CLOSE fits ??OSE and has O third. GOOSE fits both because it has two Os."],
+  ["Can SE words have five different letters?", "Yes. HOUSE, MOUSE and ARISE each use five different letters. No repeated letters removes words like GOOSE and GEESE."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Ending in SE — Word List & Finder | WordNifty"
+  description="Find five-letter words ending in SE. Compare O second with O third, try ISE endings or start with A and narrow the list with your other clues."
+  heading="5 Letter Words Ending in SE"
+  introduction="HOUSE and HORSE put O second. CLOSE and CHOSE put it third. All four end in SE. Use the finder to pin down the O or try another clue."
+  ends="SE"
+  examples={["AMUSE", "ARISE", "CLOSE", "HORSE", "HOUSE", "MOUSE"]}
+  questions={questions}
+>
+  <h2>Decide where the O belongs</h2>
+  <p>Compare <strong>?O?SE</strong> with <strong>??OSE</strong>. The first gives 38 matches, including HORSE and MOUSE. The second gives 15 matches, including CLOSE and CHOSE. GOOSE appears in both groups, so adding the counts would count it twice.</p>
+  <p>When only the presence of O is certain, leave the pattern blank and put O in Contains letters with SE in Ends with. If you know O is third, you can also start from the <a href="/5-letter-words-with-o-in-the-middle/">middle O list</a>.</p>
+  <h2>Separate ARISE from AROSE</h2>
+  <p>Choose <strong>A first, SE last</strong> for seven matches, including both words. Add R in the second square to make <strong>AR?SE</strong>. An I in the middle gives ARISE. An O gives AROSE.</p>
+  <p>For more ISE endings, choose <strong>Ends in ISE</strong> to see 19 matches, including POISE and NOISE. If you only know the last E, open the broader <a href="/5-letter-words-ending-in-e/">E ending list</a>. To rule out duplicate letters throughout the SE list, reset and select No repeated letters for 83 matches.</p>
+</FiveLetterCollection>

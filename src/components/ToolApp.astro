@@ -424,6 +424,12 @@ const example =
           : "Enter your letters above and see what you can discover."
       }
     </p>
+    {defaultPattern === "??I??" && (
+      <button type="button" class="middle-position recovery-button" hidden />
+    )}
+    {unscrambler && (
+      <div class="rack-lengths recovery-actions" role="group" aria-label="Show words by length" hidden />
+    )}
     {anagram && <p class="anagram-result-note" hidden />}
     {helper && (
       <section class="guess-suggestions" hidden aria-labelledby="next-guess-heading">

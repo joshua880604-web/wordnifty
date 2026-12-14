@@ -19,6 +19,10 @@ export const tools = [
       "Results use each letter no more often than it appears in your rack. A blank replaces one missing letter. Shorter words are included unless you change the minimum length. “Contains” requires each listed letter, including repeated letters, in any order.",
     faqs: [
       [
+        "What words can I make with these letters?",
+        "Try TAC. ACT and CAT use all three tiles. AT and TA leave C unused. When several lengths match, choose a length to see and copy just those words. All lengths brings the other matches back.",
+      ],
+      [
         "Can I use a blank tile?",
         "Yes. Enter ? or * for each blank, with a maximum of two. Each blank can represent one English letter.",
       ],

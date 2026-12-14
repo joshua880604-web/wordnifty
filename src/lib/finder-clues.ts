@@ -221,3 +221,40 @@ export function inspectFinderClues(pattern: string, filters: Filters) {
   }
   return { pattern: value, conditions, conflicts, lengthMismatch: false };
 }
+
+// Return an explicit edit. A zero-result search must never rewrite the clues.
+export function thirdLetterEdit(
+  pattern: string,
+  filters: Filters,
+  target: "a" | "i",
+) {
+  const f = validateFilters(filters);
+  const mask = letters(pattern, true).replace(/\*/g, "?") || "?????";
+  if (mask.length !== 5 || (f.starts?.length ?? 0) > 2) return;
+  const end = f.ends ?? "";
+  const contains = f.contains ?? "";
+  if (target === "a") {
+    // AET can come from the pattern, the ending, or a combination of both.
+    if (!"aet".endsWith(end)) return;
+    const suffix = mask.slice(2);
+    if ([...suffix].some((letter, i) => letter !== "?" && letter !== "aet"[i])) return;
+    if (suffix.slice(0, 3 - end.length) + end !== "aet") return;
+  } else {
+    if (end.length > 2) return;
+    if (mask[2] === "?" && contains.includes("i"))
+      return {
+        label: "Fix I in position 3",
+        pattern: mask.slice(0, 2) + "i" + mask.slice(3),
+        contains,
+      };
+    if (mask[2] !== "i") return;
+  }
+
+  const relaxed = mask.slice(0, 2) + "?" + mask.slice(3);
+  return {
+    label: target === "a" ? "Keep ET, allow A anywhere" : "Allow I anywhere",
+    pattern: relaxed === "?????" ? "" : relaxed,
+    contains: contains.includes(target) ? contains : contains + target,
+    ends: target === "a" ? "et" : undefined,
+  };
+}

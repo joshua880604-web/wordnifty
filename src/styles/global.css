@@ -1147,6 +1147,15 @@ button.condition-chip:hover,
   flex-wrap: wrap;
   gap: 8px;
 }
+.middle-position,
+.rack-lengths {
+  margin-bottom: 16px;
+}
+.rack-lengths button[aria-pressed="true"] {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: white;
+}
 span.condition-chip {
   background: #edf1f4;
 }

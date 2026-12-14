@@ -13,6 +13,11 @@ const sourceWords = [
   ),
 ].sort();
 const counts: Record<string, number> = {
+  "5-letter-words-ending-in-h": 356,
+  "5-letter-words-ending-in-it": 71,
+  "5-letter-words-starting-with-d": 656,
+  "5-letter-words-starting-with-g": 621,
+  "5-letter-words-ending-in-se": 151,
   "5-letter-words-starting-with-i": 161,
   "5-letter-words-starting-with-u": 183,
   "5-letter-words-ending-in-el": 107,

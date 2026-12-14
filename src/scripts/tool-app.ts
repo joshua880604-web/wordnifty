@@ -4,7 +4,7 @@ import type { Round, Feedback } from "../lib/five-letter-helper";
 import type { Filters } from "../lib/filters";
 import { searchExamples } from "../data/search-examples";
 import { trackToolSearch, trackToolCopy } from "./analytics";
-import { inspectFinderClues, type FinderField } from "../lib/finder-clues";
+import { inspectFinderClues, thirdLetterEdit, type FinderField } from "../lib/finder-clues";
 import type { TwoWordOptions } from "../lib/two-word-anagrams";
 import { createGuessSuggestions } from "./guess-suggestions";
 import { rackUsage } from "../lib/rack-usage";
@@ -141,6 +141,17 @@ if (app) {
     control.focus();
   }
 
+  const middlePosition = root.querySelector<HTMLButtonElement>(".middle-position");
+  function applyThirdLetterEdit(edit: NonNullable<ReturnType<typeof thirdLetterEdit>>) {
+    detachLinkedInput();
+    clearTimeout(timer);
+    input.value = edit.pattern.toUpperCase();
+    (form.elements.namedItem("contains") as HTMLInputElement).value = edit.contains.toUpperCase();
+    if (edit.ends) (form.elements.namedItem("ends") as HTMLInputElement).value = edit.ends.toUpperCase();
+    search();
+    if (!middlePosition) heading.focus({ preventScroll: true });
+  }
+
   function updateFinderClues(filters: Filters) {
     if (tool !== "word-finder") return;
     const clues = root.querySelector<HTMLElement>(".finder-clues")!;
@@ -156,6 +167,14 @@ if (app) {
     } catch {
       // The worker displays the validation error. Never leave a preview of
       // an earlier valid pattern beside the new, invalid input.
+    }
+    if (middlePosition) {
+      const edit = finderView && thirdLetterEdit(finderView.pattern, filters, "i");
+      middlePosition.hidden = !edit;
+      if (edit) {
+        middlePosition.textContent = edit.label;
+        middlePosition.onclick = () => applyThirdLetterEdit(edit);
+      }
     }
     clues.hidden = !finderView?.conditions.length;
     preview.hidden = !finderView?.pattern;
@@ -215,6 +234,10 @@ if (app) {
       button.textContent = label;
       button.addEventListener("click", run);
       actions.append(button);
+    }
+    if (root.dataset.fixedLength === "5" && finderView && !finderView.conflicts.length) {
+      const edit = thirdLetterEdit(finderView.pattern, readFilters(), "a");
+      if (edit) action(edit.label, () => applyThirdLetterEdit(edit));
     }
     action("Edit pattern", () => {
       input.focus();
@@ -370,6 +393,50 @@ if (app) {
       return false;
     }
   }
+  const rackLengths = root.querySelector<HTMLElement>(".rack-lengths");
+  let selectedLength = 0;
+  function showRackLengths(all: string[]) {
+    if (!rackLengths) return;
+    const counts = new Map<number, number>();
+    for (const word of all) counts.set(word.length, (counts.get(word.length) ?? 0) + 1);
+    if (counts.size < 2) return;
+    const tiles = resultRack.replace(/\s/g, "").length;
+    const group = rackLengths;
+    group.hidden = false;
+    function selectLength(length: number) {
+      selectedLength = length;
+      words = length ? all.filter((word) => word.length === length) : all;
+      for (const button of group.querySelectorAll("button"))
+        button.setAttribute("aria-pressed", String(Number(button.dataset.length) === length));
+      visible = 0;
+      results.replaceChildren();
+      heading.textContent = wordCount(words.length);
+      status.textContent = length
+        ? `Showing ${words.length.toLocaleString("en")} of ${all.length.toLocaleString("en")} matches. Copy all includes only ${length}-letter words.`
+        : "Showing all matching lengths. Click a word to copy it, or ⓘ for details.";
+    }
+    for (const length of [0, ...[...counts.keys()].sort((a, b) => b - a)]) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "recovery-button";
+      button.dataset.length = String(length);
+      button.setAttribute("aria-pressed", String(length === 0));
+      const label = length ? `${length} letters${length === tiles ? " · All tiles" : ""}` : "All lengths";
+      button.textContent = `${label} (${(counts.get(length) ?? all.length).toLocaleString("en")})`;
+      button.addEventListener("click", () => {
+        selectLength(length);
+        renderWords();
+        root.dispatchEvent(new Event("wordnifty:tool-state-change"));
+      });
+      group.append(button);
+    }
+    if (counts.has(selectedLength)) selectLength(selectedLength);
+  }
+
+  function wordCount(count: number) {
+    return `${count.toLocaleString("en")} ${count === 1 ? "word found" : "words found"}`;
+  }
+
   function clearResults(message: string) {
     root.dispatchEvent(new Event("wordnifty:tool-state-change"));
     suggestions?.hide();
@@ -377,6 +444,8 @@ if (app) {
     if (letterRecovery) letterRecovery.hidden = true;
     if (pairNote) pairNote.hidden = true;
     lastSearchSignature = "";
+    rackLengths?.replaceChildren();
+    if (rackLengths) rackLengths.hidden = true;
     request++;
     words = [];
     visible = 0;
@@ -403,6 +472,11 @@ if (app) {
       rounds,
       anagramSettings,
     });
+    if (rackLengths) {
+      rackLengths.hidden = true;
+      rackLengths.replaceChildren();
+      if (signature !== lastSearchSignature) selectedLength = 0;
+    }
     const hasClues =
       input.value.trim() ||
       Object.entries(filters).some(([key, value]) => key !== "sort" && key !== "vowelMode" && (key === "vowels" ? value !== undefined : value));
@@ -446,7 +520,9 @@ if (app) {
       }
       results.replaceChildren();
       visible = 0;
-      heading.textContent = `${words.length.toLocaleString("en")} ${tool === "five-letter-word-helper" ? (words.length === 1 ? "candidate" : "candidates") : words.length === 1 ? "word found" : "words found"}`;
+      heading.textContent = tool === "five-letter-word-helper"
+        ? `${words.length.toLocaleString("en")} ${words.length === 1 ? "candidate" : "candidates"}`
+        : wordCount(words.length);
       status.textContent = words.length
         ? "Click a word to copy it, or ⓘ for meanings and letter positions. All results match your current clues."
         : "No matches. Check your letters or try relaxing a filter.";
@@ -478,6 +554,7 @@ if (app) {
       frequencyLink.href = "/dictionary/#frequency";
       frequencyLink.textContent = " About this order";
       frequencyNote.append(frequencyLink);
+      showRackLengths(words);
       renderWords();
       root.dispatchEvent(new Event("wordnifty:tool-state-change"));
       suggestions?.render(words, rounds, event.data.guessAnalysis);

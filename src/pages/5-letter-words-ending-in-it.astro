@@ -1,0 +1,26 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+const questions = [
+  ["What are some five-letter words ending in IT?", "ADMIT, DEBIT, FRUIT, HABIT, ORBIT, SPLIT and VISIT all match ???IT."],
+  ["Which five-letter words end in BIT?", "HABIT, ORBIT and DEBIT are three of the nine entries ending in BIT. For a known O first, try O?BIT."],
+  ["Can a word ending in IT contain two Is?", "Yes. VISIT has I second and fourth. Type II in Contains letters with IT in Ends with to require at least two copies."],
+  ["What if I know the middle letter is L?", "Use ??LIT. SPLIT, UNLIT and RELIT fit. In each case only the first two positions vary."],
+  ["Is TITLE a word ending in IT?", "TITLE has IT in positions two and three. It ends in LE. Use Contains sequence for IT anywhere together."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Ending in IT — Word List & Finder | WordNifty"
+  description="Explore five-letter words ending in IT, including FRUIT, ORBIT and VISIT. Narrow the list to BIT, SIT or LIT and check repeated letters."
+  heading="5 Letter Words Ending in IT"
+  introduction="FRUIT, ORBIT and VISIT all put I fourth and T last. If you know the middle letter too, choose SIT, BIT or LIT to leave just the first two letters open."
+  ends="IT"
+  examples={["ADMIT", "DEBIT", "FRUIT", "HABIT", "ORBIT", "VISIT"]}
+  questions={questions}
+>
+  <h2>Work back from the T</h2>
+  <p>In <strong>???IT</strong>, the middle square decides which group to open below. The seven SIT matches include VISIT and POSIT. A B gives nine BIT matches, including DEBIT and ORBIT. An L leaves five LIT matches, including SPLIT and UNLIT.</p>
+  <h2>Does the final I count toward a repeated letter?</h2>
+  <p>Yes. With IT in Ends with, entering a single I in Contains letters adds nothing because every match already has one. Enter <strong>II</strong> to require another I, as in VISIT. Choose No repeated letters for the opposite case. That leaves 49 words, including HABIT and FRUIT.</p>
+  <p>If you know only T, try the broader <a href="/5-letter-words-ending-in-t/">T ending list</a>. If the last two letters might be ET, compare <a href="/5-letter-words-ending-in-et/">ET endings such as QUIET</a>. For a pair inside a word like TITLE, clear Ends with and enter IT in Contains sequence.</p>
+</FiveLetterCollection>
