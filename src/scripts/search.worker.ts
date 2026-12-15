@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { relatedWords } from "../lib/word-relations";
 import { Dictionary } from "../lib/dictionary";
 import { rackFilterCounts, unscramble } from "../lib/unscramble";
 import { anagram } from "../lib/anagram";
@@ -156,7 +157,7 @@ async function load(length: number, manifest: Manifest) {
   await loading.get(length);
 }
 self.onmessage = async (
-  event: MessageEvent<{
+  event: MessageEvent<{ relatedWord: string } | {
     id: number;
     tool: ToolSlug;
     input: string;
@@ -168,6 +169,22 @@ self.onmessage = async (
     allowExploration?: boolean;
   }>,
 ) => {
+  if ("relatedWord" in event.data) {
+    const word = event.data.relatedWord;
+    const port = event.ports[0];
+    try {
+      if (!/^[a-z]{2,45}$/.test(word)) throw new Error("Invalid word");
+      await load(word.length, await getManifest());
+      // Frequency affects ordering only.
+      await loadFrequency(word.length).catch(() => undefined);
+      port.postMessage(relatedWords(dictionary, word, frequencyScores));
+    } catch {
+      port.postMessage(null);
+    } finally {
+      port.close();
+    }
+    return;
+  }
   const {
     id,
     tool,

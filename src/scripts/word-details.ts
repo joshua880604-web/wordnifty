@@ -1,4 +1,7 @@
 import { createMeaningLookup, partOfSpeech, type WordMeaning, type WordFormReference } from "../lib/word-meanings";
+import { createWordLibrary } from "./word-library";
+import { relationPanel } from "./word-relations";
+import type { WordRelations } from "../lib/word-relations";
 import { countVowels } from "../lib/vowels";
 
 const lookup = createMeaningLookup();
@@ -9,7 +12,7 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text: string, class
   return element;
 };
 
-export function createWordDetails(root: HTMLElement, copy: (word: string) => Promise<boolean>, getResults: () => readonly string[], explain?: (word: string) => string[]) {
+export function createWordDetails(root: HTMLElement, copy: (word: string) => Promise<boolean>, getResults: () => readonly string[], related: (word: string) => Promise<WordRelations>, explain?: (word: string) => string[]) {
   const dialog = root.querySelector<HTMLDialogElement>(".word-details")!;
   const title = dialog.querySelector<HTMLElement>("#word-details-title")!;
   const content = dialog.querySelector<HTMLElement>(".word-details-content")!;
@@ -24,15 +27,36 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
   let sequence: readonly string[] = [];
   let index = -1;
   let opener: HTMLButtonElement | undefined;
+  const back = dialog.querySelector<HTMLButtonElement>(".back-word")!;
+  const trail: { word: string; part: number }[] = [];
+  let libraryWord = "";
+  const library = createWordLibrary(root, (word, button) => {
+    libraryWord = word;
+    opener = button;
+    sequence = [];
+    index = -1;
+    open(word);
+  });
+  back.onclick = () => {
+    const parent = trail.pop();
+    if (!parent) return;
+    open(parent.word);
+    const panel = content.querySelectorAll<HTMLDetailsElement>(".word-relations")[parent.part];
+    panel.open = true;
+    panel.querySelector("summary")!.focus();
+  };
   dialog.querySelector(".close-word-details")!.addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
     revision++;
     sequence = [];
     index = -1;
+    trail.length = 0;
     if (opener?.isConnected) opener.focus();
+    else if (libraryWord) library.focus(libraryWord);
+    libraryWord = "";
   });
-  root.addEventListener("wordnifty:tool-state-change", () => { if (dialog.open) dialog.close(); });
+  root.addEventListener("wordnifty:tool-state-change", () => { if (dialog.open && !libraryWord) dialog.close(); });
   function move(offset: number, trigger: HTMLButtonElement) {
     const target = index + offset;
     if (!dialog.open || target < 0 || target >= sequence.length) return;
@@ -49,7 +73,7 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
       copyStatus.textContent = copied ? `${value.toUpperCase()} copied.` : "Copy unavailable. Select the word above to copy it manually.";
   });
 
-  function meaningsList(meanings: WordMeaning[], heading: "h4" | "h5" = "h4") {
+  function meaningsList(meanings: WordMeaning[], lemma: string, heading: "h4" | "h5" = "h4") {
     const groups = new Map<string, WordMeaning[]>();
     for (const meaning of meanings) {
       const pos = partOfSpeech[meaning.pos];
@@ -66,11 +90,26 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
         for (const sense of rows) {
           const item = document.createElement("li");
           item.append(make("p", sense.definition));
-          if (sense.examples.length) {
-            const examples = document.createElement("details");
-            examples.append(make("summary", "Usage examples"));
-            for (const example of sense.examples.slice(0, 2)) examples.append(make("p", `“${example}”`, "meaning-example"));
-            item.append(examples);
+          // Source examples may illustrate a synonym in the same sense.
+          const pattern = new RegExp("\\b" + lemma + "\\b", "i");
+          const examples = [...new Set(sense.examples)].sort((a,b) => Number(pattern.test(b)) - Number(pattern.test(a)));
+          if (examples.length) {
+            const exampleLine = (text: string) => {
+              const line = make("p", "", "meaning-example");
+              const hit = pattern.exec(text);
+              line.append(hit ? "Example · “" : "Example for this sense · “");
+              if (hit) line.append(text.slice(0,hit.index),make("mark",hit[0]),text.slice(hit.index+hit[0].length));
+              else line.append(text);
+              line.append("”");
+              return line;
+            };
+            item.append(exampleLine(examples[0]));
+            if (examples.length > 1) {
+              const more = document.createElement("details");
+              more.append(make("summary", "More examples (" + (examples.length-1) + ")"));
+              for (const text of examples.slice(1)) more.append(exampleLine(text));
+              item.append(more);
+            }
           }
           target.append(item);
         }
@@ -97,7 +136,11 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
     const token = ++revision;
     selected = word;
     title.textContent = `${word.toUpperCase()}: word details`;
-    navigation.hidden = sequence.length < 2;
+    const fromSearch = !libraryWord && !trail.length;
+    library.record(words);
+    back.hidden = !trail.length;
+    back.textContent = trail.length ? "← Back to " + trail[trail.length - 1].word.toUpperCase() : "";
+    navigation.hidden = !fromSearch || sequence.length < 2;
     previous.disabled = index <= 0;
     next.disabled = index >= sequence.length - 1;
     position.textContent = `${(index + 1).toLocaleString("en")} of ${sequence.length.toLocaleString("en")}`;
@@ -105,10 +148,10 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
     copyStatus.textContent = "";
     content.replaceChildren();
     if (words.length === 2) content.append(make("p", "Meanings below describe each word separately, not the phrase."));
-    for (const value of words) {
+    for (const [part, value] of words.entries()) {
       const section = document.createElement("section");
       section.className = "word-detail-entry";
-      section.append(make("h3", value.toUpperCase()));
+      section.append(library.button(value), make("h3", value.toUpperCase()));
       const repeats = [...new Set(value)].map((letter) => [letter, [...value].filter((x) => x === letter).length] as const).filter(([, n]) => n > 1);
       section.append(make("p", `${value.length} letters · ${countVowels(value)} AEIOU occurrences · Repeats: ${repeats.map(([letter, n]) => `${letter.toUpperCase()} × ${n}`).join(", ") || "none"}`, "word-spelling"));
       const positions = document.createElement("ol");
@@ -120,7 +163,7 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
         positions.append(item);
       });
       section.append(positions);
-      if (explain) {
+      if (fromSearch && explain) {
         const why = make("details", "", "match-reasons");
         why.append(make("summary", "Why this matches"));
         const list = document.createElement("ul");
@@ -128,6 +171,11 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
         why.append(list);
         section.append(why);
       }
+      section.append(relationPanel(value, related, (target) => {
+        trail.push({word,part});
+        open(target);
+        back.focus();
+      }));
       const body = document.createElement("div");
       body.setAttribute("aria-live", "polite");
       const formBody = document.createElement("div");
@@ -140,7 +188,7 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
         try {
           const meanings = await lookup(value);
           if (token !== revision || !dialog.open) return undefined;
-          body.replaceChildren(meanings ? meaningsList(meanings) : make("p", "No exact meaning is included for this spelling in our source. It remains a match in our word list.", "meaning-unavailable"));
+          body.replaceChildren(meanings ? meaningsList(meanings, value) : make("p", "No exact meaning is included for this spelling in our source. It remains a match in our word list.", "meaning-unavailable"));
           return !!meanings;
         } catch {
           if (token !== revision || !dialog.open) return;
@@ -188,7 +236,7 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
               headword.replaceChildren(
                 make("p", `Meanings of ${group.lemma.toUpperCase()}`, "headword-label"),
                 make("p", `These meanings describe ${group.lemma.toUpperCase()}. They may not all apply to ${value.toUpperCase()}.`, "headword-scope"),
-                meaningsList(allowed, "h5"),
+                meaningsList(allowed, group.lemma, "h5"),
               );
               loaded = true;
             } catch {

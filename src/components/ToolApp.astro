@@ -407,6 +407,18 @@ const example =
     </div>
     <p class="progress-status" aria-live="polite">Progress saves on this browser for 7 days. Inputs are not sent to analytics.</p>
   </div>
+  <details class="word-library">
+    <summary>My words · <span class="favorite-count">0</span> saved</summary>
+    <h3>Favorites</h3>
+    <div class="favorite-words" role="group" aria-label="Favorite words"></div>
+    <label><input type="checkbox" class="save-recent" /> Remember the last 20 words I view</label>
+    <div class="recent-block" hidden>
+      <h3>Recently viewed</h3>
+      <div class="recent-words" role="group" aria-label="Recently viewed words"></div>
+      <button type="button" class="text-button clear-recent">Clear recent words</button>
+    </div>
+    <p class="library-note"></p>
+  </details>
   <noscript
     ><p class="notice">
       Enable JavaScript to use the word tools. The word list and matching run

@@ -11,6 +11,7 @@ import { rackUsage } from "../lib/rack-usage";
 import { createToolProgress } from "./tool-progress";
 import { PROGRESS_FIELDS, type ToolProgress } from "../lib/progress";
 import { countVowels } from "../lib/vowels";
+import { lookupRelated } from "./word-relations";
 import { createWordDetails } from "./word-details";
 import { createFinderCompare } from "./finder-compare";
 import { explainMatch, type FinderAlternatives } from "../lib/finder-insights";
@@ -30,6 +31,7 @@ if (app) {
   const results = root.querySelector<HTMLElement>(".word-results")!;
   const comparison = createFinderCompare(root);
   const wordDetails = createWordDetails(root, (word) => copy(word.toUpperCase(), "single", 1), () => words,
+    word => lookupRelated(worker ??= new SearchWorker(), word),
     tool === "word-finder" ? word => explainMatch(word, input.value, readFilters()) : undefined);
   const copyAll = root.querySelector<HTMLButtonElement>(".copy-all")!;
   const more = root.querySelector<HTMLButtonElement>(".more-results")!;
