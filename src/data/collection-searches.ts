@@ -11,6 +11,17 @@ export interface CollectionSearch {
 }
 
 export const collectionSearches: readonly CollectionSearch[] = [
+  { id: "en-ending-een", tool: "word-finder", label: "Ends in EEN", description: "Put a second E immediately before EN.", input: "??EEN", filters: { min: 5, max: 5, ends: "EN" }, words: ["GREEN", "QUEEN", "SHEEN"] },
+  { id: "en-containing-a", tool: "word-finder", label: "Ends in EN, includes A", description: "Allow A in any of the first three places.", filters: { min: 5, max: 5, ends: "EN", contains: "A" }, words: ["ALIEN", "RAVEN", "TAKEN"] },
+  { id: "en-ending-aten", tool: "word-finder", label: "Ends in ATEN", description: "Leave just the first letter open.", input: "?ATEN", filters: { min: 5, max: 5, ends: "EN" }, words: ["EATEN", "OATEN", "PATEN"] },
+  { id: "en-ending-aven", tool: "word-finder", label: "Ends in AVEN", description: "Keep A second and put V third.", input: "?AVEN", filters: { min: 5, max: 5, ends: "EN" }, words: ["HAVEN", "MAVEN", "RAVEN"] },
+  { id: "re-prefix-rea", tool: "word-finder", label: "Starts with REA", description: "Put A in the middle after RE.", input: "REA??", filters: { min: 5, max: 5, starts: "RE" }, words: ["REACH", "REACT", "READY"] },
+  { id: "re-prefix-rec", tool: "word-finder", label: "Starts with REC", description: "Keep C third and try different endings.", input: "REC??", filters: { min: 5, max: 5, starts: "RE" }, words: ["RECAP", "RECON", "RECUR"] },
+  { id: "re-prefix-rem", tool: "word-finder", label: "Starts with REM", description: "Keep M between RE and the final pair.", input: "REM??", filters: { min: 5, max: 5, starts: "RE" }, words: ["REMAP", "REMIT", "REMIX"] },
+  { id: "re-prefix-res", tool: "word-finder", label: "Starts with RES", description: "Fix S third and leave two letters open.", input: "RES??", filters: { min: 5, max: 5, starts: "RE" }, words: ["RESET", "RESIN", "RESTS"] },
+  { id: "ca-prefix-can", tool: "word-finder", label: "Starts with CAN", description: "Place N immediately after CA.", input: "CAN??", filters: { min: 5, max: 5, starts: "CA" }, words: ["CANAL", "CANDY", "CANOE"] },
+  { id: "ca-ending-i", tool: "word-finder", label: "CA first, I last", description: "Leave the third and fourth letters open.", filters: { min: 5, max: 5, starts: "CA", ends: "I" }, words: ["CACTI", "CAMPI", "CARPI"] },
+  { id: "ca-prefix-cal", tool: "word-finder", label: "Starts with CAL", description: "Try L in the third position.", input: "CAL??", filters: { min: 5, max: 5, starts: "CA" }, words: ["CALLS", "CALMS", "CALVE"] },
   { id: "h-ending-th", tool: "word-finder", label: "Ends in TH", description: "Put T before the final H.", input: "???TH", filters: { min: 5, max: 5, ends: "TH" }, words: ["EARTH", "BIRTH", "TOOTH"] },
   { id: "h-ending-ph", tool: "word-finder", label: "Ends in PH", description: "Look for a final F sound spelled PH.", input: "???PH", filters: { min: 5, max: 5, ends: "PH" }, words: ["GLYPH", "GRAPH", "LYMPH"] },
   { id: "h-ending-ch", tool: "word-finder", label: "Ends in CH", description: "Keep C fourth and H fifth.", input: "???CH", filters: { min: 5, max: 5, ends: "CH" }, words: ["BEACH", "COACH", "WATCH"] },

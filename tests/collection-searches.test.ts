@@ -89,6 +89,17 @@ describe("collection examples remain within the page's actual dictionary conditi
     expect(run("c-prefix-clu")).toHaveLength(7);
     expect(run("c-containing-e")).toContain("chest");
     expect(run("c-containing-e")).not.toContain("actor");
+    expect(run("en-ending-een")).toHaveLength(9);
+    expect(run("en-containing-a")).toHaveLength(28);
+    expect(run("en-ending-aten")).toEqual(["eaten", "laten", "oaten", "paten"]);
+    expect(run("en-ending-aven")).toHaveLength(5);
+    expect(run("re-prefix-rea")).toHaveLength(20);
+    expect(run("re-prefix-rec")).toHaveLength(13);
+    expect(run("re-prefix-rem")).toHaveLength(7);
+    expect(run("re-prefix-res")).toHaveLength(15);
+    expect(run("ca-prefix-can")).toHaveLength(18);
+    expect(run("ca-ending-i")).toEqual(["cacti", "campi", "cardi", "carpi"]);
+    expect(run("ca-prefix-cal")).toHaveLength(14);
     expect(run("h-ending-th")).toHaveLength(79);
     expect(run("h-ending-ph")).toHaveLength(17);
     expect(run("h-ending-ch")).toHaveLength(125);

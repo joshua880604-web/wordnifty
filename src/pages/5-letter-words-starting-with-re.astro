@@ -1,0 +1,27 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+
+const questions = [
+  ["What five-letter words start with RE?", "REACH, READY, RECAP, REMIX, RESET and RESIN all fit RE???. Each question mark stands for one unknown letter."],
+  ["What five-letter words start with REC?", "RECAP, RECON, RECUR and RECUT are four of the 13 matches. Choose Starts with REC and add an ending to narrow them down."],
+  ["Which words start with RE and end in IT?", "The six entries matching RE?IT are REBIT, RECIT, REFIT, RELIT, REMIT and RESIT. Only the middle letter changes."],
+  ["Can the word contain another R after RE?", "Yes. REARM has its second R fourth, and RECUR has it last. Type RR in Contains letters to include both possibilities."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with RE — Word List & Finder | WordNifty"
+  description="Explore five-letter words starting with RE, including READY, REMIX and RESET. Choose REA, REC, REM or RES and combine that opening with a known ending."
+  heading="5 Letter Words Starting with RE"
+  introduction="Start with R and E, then choose the middle letter if you know it. Try REA for REACH and READY, or work back from the last letter with a pattern like RE??T."
+  starts="RE"
+  examples={["REACH", "READY", "RECAP", "REMIX", "RESET", "RESIN"]}
+  questions={questions}
+>
+  <h2>Use the third letter to split the list</h2>
+  <p>The full list groups words by their first three letters. Choosing <strong>REA</strong> gives 20 matches, <strong>REC</strong> gives 13, <strong>REM</strong> gives 7 and <strong>RES</strong> gives 15. Look at the last two letters to separate close matches such as REACH and REACT.</p>
+  <h2>Work backward from a final T</h2>
+  <p>Enter <strong>RE??T</strong> in Your pattern to see 19 matches. If you know the fourth letter is I, <strong>RE?IT</strong> leaves six. A C in that same position gives <strong>RE?CT</strong>, which leaves only REACT.</p>
+  <p>For the clue “send payment,” REMIT fits RE?IT. For “equip again,” try REFIT. Use the ⓘ button beside a result to check available meanings.</p>
+  <p>If E could move, start with <a href="/5-letter-words-starting-with-r/">all words beginning with R</a> and put E in Contains letters. If the opening is uncertain but IT is fixed, browse <a href="/5-letter-words-ending-in-it/">words ending in IT</a>.</p>
+</FiveLetterCollection>

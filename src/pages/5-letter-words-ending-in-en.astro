@@ -1,0 +1,29 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+
+const questions = [
+  ["What are some five-letter words ending in EN?", "ALIEN, GIVEN, LINEN, OFTEN, TAKEN and WOVEN all end in EN. Each has E fourth and N fifth."],
+  ["Which five-letter words end in EEN?", "The nine matches in our dictionary are GREEN, PREEN, QUEEN, SHEEN, SKEEN, STEEN, TREEN, TWEEN and WHEEN. Some are uncommon or regional."],
+  ["What if I know there are two Es but I don't know where the other E goes?", "Keep EN in Ends with and enter EE in Contains letters. This requires at least two Es anywhere in the word. SEVEN and GREEN both qualify."],
+  ["Can I find words ending in EN without repeated letters?", "Select No repeated letters with EN as the ending. GIVEN and TAKEN still fit. LINEN drops out because N appears twice."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Ending in EN — Word List & Finder | WordNifty"
+  description="Find five-letter words ending in EN, from EATEN to GREEN. Choose an EEN, ATEN or AVEN ending, or look for A anywhere in the first three positions."
+  heading="5 Letter Words Ending in EN"
+  introduction="EATEN, GREEN and OFTEN all end in EN. If the middle letter is E, try EEN. If A is one of your clues, try the A filter to see where it fits."
+  ends="EN"
+  examples={["EATEN", "GREEN", "HAVEN", "OFTEN", "QUEEN", "RAVEN"]}
+  questions={questions}
+>
+  <h2>Where can the A go?</h2>
+  <p>The pattern <strong>???EN</strong> leaves three spaces for A. In our dictionary, all 28 matches with A put it first or second. ALIEN starts with A and RAVEN has A second. If <strong>??AEN</strong> gives you an empty list, choose Ends in EN, includes A to try both positions.</p>
+  <h2>Use the letter between A and E</h2>
+  <ul>
+    <li><strong>?ATEN</strong> leaves four choices. EATEN and OATEN start with vowels, while LATEN and PATEN start with consonants.</li>
+    <li><strong>?AVEN</strong> leaves five choices. HAVEN is a place of safety, a MAVEN is an expert and a RAVEN is a bird. DAVEN and PAVEN also appear in the list.</li>
+  </ul>
+  <p>For two consecutive Es before N, use <strong>??EEN</strong>. The first E sits in the <a href="/5-letter-words-with-e-in-the-middle/">middle position</a>. For words like OAKEN and OLDEN, start with the <a href="/5-letter-words-starting-with-o/">O list</a> and choose O first, EN last.</p>
+</FiveLetterCollection>

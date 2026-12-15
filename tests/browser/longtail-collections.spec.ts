@@ -13,6 +13,9 @@ const sourceWords = [
   ),
 ].sort();
 const counts: Record<string, number> = {
+  "5-letter-words-ending-in-en": 103,
+  "5-letter-words-starting-with-re": 179,
+  "5-letter-words-starting-with-ca": 166,
   "5-letter-words-ending-in-h": 356,
   "5-letter-words-ending-in-it": 71,
   "5-letter-words-starting-with-d": 656,
@@ -216,4 +219,39 @@ test("new collections connect through hub navigation and remain usable on mobile
         .locator('a[aria-current="page"]'),
     ).toHaveCount(1);
   }
+});
+
+test("EN, RE and CA shortcuts let a solver remove the extra clue and keep the pair", async ({ page }) => {
+  const title = page.locator(".result-title");
+  const choose = (name: string) => page.getByRole("button", { name, exact: true }).click();
+
+  await page.goto("/5-letter-words-ending-in-en/");
+  await choose("Ends in EEN");
+  await expect(title).toHaveText("9 words found");
+  await choose("Remove Pattern ??EEN");
+  await expect(title).toHaveText("103 words found");
+  await choose("Ends in EN, includes A");
+  await expect(title).toHaveText("28 words found");
+  await expect(page.locator("[name=ends]")).toHaveValue("EN");
+
+  await page.goto("/5-letter-words-starting-with-re/");
+  await choose("Starts with REC");
+  await expect(title).toHaveText("13 words found");
+  await choose("Remove Pattern REC??");
+  await expect(title).toHaveText("179 words found");
+  await page.locator("[name=letters]").fill("RE?CT");
+  await expect(title).toHaveText("1 word found");
+  await expect(page.locator(".word-chip")).toHaveText("REACT");
+
+  await page.goto("/5-letter-words-starting-with-ca/");
+  await choose("CA first, I last");
+  await expect(title).toHaveText("4 words found");
+  await choose("Remove Ends with I");
+  await expect(title).toHaveText("166 words found");
+  await choose("Starts with CAN");
+  await page.locator("[name=ends]").fill("E");
+  await expect(title).toHaveText("1 word found");
+  await expect(page.locator(".word-chip")).toHaveText("CANOE");
+  await choose("Remove Ends with E");
+  await expect(title).toHaveText("18 words found");
 });

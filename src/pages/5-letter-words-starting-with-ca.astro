@@ -1,0 +1,30 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+
+const questions = [
+  ["What five-letter words start with CA?", "CABLE, CAMEL, CANDY, CANOE, CARGO and CARVE all begin with CA. The last three letters are open in CA???."],
+  ["What five-letter words start with CAN?", "CANAL, CANDY, CANOE, CANON and CANTO are among the 18 entries. Choose Starts with CAN to compare their last two letters."],
+  ["Which five-letter words start with CA and end in I?", "CACTI, CAMPI, CARDI and CARPI are the four matches for CA??I in our dictionary. Some games use a smaller word list."],
+  ["What five-letter words start with CAT?", "CATCH, CATER, CATES and CATTY are the four matches for CAT??. CATTY repeats the T in the fourth spot."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Starting with CA — Word List & Finder | WordNifty"
+  description="Browse five-letter words starting with CA. Compare CAN and CAL beginnings, or put I last to see four matches including CACTI and CARPI."
+  heading="5 Letter Words Starting with CA"
+  introduction="CABLE, CAMEL and CANOE share the same first two letters. Choose CAN or CAL to fix the third letter, or try CA first, I last if you know both ends."
+  starts="CA"
+  examples={["CABLE", "CACTI", "CAMEL", "CANDY", "CANOE", "CARVE"]}
+  questions={questions}
+>
+  <h2>Which of the four CA??I words fits?</h2>
+  <p>Choose <strong>CA first, I last</strong> and check the fourth letter. A T gives CACTI and a D gives CARDI. A P leaves two possibilities, CAMPI and CARPI. The middle letter distinguishes them.</p>
+  <p>If the last letter is still open, remove the Ends with I chip to see all CA words again. If I cannot appear anywhere, enter I in Exclude letters.</p>
+  <h2>Find a word from its opening and one more clue</h2>
+  <ul>
+    <li><strong>CAN??</strong> gives 18 matches. Add E in Ends with to leave just CANOE. Remove the ending to return to all 18.</li>
+    <li><strong>CAL??</strong> gives 14 matches, including CALLS, CALMS and CALVE. Choose No repeated letters to rule out CALLS and keep CALMS and CALVE.</li>
+  </ul>
+  <p>For C followed by a different vowel, browse <a href="/5-letter-words-starting-with-c/">all words starting with C</a>. For a puzzle with a known final E, try the <a href="/5-letter-words-ending-in-e/">E ending list</a> and add CA in Starts with.</p>
+</FiveLetterCollection>
