@@ -79,3 +79,52 @@ export function inspectHelperClues(input: readonly Round[]): HelperConflict | un
     }
   }
 }
+
+// A single guess can establish several copies. Seeing the same tile again in
+// a later round must not count it twice. Separate green positions do add up.
+export function helperLimits(rounds: readonly Round[]) {
+  const fixed = Array<string>(5).fill("");
+  const limits = new Map<string, { min: number; max: number; yellow: Set<number> }>();
+  for (const { guess, feedback } of rounds) {
+    for (const letter of new Set(guess)) {
+      const rule = limits.get(letter) ?? { min: 0, max: 5, yellow: new Set<number>() };
+      let hits = 0;
+      let gray = false;
+      feedback.forEach((color, i) => {
+        if (guess[i] !== letter) return;
+        if (color === "green") fixed[i] = letter;
+        if (color === "yellow") rule.yellow.add(i);
+        if (color === "gray") gray = true;
+        else hits++;
+      });
+      rule.min = Math.max(rule.min, hits);
+      if (gray) rule.max = Math.min(rule.max, hits);
+      limits.set(letter, rule);
+    }
+  }
+  for (const [letter, rule] of limits)
+    rule.min = Math.max(rule.min, fixed.filter((value) => value === letter).length);
+  return { fixed, limits };
+}
+
+// A next play must reuse the positive hints. The answer list additionally
+// enforces all gray tiles and exact feedback, including surplus copies.
+export function hardModeIssues(guess: string, rounds: readonly Round[]) {
+  const { fixed, limits } = helperLimits(rounds);
+  const word = guess.toLowerCase();
+  const issues: string[] = [];
+  fixed.forEach((letter, i) => {
+    if (letter && word[i] !== letter) issues.push(`Keep ${letter.toUpperCase()} in position ${i + 1}.`);
+  });
+  for (const [letter, rule] of limits) {
+    if (!rule.min) continue;
+    const count = [...word].filter((value) => value === letter).length;
+    const name = letter.toUpperCase();
+    if (count < rule.min && rule.min > fixed.filter((value) => value === letter).length)
+      issues.push(rule.min === 1 ? `Include ${name}.` : `Use at least ${rule.min} copies of ${name}.`);
+    for (const i of rule.yellow) {
+      if (word[i] === letter) issues.push(`Move ${name} out of position ${i + 1}.`);
+    }
+  }
+  return issues;
+}

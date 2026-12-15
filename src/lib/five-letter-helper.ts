@@ -31,7 +31,13 @@ export function fiveLetterHelper(
   dictionary: Dictionary,
   rounds: Round[],
 ): string[] {
-  if (!rounds.length) return [];
+  return candidateHistory(dictionary, rounds).words;
+}
+
+export function candidateHistory(dictionary: Dictionary, rounds: Round[]) {
+  const source = dictionary.byLength.get(5) ?? [];
+  const counts = [source.length];
+  if (!rounds.length) return { words: [] as string[], counts };
   const normalized = rounds.map((round) => {
     const guess = letters(round.guess);
     if (
@@ -47,24 +53,32 @@ export function fiveLetterHelper(
     }
     return { guess, feedback: round.feedback };
   });
-  const greenPostings: Set<string>[] = [];
-  for (const round of normalized) {
-    round.feedback.forEach((color, position) => {
-      if (color === "green")
-        greenPostings.push(
-          dictionary.atPosition(5, position, round.guess[position]),
-        );
-    });
+  // Each prefix of the history has its own count. A later green cannot
+  // narrow an earlier round, even when it would make the final filter faster.
+  let words = source;
+  for (const { guess, feedback } of normalized) {
+    let pool = words;
+    const greens = pool !== source ? [] : feedback.flatMap((color, i) =>
+      color === "green" ? [dictionary.atPosition(5, i, guess[i])] : []);
+    if (greens.length) {
+      const smallest = greens.reduce((a, b) => a.size < b.size ? a : b);
+      pool = [...smallest];
+    }
+    words = pool.filter((word) => scoreGuess(word, guess).every((color, i) => color === feedback[i]));
+    counts.push(words.length);
   }
-  greenPostings.sort((a, b) => a.size - b.size);
-  const candidates = greenPostings[0] ?? dictionary.byLength.get(5) ?? [];
-  return [...candidates]
-    .filter((word) =>
-      normalized.every((round) =>
-        scoreGuess(word, round.guess).every(
-          (color, i) => color === round.feedback[i],
-        ),
-      ),
-    )
-    .sort();
+  return { words: words.sort(), counts };
+}
+
+export function feedbackGroups(candidates: readonly string[], guess: string) {
+  const groups = new Map<string, { colors: Feedback[]; count: number; examples: string[] }>();
+  for (const answer of candidates) {
+    const colors = scoreGuess(answer, guess);
+    const key = colors.join("-");
+    const group = groups.get(key) ?? { colors, count: 0, examples: [] as string[] };
+    group.count++;
+    if (group.examples.length < 3) group.examples.push(answer);
+    groups.set(key, group);
+  }
+  return [...groups.values()].sort((a, b) => b.count - a.count);
 }

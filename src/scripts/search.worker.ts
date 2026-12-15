@@ -9,7 +9,7 @@ import {
   type TwoWordOptions,
 } from "../lib/two-word-anagrams";
 import { wordFinder } from "../lib/word-finder";
-import { fiveLetterHelper, type Round } from "../lib/five-letter-helper";
+import { candidateHistory, type Round } from "../lib/five-letter-helper";
 import {
   EXPLORATION_WORDS,
   recommendNextGuesses,
@@ -234,6 +234,7 @@ self.onmessage = async (
     let listedPairs: string[] = [];
     let pairProblem: string | undefined;
     let guessAnalysis: GuessAnalysis | undefined;
+    let roundCounts: number[] | undefined;
     let rackCounts: Record<string, number> | undefined;
     if (tool === "word-unscrambler") {
       words = unscramble(dictionary, input, filters);
@@ -262,14 +263,16 @@ self.onmessage = async (
     } else if (tool === "word-finder")
       words = wordFinder(dictionary, input, filters);
     else {
-      words = fiveLetterHelper(dictionary, rounds);
+      const history = candidateHistory(dictionary, rounds);
+      words = history.words;
+      roundCounts = history.counts;
       if (suggestNextGuess) {
         const available = new Set(dictionary.byLength.get(5));
         guessAnalysis = await recommendNextGuesses(
           words,
           EXPLORATION_WORDS.filter((word) => available.has(word)),
           rounds.map((r) => r.guess),
-          !!allowExploration,
+          rounds.length < 5 && !!allowExploration,
           async () => {
             await new Promise<void>((resolve) => setTimeout(resolve, 0));
             return id === latestRequest;
@@ -300,6 +303,7 @@ self.onmessage = async (
       words,
       truncated,
       guessAnalysis,
+      roundCounts,
       rackCounts,
       listedPairs,
       phrasesUnavailable,

@@ -23,6 +23,7 @@ export const PROGRESS_FIELDS = [
   "excludedWords",
   "sort",
   "exploration",
+  "hardMode",
 ] as const;
 export interface ToolProgress {
   fields: Record<string, string | boolean>;
@@ -64,7 +65,7 @@ export function readProgress(
       )
         return undefined;
       if (
-        ["unique", "useAll", "exploration", "excludeY"].includes(key)
+        ["unique", "useAll", "exploration", "hardMode", "excludeY"].includes(key)
           ? typeof value !== "boolean"
           : typeof value !== "string"
       )

@@ -12,6 +12,7 @@ import { createToolProgress } from "./tool-progress";
 import { PROGRESS_FIELDS, type ToolProgress } from "../lib/progress";
 import { countVowels } from "../lib/vowels";
 import { createWordDetails } from "./word-details";
+import { createHelperReview } from "./helper-review";
 import { inspectHelperClues } from "../lib/helper-clues";
 import { rackRecovery, anagramRecovery } from "../lib/letter-recovery";
 
@@ -44,6 +45,8 @@ if (app) {
   const recovery = root.querySelector<HTMLElement>(".finder-recovery:not(.letter-recovery)");
   const letterRecovery = root.querySelector<HTMLElement>(".letter-recovery");
   const pairNote = root.querySelector<HTMLElement>(".anagram-result-note");
+  const helperReview = createHelperReview(root, input, () => rounds);
+  root.querySelector("[name=hardMode]")?.addEventListener("change", () => search());
   const suggestions = createGuessSuggestions(
     root,
     () => search(true),
@@ -54,6 +57,7 @@ if (app) {
     (word) => {
       detachLinkedInput();
       input.value = word.toUpperCase();
+      helperReview?.check();
       root.dispatchEvent(new Event("wordnifty:tool-state-change"));
       input.focus();
       progress?.record();
@@ -518,6 +522,7 @@ if (app) {
   function clearResults(message: string) {
     root.dispatchEvent(new Event("wordnifty:tool-state-change"));
     suggestions?.hide();
+    helperReview?.clear();
     if (recovery) recovery.hidden = true;
     if (letterRecovery) letterRecovery.hidden = true;
     if (pairNote) pairNote.hidden = true;
@@ -652,6 +657,7 @@ if (app) {
       showRackLengths(words);
       renderWords();
       root.dispatchEvent(new Event("wordnifty:tool-state-change"));
+      helperReview?.render(event.data.roundCounts);
       suggestions?.render(words, rounds, event.data.guessAnalysis);
       if (!words.length) showFinderRecovery();
       if (!words.length) showLetterRecovery(false, event.data.rackCounts, event.data.pairProblem);
@@ -691,6 +697,8 @@ if (app) {
     });
   }
   function renderRounds() {
+    helperReview?.check();
+    helperReview?.clear();
     const container = root.querySelector(".rounds")!;
     container.replaceChildren();
     rounds.forEach((round, row) => {
@@ -780,6 +788,10 @@ if (app) {
       if (rounds.length >= 6) {
         status.textContent =
           "You can use up to six rounds. Remove a round to add another.";
+        return;
+      }
+      if (helperReview && !helperReview.check()) {
+        input.focus();
         return;
       }
       rounds.push({

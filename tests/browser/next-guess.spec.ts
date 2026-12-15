@@ -195,3 +195,70 @@ test("mobile comparison controls and cards fit, and a selected guess is focused"
   );
   await expect(page.locator(".guess-round")).toHaveCount(1);
 });
+
+test("round counts, copy limits and hard mode follow the edited history", async ({ page }) => {
+  await page.goto("/five-letter-word-helper/#example=two-round-clues");
+  const trail = page.locator(".candidate-trail strong");
+  await expect(trail).toHaveText(["12,578", "17", "1"]);
+  await expect(page.locator(".copy-limits")).toContainText("L appears exactly once");
+  await expect(page.locator(".copy-limits")).toContainText("2 copies of P");
+  await page.getByRole("button", { name: "Remove round 2" }).click();
+  await expect(trail).toHaveText(["12,578", "17"]);
+  await expect(page.locator(".copy-limits")).not.toContainText("copies of P");
+  const mode = page.locator("[name=hardMode]");
+  const input = page.getByLabel("Enter a five-letter guess");
+  await mode.check();
+  await input.fill("ALIEN");
+  await page.getByRole("button", { name: "Add round", exact: true }).click();
+  await expect(page.locator(".guess-round")).toHaveCount(1);
+  await expect(page.locator("#hard-mode-message")).toContainText("Move L out of position 2");
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await input.fill("APPLE");
+  await expect(page.locator("#hard-mode-message")).toContainText("Fits");
+  await page.reload();
+  await expect(mode).toBeChecked();
+  await expect(trail).toHaveText(["12,578", "17"]);
+  await input.fill("APPLE");
+  await page.getByRole("button", { name: "Add round", exact: true }).click();
+  await expect(page.locator(".guess-round")).toHaveCount(2);
+  await page.getByRole("button", { name: "Reset all rounds" }).click();
+  await expect(page.locator(".clue-review")).toBeHidden();
+});
+
+test("hard mode discards exploration cards and disables exploration", async ({ page }) => {
+  await page.goto(example);
+  const exploration = page.locator("[name=exploration]");
+  await exploration.check();
+  await page.locator(".compare-guesses").click();
+  await expect(page.locator('[data-suggestion-kind="exploration"]')).toHaveCount(1);
+  await page.locator("[name=hardMode]").check();
+  await expect(exploration).toBeDisabled();
+  await expect(exploration).not.toBeChecked();
+  await expect(page.locator(".suggestion-card")).toHaveCount(0);
+  await page.locator(".compare-guesses").click();
+  await expect(page.locator('[data-suggestion-kind="candidate"]')).toHaveCount(3);
+});
+
+test("previews count the full list and the last guess offers only candidates", async ({ page }) => {
+  await page.goto("/five-letter-word-helper/");
+  async function addRound() {
+    await page.getByLabel("Enter a five-letter guess").fill("ZZZZZ");
+    await page.getByRole("button", { name: "Add round", exact: true }).click();
+  }
+  await addRound();
+  await page.locator("[name=exploration]").check();
+  await page.locator(".compare-guesses").click();
+  const preview = page.locator(".feedback-preview").first();
+  await preview.locator("summary").click();
+  await expect(preview.locator("li").first()).toBeVisible();
+  const number = (text: string) => Number(text.replaceAll(",", ""));
+  const total = number(await page.locator(".candidate-trail strong").last().innerText());
+  expect(total).toBeGreaterThan(256);
+  expect((await preview.locator("li strong").allTextContents()).map(number)
+    .reduce((sum, n) => sum + n, 0)).toBe(total);
+  for (let i = 1; i < 5; i++) await addRound();
+  await expect(page.locator(".suggestion-heading")).toHaveText("One guess left");
+  await expect(page.locator(".compare-guesses")).toBeHidden();
+  await expect(page.locator('[data-suggestion-kind="exploration"]')).toHaveCount(0);
+  await expect(page.locator('[data-suggestion-kind="candidate"]')).toHaveCount(3);
+});

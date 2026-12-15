@@ -12,6 +12,7 @@ try {
   for (const name of [
     "dictionary",
     "filters",
+    "vowels",
     "five-letter-helper",
     "next-guess",
   ]) {

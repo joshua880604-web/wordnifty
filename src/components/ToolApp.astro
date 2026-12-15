@@ -95,7 +95,7 @@ const example =
         autocomplete="off"
         autocapitalize="characters"
         spellcheck="false"
-        aria-describedby="input-help"
+        aria-describedby={helper ? "input-help hard-mode-message" : "input-help"}
       />
       <button class="button primary" type="submit"
         >{helper ? "Add round" : anagram ? "Find anagrams" : "Find words"}
@@ -204,6 +204,8 @@ const example =
     {
       helper ? (
         <>
+          <label class="hard-mode"><input type="checkbox" name="hardMode" /> Hard mode</label>
+          <p id="hard-mode-message" class="filter-help" aria-live="polite" hidden />
           <div class="tile-key">
             <>
               <span>
@@ -227,6 +229,11 @@ const example =
             <p>Compare the highlighted tiles with your puzzle before changing a color.</p>
             <div class="helper-review-actions" role="group" aria-label="Review conflicting rounds" />
           </aside>
+          <section class="clue-review" aria-label="Candidates by round" hidden>
+            <h3>Candidates by round</h3>
+            <ol class="candidate-trail" />
+            <div class="copy-limits" />
+          </section>
         </>
       ) : (
         !anagram && (
@@ -453,7 +460,7 @@ const example =
         <div class="suggestion-list" />
         <details class="suggestion-help">
           <summary>How these suggestions work</summary>
-          <p>We compare a limited set of candidate and exploration words, not every possible guess. Average group size assumes each checked word is equally likely. Large lists use a sample; the figures then describe only that sample. An exploration word is shown only when it separates the checked set better than the best candidate compared. These are general-dictionary suggestions; your game may use a different word list.</p>
+          <p>We compare a limited set of candidate and exploration words, not every possible guess. Average group size assumes each checked word is equally likely. Large lists use a sample for comparison. Open Feedback preview for exact counts across the full candidate list. An exploration word is shown only when it separates the checked set better than the best candidate compared. These are general-dictionary suggestions; your game may use a different word list.</p>
         </details>
       </section>
     )}

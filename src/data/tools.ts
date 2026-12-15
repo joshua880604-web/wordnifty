@@ -158,8 +158,12 @@ export const tools = [
         "Candidate suggestions match every entered clue. Exploration is off by default; when enabled, an exploration word may break earlier clues. Keep it off if your game requires guesses to reuse every known clue. These are general-dictionary suggestions, so game acceptance can differ.",
       ],
       [
+        "How does Hard mode work?",
+        "Turn on Hard mode to keep greens fixed and move yellows to new positions. The next guess must include at least the confirmed number of each letter. Gray tiles still narrow the candidate list. Hard mode disables exploration guesses. Individual games may use different rules.",
+      ],
+      [
         "How are next guesses compared?",
-        "The helper compares a limited set of choices by the feedback groups they produce. Average group size assumes each checked word is equally likely. Large candidate lists use a clearly labelled sample. The figures describe the checked words, rather than a probability of being today’s answer.",
+        "The helper compares a limited set of choices by the feedback groups they produce. Average group size assumes each checked word is equally likely. Large candidate lists use a clearly labelled sample. Open Feedback preview to see exact group sizes across all candidates and example words. On the last turn, the helper shows up to three matches in your selected order.",
       ],
     ],
   },
