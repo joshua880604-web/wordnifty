@@ -12,9 +12,40 @@ export function unscramble(
   input: string,
   filters: Filters = {},
 ): string[] {
-  const rack = letters(input, true);
   const normalized = validateFilters(filters);
-  if (!rack) return [];
+  const found: string[] = [];
+  visitRack(dictionary, input, normalized, (word) => {
+    if (matches(word, normalized)) found.push(word);
+  });
+  return sortWords(found, normalized.sort);
+}
+
+// Only letter filters reuse exactly the lengths loaded for this search.
+export function rackFilterCounts(dictionary: Dictionary, input: string, filters: Filters) {
+  const normalized = validateFilters(filters);
+  const fields = (["starts", "ends", "contains", "excludes"] as const)
+    .filter((field) => normalized[field]);
+  const totals: Record<string, number> = {};
+  if (!fields.length) return totals;
+  const checks = fields.map((field) => {
+    totals[field] = 0;
+    return { field, relaxed: { ...normalized, [field]: "" } };
+  });
+  visitRack(dictionary, input, normalized, (word) => {
+    for (const { field, relaxed } of checks)
+      if (matches(word, relaxed)) totals[field]++;
+  });
+  return totals;
+}
+
+function visitRack(
+  dictionary: Dictionary,
+  input: string,
+  normalized: Filters,
+  onWord: (word: string) => void,
+) {
+  const rack = letters(input, true);
+  if (!rack) return;
   if (rack.length > 20)
     throw new Error("Enter up to 20 letters, including blanks.");
   const wildcards = [...rack].filter(
@@ -24,9 +55,8 @@ export function unscramble(
   const counts = new Map<string, number>();
   for (const letter of rack.replace(/[?*]/g, ""))
     counts.set(letter, (counts.get(letter) ?? 0) + 1);
-  const found: string[] = [];
   function visit(node: TrieNode, blanks: number) {
-    if (node.word && matches(node.word, normalized)) found.push(node.word);
+    if (node.word) onWord(node.word);
     for (const [letter, child] of node.children) {
       const count = counts.get(letter) ?? 0;
       if (count) {
@@ -44,5 +74,4 @@ export function unscramble(
     if (normalized.useAll && length !== rack.length) continue;
     visit(dictionary.trie(length), wildcards);
   }
-  return sortWords(found, normalized.sort);
 }

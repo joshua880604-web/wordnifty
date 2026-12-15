@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { rackRecovery, anagramRecovery } from "../src/lib/letter-recovery";
 import { Dictionary } from "../src/lib/dictionary";
-import { unscramble } from "../src/lib/unscramble";
+import { rackFilterCounts, unscramble } from "../src/lib/unscramble";
 import { prepareTwoWordSearch } from "../src/lib/two-word-anagrams";
 
 describe("letter search recovery", () => {
@@ -34,6 +34,30 @@ describe("letter search recovery", () => {
     expect(rackRecovery("BOOK", { contains: "KK" }).message).toContain("1 missing copy (K × 1)");
     expect(rackRecovery("BO?K", { contains: "KK" }).message).toContain("No entry in this dictionary");
     expect(rackRecovery("AABBCC", { starts: "AA", ends: "BB", contains: "CC", max: 4 }).message).toContain("at least 6 letter positions");
+  });
+  it("distinguishes disjoint ends from clues sharing the same tile", () => {
+    const edges = { starts: "C", ends: "C" };
+    expect(rackRecovery("CART", edges).message).toContain("1 missing copy (C × 1)");
+    expect(rackRecovery("C?RT", edges).message).toContain("No entry in this dictionary");
+    const shared = { starts: "CA", ends: "AT" };
+    expect(rackRecovery("CART", shared).message).toContain("No entry in this dictionary");
+    expect(rackRecovery("CART", { ...shared, useAll: true }).message).toContain("A × 1");
+    expect(rackRecovery("CAT", { starts: "CA", ends: "CT" }).message).toContain("conflict");
+    expect(rackRecovery("ALE?*", { starts: "AP", ends: "PLE", contains: "PP", useAll: true }).message)
+      .toContain("No entry in this dictionary");
+    expect(rackRecovery("CAT?", { starts: "ZZ" }).message).toContain("still need 1 more");
+  });
+  it("previews each single letter filter removal with the original rack and lengths", () => {
+    const dictionary = new Dictionary(["cat", "act", "car", "cart", "arc", "tact", "at", "art"]);
+    for (const useAll of [true, false]) {
+      const filters = { starts: "C", ends: "C", contains: "A", excludes: "T", min: 3, useAll };
+      const totals = rackFilterCounts(dictionary, "C A R *", filters);
+      for (const field of ["starts", "ends", "contains", "excludes"]) {
+        expect(totals[field]).toBe(unscramble(dictionary, "C A R *", { ...filters, [field]: "" }).length);
+      }
+      expect(totals).toEqual({ starts: useAll ? 0 : 1, ends: useAll ? 0 : 1, contains: 0, excludes: 0 });
+    }
+    expect(rackFilterCounts(dictionary, "CART", { useAll: true })).toEqual({});
   });
   it("only focuses fields for invalid syntax instead of silently clearing input", () => {
     const invalid = rackRecovery("CAT", { starts: "?" });

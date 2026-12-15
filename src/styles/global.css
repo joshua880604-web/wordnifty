@@ -2772,6 +2772,38 @@ span.condition-chip {
     font-size: 10px;
   }
 }
+.rack-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: #43596b;
+}
+.add-blank,
+.letter-recovery-actions button {
+  min-height: 44px;
+  font-size: 13px;
+}
+.add-blank {
+  font-weight: 650;
+  padding-inline: 14px;
+}
+.add-blank:disabled {
+  background: #f4f7f6;
+  color: #586670;
+  cursor: not-allowed;
+}
+.recovery-count {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--mint-light);
+  color: #18583f;
+  font-weight: 650;
+}
 .use-all-filter,
 .progress-controls {
   margin-top: 1.2rem;

@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import { Dictionary } from "../lib/dictionary";
-import { unscramble } from "../lib/unscramble";
+import { rackFilterCounts, unscramble } from "../lib/unscramble";
 import { anagram } from "../lib/anagram";
 import {
   prepareTwoWordSearch,
@@ -207,9 +207,11 @@ self.onmessage = async (
     let words: string[];
     let truncated = false;
     let guessAnalysis: GuessAnalysis | undefined;
-    if (tool === "word-unscrambler")
+    let rackCounts: Record<string, number> | undefined;
+    if (tool === "word-unscrambler") {
       words = unscramble(dictionary, input, filters);
-    else if (tool === "anagram-solver") {
+      if (!words.length) rackCounts = rackFilterCounts(dictionary, input, filters);
+    } else if (tool === "anagram-solver") {
       if (pairQuery) {
         const result = twoWordAnagrams(dictionary, input, anagramOptions);
         words = result.words;
@@ -257,6 +259,7 @@ self.onmessage = async (
       words,
       truncated,
       guessAnalysis,
+      rackCounts,
       total: manifest.count,
       frequencyUnavailable,
     });

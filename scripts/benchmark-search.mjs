@@ -14,6 +14,7 @@ const round = (value) => Math.round(value * 100) / 100;
 try {
   for (const name of [
     "dictionary",
+    "vowels",
     "filters",
     "word-finder",
     "anagram",

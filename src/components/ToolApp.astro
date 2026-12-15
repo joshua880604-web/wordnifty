@@ -110,7 +110,7 @@ const example =
             ? "Use ? for each unknown position. Results update as you type."
             : anagram
               ? "Every result uses all your letters. Spaces are ignored."
-              : "Up to 20 letters. Use ? or * for a blank tile."
+              : "Up to 20 tiles. Use ? or * for up to two blanks."
       }</span>
       <button type="button" class="text-button example-button"
         >Try {example}</button
@@ -118,8 +118,12 @@ const example =
     </div>
     {unscrambler && (
       <div class="use-all-filter">
+        <div class="rack-controls">
+          <button type="button" class="add-blank recovery-button"><span aria-hidden="true">+</span> Add blank</button>
+          <span class="rack-summary" aria-live="polite" aria-atomic="true"></span>
+        </div>
         <label><input type="checkbox" name="useAll" /> Use all tiles</label>
-        <p class="filter-help">Require a word as long as your rack, including both blank tiles if supplied. Underlined letters in results use blanks.</p>
+        <p class="filter-help">Use every tile exactly once. Underlined letters show where blanks are used.</p>
       </div>
     )}
     {anagram && (
@@ -402,7 +406,7 @@ const example =
   >
   <div class="result-panel" aria-busy="false">
     <div class="result-toolbar">
-      <h2 class="result-title" tabindex={finder || anagram ? -1 : undefined}>Your words will appear here</h2><div
+      <h2 class="result-title" tabindex={finder || anagram || unscrambler ? -1 : undefined}>Your words will appear here</h2><div
         class="result-actions"
       >
         <label class="sort-label"

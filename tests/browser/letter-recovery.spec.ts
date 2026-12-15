@@ -111,3 +111,55 @@ test("a short pair rack can lower its minimum on mobile and edits invalidate old
   await expect(panel).toBeHidden();
   await expect(page.getByRole("button", { name: "Copy all", exact: true })).toBeDisabled();
 });
+
+test("mobile rack previews a single change and undo restores both clues", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/word-unscrambler/");
+  await page.locator("#letters").fill("CART");
+  await page.locator(".filters > summary").click();
+  await page.locator("[name=starts]").fill("C");
+  await page.locator("[name=ends]").fill("C");
+  await page.getByRole("button", { name: "Find words", exact: true }).click();
+  const panel = page.locator(".letter-recovery");
+  await expect(panel).toContainText("C × 1");
+  await expect(panel).toBeInViewport();
+  const remove = panel.getByRole("button", { name: "Remove ending letters", exact: true });
+  const count = await remove.locator(".recovery-count").innerText();
+  expect(count).toMatch(/^[1-9]\d* words?$/);
+  await remove.click();
+  await expect(page.locator(".result-title")).toHaveText(count + " found");
+  await expect(page.locator("[name=starts]")).toHaveValue("C");
+  await expect(page.locator("#letters")).toHaveValue("CART");
+  await page.locator(".undo-progress").click();
+  await expect(page.locator("[name=ends]")).toHaveValue("C");
+  await expect(remove).toBeVisible();
+  await page.getByRole("button", { name: "Add blank" }).click();
+  await expect(panel).toBeHidden();
+});
+
+test("blank controls respect typed wildcards, restore progress and mark both Ps in APPLE", async ({ page }) => {
+  await page.goto("/word-unscrambler/");
+  const input = page.locator("#letters");
+  const add = page.getByRole("button", { name: "Add blank" });
+  const summary = page.locator(".rack-summary");
+  await input.fill("B O O K");
+  await expect(summary).toContainText("O × 2");
+  await input.fill("A".repeat(20));
+  await expect(add).toBeDisabled();
+  await input.fill("ALE*");
+  await add.click();
+  await expect(input).toHaveValue("ALE*?");
+  await expect(add).toBeDisabled();
+  await page.locator("[name=useAll]").check();
+  await page.locator(".filters > summary").click();
+  await page.locator("[name=contains]").fill("PP");
+  await page.getByRole("button", { name: "Find words", exact: true }).click();
+  const apple = page.getByRole("button", { name: "Copy APPLE", exact: true });
+  await expect(apple.locator(".blank-letter")).toHaveText(["P", "P"]);
+  await page.reload();
+  await expect(summary).toContainText("5 tiles · 2/2 blanks");
+  await expect(add).toBeDisabled();
+  await page.locator(".reset-button").click();
+  await expect(summary).toContainText("0 tiles · 0/2 blanks");
+  await expect(add).toBeEnabled();
+});

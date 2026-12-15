@@ -59,22 +59,61 @@ export function rackRecovery(input: string, filters: Filters): LetterRecovery {
     if ((f[field]?.length ?? 0) > maximum)
       return report(`Your ${names[field]} need at least ${f[field]!.length} letter positions, but this search allows at most ${maximum}.`, [field, ...(f.max !== undefined && f.max < rack.length ? ["max" as const] : [])]);
   }
-  // Conditions may overlap: starting A and containing AA need two As, not three.
-  const required = new Map<string, number>();
-  for (const field of requiredFields)
-    for (const [letter, count] of counts(f[field] ?? "")) required.set(letter, Math.max(required.get(letter) ?? 0, count));
-  const minimumPositions = [...required.values()].reduce((total, count) => total + count, 0);
-  if (minimumPositions > maximum)
-    return report(`Your conditions require at least ${minimumPositions} letter positions, but this search allows at most ${maximum}.`, requiredFields.filter((field) => !!f[field]));
+  const starts = f.starts ?? "";
+  const ends = f.ends ?? "";
+  const contains = counts(f.contains ?? "");
   const available = counts(rack.replace(/[?*]/g, ""));
-  const missing = [...required].map(([letter, count]) => [letter, Math.max(0, count - (available.get(letter) ?? 0))] as const).filter(([, count]) => count);
-  const missingCount = missing.reduce((total, [, count]) => total + count, 0);
-  if (missingCount > blanks) {
+  const limit = Math.min(maximum, usable);
+  let minimumPositions = Infinity;
+  let fewestMissing = Infinity;
+  let missing: [string, number][] = [];
+
+  // CA and AT share an A in CAT, but need separate As in a four-letter word.
+  // Check every allowed length before blaming a missing tile.
+  const shortest = f.useAll ? rack.length : Math.max(min, starts.length, ends.length);
+  for (let length = shortest; length <= limit; length++) {
+    const shared = Math.max(0, starts.length + ends.length - length);
+    if (shared && !starts.endsWith(ends.slice(0, shared))) continue;
+    const required = counts(starts + ends.slice(shared));
+    for (const [letter, count] of contains)
+      required.set(letter, Math.max(required.get(letter) ?? 0, count));
+    const positions = [...required.values()].reduce((sum, n) => sum + n, 0);
+    minimumPositions = Math.min(minimumPositions, positions);
+    if (positions > length) continue;
+    const deficits: [string, number][] = [];
+    let total = 0;
+    for (const [letter, count] of required) {
+      const deficit = count - (available.get(letter) ?? 0);
+      if (deficit > 0) {
+        deficits.push([letter, deficit]);
+        total += deficit;
+      }
+    }
+    if (total < fewestMissing) {
+      fewestMissing = total;
+      missing = deficits;
+    }
+    if (total <= blanks) break;
+  }
+  if (minimumPositions === Infinity)
+    return report("The starting and ending letters conflict where they overlap. Try a different beginning or ending.", ["starts", "ends"]);
+  if (fewestMissing === Infinity) {
+    const message = minimumPositions > limit
+      ? `Your conditions require at least ${minimumPositions} letter positions, but this search allows at most ${limit}.`
+      : "The beginning and ending leave too few spaces for the other required letters.";
+    return report(message, requiredFields.filter((field) => !!f[field]));
+  }
+  if (fewestMissing > blanks) {
     const relevant = requiredFields.filter((field) => missing.some(([letter]) => f[field]?.includes(letter)));
-    return report(`Your letter conditions need ${missingCount} missing ${missingCount === 1 ? "copy" : "copies"} (${missing.map(([letter, count]) => `${letter.toUpperCase()} × ${count}`).join(", ")}). This rack has ${blanks} blank ${blanks === 1 ? "tile" : "tiles"}; each blank covers one missing copy.`, relevant);
+    const needed = missing.map(([letter, count]) => `${letter.toUpperCase()} × ${count}`).join(", ");
+    const remaining = fewestMissing - blanks;
+    const coverage = blanks ? ` Your ${blanks === 1 ? "blank covers one" : "two blanks cover two"}. You still need ${remaining} more.` : "";
+    const reason = shortest >= starts.length + ends.length && missing.some(([letter]) => starts.includes(letter) && ends.includes(letter))
+      ? "The beginning and ending need separate tiles. " : "";
+    return report(`${reason}Your rack has ${fewestMissing} missing ${fewestMissing === 1 ? "copy" : "copies"} (${needed}).${coverage}`, relevant);
   }
   const active = ["useAll", "contains", "ends", "starts", "excludes", "min", "max"] as const;
-  return report("No entry in this dictionary matches your tiles and all selected conditions. Try one change; your other conditions will stay in place.", active.filter((field) => !!f[field]));
+  return report("No entry in this dictionary matches your tiles and all selected conditions. Change one condition at a time to keep your other clues.", active.filter((field) => !!f[field]));
 }
 
 export function anagramRecovery(input: string, mode: "single" | "two", options: TwoWordOptions = {}): LetterRecovery {

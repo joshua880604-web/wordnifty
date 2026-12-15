@@ -1,7 +1,7 @@
 import SearchWorker from "./search.worker?worker";
 import type { ToolSlug } from "../data/tools";
 import type { Round, Feedback } from "../lib/five-letter-helper";
-import type { Filters } from "../lib/filters";
+import { letters, type Filters } from "../lib/filters";
 import { searchExamples } from "../data/search-examples";
 import { trackToolSearch, trackToolCopy } from "./analytics";
 import { inspectFinderClues, thirdLetterEdit, type FinderField } from "../lib/finder-clues";
@@ -282,7 +282,7 @@ if (app) {
       action(labels[field], () => adjustFinder(field));
   }
 
-  function showLetterRecovery(validationError = false) {
+  function showLetterRecovery(validationError = false, rackCounts: Record<string, number> = {}) {
     if (!letterRecovery) return;
     const settings = readAnagramSettings();
     const view = tool === "word-unscrambler" ? rackRecovery(input.value, readFilters())
@@ -300,6 +300,16 @@ if (app) {
       button.type = "button";
       button.className = "recovery-button";
       button.textContent = action.label;
+      const count = rackCounts[action.field];
+      if (count !== undefined) {
+        const badge = document.createElement("span");
+        badge.id = `count-without-${action.field}`;
+        badge.className = "recovery-count";
+        badge.textContent = `${count.toLocaleString("en")} ${count === 1 ? "word" : "words"}`;
+        button.setAttribute("aria-label", action.label);
+        button.setAttribute("aria-describedby", badge.id);
+        button.append(badge);
+      }
       button.addEventListener("click", () => {
         if (action.value !== undefined) {
           detachLinkedInput();
@@ -544,7 +554,7 @@ if (app) {
         ? `Copy ${words.length.toLocaleString("en")} pairs`
         : "Copy all";
       copyAll.disabled = !words.length;
-      frequencyNote.hidden = sort.value !== "common";
+      frequencyNote.hidden = sort.value !== "common" || !words.length;
       frequencyNote.textContent = event.data.frequencyUnavailable
         ? "Common-first data could not load. Matches are shown A–Z. Search again to retry."
         : anagramSettings?.mode === "two"
@@ -559,7 +569,7 @@ if (app) {
       root.dispatchEvent(new Event("wordnifty:tool-state-change"));
       suggestions?.render(words, rounds, event.data.guessAnalysis);
       if (!words.length) showFinderRecovery();
-      if (!words.length) showLetterRecovery();
+      if (!words.length) showLetterRecovery(false, event.data.rackCounts);
     };
     worker.onerror = () => {
       clearResults(
@@ -694,7 +704,8 @@ if (app) {
       renderRounds();
     }
     search();
-    if (tool === "word-finder" || tool === "anagram-solver") {
+    if (tool === "word-finder" || tool === "anagram-solver" ||
+        (tool === "word-unscrambler" && matchMedia("(max-width: 760px)").matches)) {
       heading.focus({ preventScroll: true });
       panel.scrollIntoView({
         block: "start",
@@ -724,12 +735,41 @@ if (app) {
         "Clues changed. Select Find anagrams to update the results.",
       );
     });
-  if (tool === "word-unscrambler")
+  if (tool === "word-unscrambler") {
+    const addBlank = root.querySelector<HTMLButtonElement>(".add-blank")!;
+    const summary = root.querySelector<HTMLElement>(".rack-summary")!;
+    const updateRack = () => {
+      let rack: string;
+      try {
+        rack = letters(input.value, true);
+      } catch {
+        summary.textContent = "Use A–Z, ? or * only.";
+        addBlank.disabled = true;
+        return;
+      }
+      const blanks = rack.match(/[?*]/g)?.length ?? 0;
+      addBlank.disabled = blanks >= 2 || rack.length >= 20 || input.value.length >= input.maxLength;
+      const copies = new Map<string, number>();
+      for (const letter of rack.replace(/[?*]/g, "").toUpperCase())
+        copies.set(letter, (copies.get(letter) ?? 0) + 1);
+      const repeated = [...copies].filter(([, n]) => n > 1).map(([letter, n]) => `${letter} × ${n}`);
+      summary.textContent = rack.length > 20 ? "Use up to 20 tiles."
+        : blanks > 2 ? "Use up to two blanks."
+        : [`${rack.length} ${rack.length === 1 ? "tile" : "tiles"}`, `${blanks}/2 blanks`, ...repeated].join(" · ");
+    };
+    addBlank.addEventListener("click", () => {
+      input.value += "?";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      if (addBlank.disabled) input.focus();
+    });
+    root.addEventListener("wordnifty:tool-state-change", updateRack);
+    updateRack();
     form.addEventListener("input", () =>
       clearResults(
         "Tiles or filters changed. Select Find words to update the results.",
       ),
     );
+  }
   form.addEventListener("input", () => progress?.record());
   sort.addEventListener("change", () => {
     detachLinkedInput();

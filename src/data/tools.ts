@@ -24,15 +24,15 @@ export const tools = [
       ],
       [
         "Can I use a blank tile?",
-        "Yes. Enter ? or * for each blank, with a maximum of two. Each blank can represent one English letter.",
+        "Yes. Tap Add blank or type ? or * for each blank, up to two. For example, ALE?? can make APPLE. The two underlined Ps each use one blank.",
       ],
       [
         "Does it handle repeated letters?",
-        "Yes. For example, BOOK can make BOOK and BOO, but cannot make a word that needs two Ks.",
+        "Yes. BOOK can make BOOK and BOO. A word starting and ending with K needs two Ks, so you would need an extra K or a blank.",
       ],
       [
         "Why are there no matching words?",
-        "Check the word lengths, required and excluded letters, and Use all tiles. Each blank supplies one missing letter copy. When no match is found, the tool explains common conflicts and offers changes to one condition at a time. Other conditions stay in place, and some words may still be absent from this dictionary.",
+        "Check the word lengths, required and excluded letters, and Use all tiles. Each blank supplies one missing letter copy. When no match is found, the tool explains common conflicts and offers changes to one condition at a time. The number beside a letter filter shows how many words you would get by removing just that filter.",
       ],
       [
         "Are these tournament words?",
