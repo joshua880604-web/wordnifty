@@ -8,6 +8,7 @@ import {
   pairDiagnosis,
   type TwoWordOptions,
 } from "../lib/two-word-anagrams";
+import { finderAlternatives, type FinderAlternatives } from "../lib/finder-insights";
 import { wordFinder } from "../lib/word-finder";
 import { candidateHistory, type Round } from "../lib/five-letter-helper";
 import {
@@ -234,6 +235,7 @@ self.onmessage = async (
     let listedPairs: string[] = [];
     let pairProblem: string | undefined;
     let guessAnalysis: GuessAnalysis | undefined;
+    let alternatives: FinderAlternatives | undefined;
     let roundCounts: number[] | undefined;
     let rackCounts: Record<string, number> | undefined;
     if (tool === "word-unscrambler") {
@@ -260,9 +262,10 @@ self.onmessage = async (
         listedPairs = words.filter((pair) => phrases.has(pair));
         if (!words.length) pairProblem = pairDiagnosis(dictionary, pairQuery);
       } else words = anagram(dictionary, input, filters.sort);
-    } else if (tool === "word-finder")
+    } else if (tool === "word-finder") {
       words = wordFinder(dictionary, input, filters);
-    else {
+      if (!words.length) alternatives = finderAlternatives(dictionary, input, filters);
+    } else {
       const history = candidateHistory(dictionary, rounds);
       words = history.words;
       roundCounts = history.counts;
@@ -304,6 +307,7 @@ self.onmessage = async (
       truncated,
       guessAnalysis,
       roundCounts,
+      alternatives,
       rackCounts,
       listedPairs,
       phrasesUnavailable,

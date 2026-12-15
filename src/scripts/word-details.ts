@@ -9,7 +9,7 @@ const make = <K extends keyof HTMLElementTagNameMap>(tag: K, text: string, class
   return element;
 };
 
-export function createWordDetails(root: HTMLElement, copy: (word: string) => Promise<boolean>, getResults: () => readonly string[]) {
+export function createWordDetails(root: HTMLElement, copy: (word: string) => Promise<boolean>, getResults: () => readonly string[], explain?: (word: string) => string[]) {
   const dialog = root.querySelector<HTMLDialogElement>(".word-details")!;
   const title = dialog.querySelector<HTMLElement>("#word-details-title")!;
   const content = dialog.querySelector<HTMLElement>(".word-details-content")!;
@@ -120,6 +120,14 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
         positions.append(item);
       });
       section.append(positions);
+      if (explain) {
+        const why = make("details", "", "match-reasons");
+        why.append(make("summary", "Why this matches"));
+        const list = document.createElement("ul");
+        for (const reason of explain(value)) list.append(make("li", reason));
+        why.append(list);
+        section.append(why);
+      }
       const body = document.createElement("div");
       body.setAttribute("aria-live", "polite");
       const formBody = document.createElement("div");

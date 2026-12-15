@@ -12,6 +12,8 @@ import { createToolProgress } from "./tool-progress";
 import { PROGRESS_FIELDS, type ToolProgress } from "../lib/progress";
 import { countVowels } from "../lib/vowels";
 import { createWordDetails } from "./word-details";
+import { createFinderCompare } from "./finder-compare";
+import { explainMatch, type FinderAlternatives } from "../lib/finder-insights";
 import { createHelperReview } from "./helper-review";
 import { inspectHelperClues } from "../lib/helper-clues";
 import { rackRecovery, anagramRecovery } from "../lib/letter-recovery";
@@ -26,7 +28,9 @@ if (app) {
   const heading = root.querySelector<HTMLElement>(".result-title")!;
   const status = root.querySelector<HTMLElement>(".result-status")!;
   const results = root.querySelector<HTMLElement>(".word-results")!;
-  const wordDetails = createWordDetails(root, (word) => copy(word.toUpperCase(), "single", 1), () => words);
+  const comparison = createFinderCompare(root);
+  const wordDetails = createWordDetails(root, (word) => copy(word.toUpperCase(), "single", 1), () => words,
+    tool === "word-finder" ? word => explainMatch(word, input.value, readFilters()) : undefined);
   const copyAll = root.querySelector<HTMLButtonElement>(".copy-all")!;
   const more = root.querySelector<HTMLButtonElement>(".more-results")!;
   const sort = root.querySelector<HTMLSelectElement>("select[name=sort]")!;
@@ -157,6 +161,18 @@ if (app) {
     if (!middlePosition) heading.focus({ preventScroll: true });
   }
 
+  const switchOrder = root.querySelector<HTMLButtonElement>(".switch-order");
+  function changeOrder() {
+    const any = form.elements.namedItem("contains") as HTMLInputElement;
+    const together = form.elements.namedItem("sequence") as HTMLInputElement;
+    if (!!any.value.trim() === !!together.value.trim()) return;
+    detachLinkedInput();
+    clearTimeout(timer);
+    [any.value, together.value] = [together.value, any.value];
+    search();
+    heading.focus();
+  }
+  switchOrder?.addEventListener("click", changeOrder);
   function updateFinderClues(filters: Filters) {
     if (tool !== "word-finder") return;
     const clues = root.querySelector<HTMLElement>(".finder-clues")!;
@@ -180,6 +196,13 @@ if (app) {
         middlePosition.textContent = edit.label;
         middlePosition.onclick = () => applyThirdLetterEdit(edit);
       }
+    }
+    if (switchOrder) {
+      const any = filters.contains?.trim() || "";
+      const together = filters.sequence?.trim() || "";
+      const fragment = (any || together).replace(/\s/g, "").toUpperCase();
+      switchOrder.hidden = !finderView || fragment.length < 2 || (!!any === !!together);
+      switchOrder.textContent = any ? `Require ${fragment} together` : `Match ${fragment} in any order`;
     }
     clues.hidden = !finderView?.conditions.length;
     preview.hidden = !finderView?.pattern;
@@ -218,7 +241,7 @@ if (app) {
     });
   }
 
-  function showFinderRecovery() {
+  function showFinderRecovery(alternatives?: FinderAlternatives) {
     if (tool !== "word-finder" || !recovery) return;
     recovery.hidden = false;
     recovery.querySelector(".finder-diagnosis")!.textContent = finderView
@@ -232,17 +255,34 @@ if (app) {
         : "Check the pattern and filters above. Use English letters, with ? or * for each unknown position.";
     const actions = recovery.querySelector(".recovery-actions")!;
     actions.replaceChildren();
-    function action(label: string, run: () => void) {
+    function action(label: string, run: () => void, count?: number) {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "recovery-button";
       button.textContent = label;
+      if (count !== undefined) {
+        const badge = document.createElement("span");
+        badge.className = "recovery-count";
+        badge.id = "finder-count-" + actions.childElementCount;
+        badge.textContent = count.toLocaleString("en") + (count === 1 ? " word" : " words");
+        button.setAttribute("aria-label", label);
+        button.setAttribute("aria-describedby", badge.id);
+        button.append(badge);
+      }
       button.addEventListener("click", run);
       actions.append(button);
     }
     if (root.dataset.fixedLength === "5" && finderView && !finderView.conflicts.length) {
       const edit = thirdLetterEdit(finderView.pattern, readFilters(), "a");
       if (edit) action(edit.label, () => applyThirdLetterEdit(edit));
+    }
+    if (alternatives && finderView) {
+      if (alternatives.anyOrder) action("Allow any order", changeOrder, alternatives.anyOrder);
+      const pattern = finderView.pattern.toUpperCase();
+      for (const {index, count} of alternatives.positions.slice(0, 3)) {
+        const next = pattern.slice(0,index) + "?" + pattern.slice(index + 1);
+        action(`Replace ${pattern[index]} at position ${index + 1} with ?`, () => adjustFinder("letters", next), count);
+      }
     }
     action("Edit pattern", () => {
       input.focus();
@@ -283,8 +323,11 @@ if (app) {
         (control.type === "checkbox" ? control.checked : control.value.trim())
       );
     });
-    for (const field of fields.slice(0, 3))
-      action(labels[field], () => adjustFinder(field));
+    const count = (field: FinderField) => field === "length" ? undefined : alternatives?.counts[field];
+    const useful = fields.filter(field => count(field)).sort((a,b) => count(a)! - count(b)!);
+    const options = useful.length ? useful : fields.filter(field => !alternatives || count(field) === undefined);
+    for (const field of options.slice(0, 3))
+      action(labels[field], () => adjustFinder(field), count(field));
   }
 
   function showLetterRecovery(validationError = false, rackCounts: Record<string, number> = {}, pairProblem?: string) {
@@ -348,9 +391,9 @@ if (app) {
       button.className = "word-chip";
       button.textContent = word.toUpperCase();
       button.setAttribute("aria-label", `Copy ${word.toUpperCase()}`);
-      button.addEventListener("click", () =>
-        copy(word.toUpperCase(), "single", 1),
-      );
+      const copyWord = () => copy(word.toUpperCase(), "single", 1);
+      if (comparison) comparison.bind(button, word, copyWord);
+      else button.addEventListener("click", copyWord);
       const actions = document.createElement("div");
       actions.className = "word-result-actions";
       actions.append(button, wordDetails.button(word));
@@ -520,6 +563,7 @@ if (app) {
   }
 
   function clearResults(message: string) {
+    comparison?.reset();
     root.dispatchEvent(new Event("wordnifty:tool-state-change"));
     suggestions?.hide();
     helperReview?.clear();
@@ -556,7 +600,10 @@ if (app) {
       rounds,
       anagramSettings,
     });
-    if (signature !== lastSearchSignature) pairView = "all";
+    if (signature !== lastSearchSignature) {
+      pairView = "all";
+      comparison?.reset();
+    }
     if (rackLengths) {
       rackLengths.hidden = true;
       rackLengths.replaceChildren();
@@ -654,12 +701,15 @@ if (app) {
       frequencyLink.textContent = " About this order";
       frequencyNote.append(frequencyLink);
       if (anagramSettings?.mode === "two") showPairViews(words, event.data.truncated);
+      if (comparison && words.length === 1)
+        status.textContent = "Click a word to copy it, or ⓘ to see why it matches and look up meanings.";
       showRackLengths(words);
+      comparison?.show(words.length);
       renderWords();
       root.dispatchEvent(new Event("wordnifty:tool-state-change"));
       helperReview?.render(event.data.roundCounts);
       suggestions?.render(words, rounds, event.data.guessAnalysis);
-      if (!words.length) showFinderRecovery();
+      if (!words.length) showFinderRecovery(event.data.alternatives);
       if (!words.length) showLetterRecovery(false, event.data.rackCounts, event.data.pairProblem);
     };
     worker.onerror = () => {
@@ -816,6 +866,7 @@ if (app) {
   if (tool === "word-finder")
     form.addEventListener("input", () => {
       clearTimeout(timer);
+      comparison?.reset();
       updateFinderClues(readFilters());
       request++;
       results.replaceChildren();

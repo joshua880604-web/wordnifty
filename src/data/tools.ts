@@ -95,7 +95,7 @@ export const tools = [
     steps: [
       "Enter a pattern such as C?T. Each ? stands for exactly one letter.",
       "Combine your clues, or select No repeated letters to use each letter at most once.",
-      "Read the live matches and click any word to copy it.",
+      "Click a word to copy it, open ⓘ to see why it fits, or compare two or three matches.",
     ],
     detail:
       "Pattern positions are fixed. A three-character pattern always matches three-letter words. Leave the pattern empty to search using filters alone. “Contains letters” matches letters in any order and respects repeated requirements. “Contains sequence” requires the exact consecutive fragment. “Exclude letters” removes every word with any listed letter. “No repeated letters” allows each letter at most once, even in non-adjacent positions. Remove an active clue individually to broaden your search.",
@@ -109,8 +109,16 @@ export const tools = [
         "Yes. Every selected condition must be satisfied. If a length conflicts with your pattern, adjust one of them.",
       ],
       [
+        "How can I compare similar words?",
+        "Choose Compare words and select two or three matches. Open the comparison to see where they differ, which letters each word adds and whether any letters repeat. Exit comparison to copy individual words again.",
+      ],
+      [
+        "Can I switch between a sequence and letters in any order?",
+        "Yes. With just one of those two fields filled, use the switch below the active clues. For example, AB together matches CABLE. In any order, AB also matches BAKER. If both fields contain clues, they stay separate.",
+      ],
+      [
         "Why are there no matches?",
-        "Your clues may conflict, or the word may be absent from this dictionary. The tool explains conflicts such as a required letter also being excluded, and offers changes that keep your other clues in place.",
+        "Your clues may conflict, or the word may be absent from this dictionary. The tool explains conflicts such as a required letter also being excluded, and shows how many words would match when you relax a clue where counts are available. Select a suggestion to apply it. Undo last change restores the previous search.",
       ],
       [
         "Can I find words without repeated letters?",
