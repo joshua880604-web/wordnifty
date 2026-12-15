@@ -1,0 +1,30 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+
+const questions = [
+  ["What are some five-letter words ending in TE?", "CRATE, FLUTE, LATTE, PLATE, QUITE and WHITE all match ???TE. T comes fourth and E comes last."],
+  ["What five-letter words end in ATE?", "CRATE, GRATE, PLATE, SKATE, SLATE and STATE are six of the 25 matches. Choose Ends in ATE and add a first letter to narrow them down."],
+  ["Can I find words with two Ts ending in TE?", "Enter TT in Contains letters with TE in Ends with. This allows the Ts to be separated, as in TASTE. Choose Ends in TTE for adjacent Ts, as in LATTE."],
+  ["Is QUITE or QUIET a match for QU?TE?", "QUITE fits because I fills the gap and the last two letters are TE. QUIET ends in ET. Both words use the same five letters."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Ending in TE — Word List & Finder | WordNifty"
+  description="Find five-letter words ending in TE. Compare ATE, ITE and UTE endings, check a double T as in LATTE, or tell QUITE and QUIET apart."
+  heading="5 Letter Words Ending in TE"
+  introduction="Start with T fourth and E last. The middle letter separates PLATE, WHITE and FLUTE into three groups. If you have a second T in the middle, try TTE."
+  ends="TE"
+  examples={["CRATE", "FLUTE", "LATTE", "PLATE", "QUITE", "WHITE"]}
+  questions={questions}
+>
+  <h2>Which letter comes before TE?</h2>
+  <ul>
+    <li><strong>??ATE</strong> gives 25 matches. Add S in Starts with to keep SKATE, SLATE, SPATE and STATE. Only the second letter changes.</li>
+    <li><strong>??ITE</strong> gives 18 matches. For <strong>W?ITE</strong>, a color suggests WHITE and a clue about putting words on paper suggests WRITE.</li>
+    <li><strong>??UTE</strong> gives 12 matches, including BRUTE, FLUTE and ROUTE.</li>
+    <li><strong>??TTE</strong> gives 11 matches. BUTTE is a steep hill, LATTE is a coffee drink and MATTE can describe a finish with little shine.</li>
+  </ul>
+  <h2>Check the order of T and E</h2>
+  <p>QUITE can mean “completely,” while QUIET can mean “silent.” If the clue calls for QUIET, switch to <a href="/5-letter-words-ending-in-et/">words ending in ET</a>. For a final E with T somewhere earlier, start with <a href="/5-letter-words-ending-in-e/">words ending in E</a> and add T in Contains letters.</p>
+</FiveLetterCollection>

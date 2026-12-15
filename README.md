@@ -52,6 +52,7 @@ build 包含词库生成、Astro TypeScript 检查、静态构建与 404 路径�
 - `/5-letter-words-starting-with-o/`、`/5-letter-words-starting-with-e/`、`/5-letter-words-ending-in-et/`、`/5-letter-words-ending-in-y/` 分别提供 260、289、87、1,252 个静态匹配词，以及 14 个可编辑的组合示例。Y 结尾完整列表按末两位分组；八个条件页与中心页互链。
 - `/5-letter-words-with-most-vowels/` 与 `/5-letter-words-with-no-vowels/` 分别提供 28 个四次元音词与 54 个无 AEIOU 词。专题额外展示四种不同元音的 9 词、排除 AEIOUY 的 5 词，以及计算口径和 FAQ。
 - `/5-letter-words-with-a-in-the-middle/` 与 `/5-letter-words-with-i-in-the-middle/` 提供第三位 A/I 的 1,219/1,022 词表；默认模式可编辑、保存、恢复和重置。四个新专题共增加 12 个可编辑示例，详见 [元音与位置页说明](docs/VOWEL-AND-POSITION-PAGES.md)。
+- OR、OT、TE 结尾页分别收录 63、51、114 个五字母词，按末三位分组，提供 12 个快捷示例。OT 页可从 AB?OT 单独移除位置条件，保留首字母 A 和词尾 OT。
 - EN 结尾、RE 和 CA 开头页分别收录 103、179 和 166 个五字母词，按末三位或前三位分组。11 个快捷示例支持继续添加条件，移除附加条件后可保留页面的默认字母。
 - H、IT、SE 结尾与 D、G 开头页增加 15 组可编辑示例。ET 页支持放宽 A 的位置，中间 I 页可切换是否限定第三位。详见[词表与筛选说明](docs/FIVE-LETTER-REFINEMENTS.md)。
 - `/guides/` 汇总三篇工具教程，分别说明字母池与 Anagram、位置及包含筛选、重复字母颜色反馈。教程、条件页与工具相互链接，共用可直接载入的查询示例。

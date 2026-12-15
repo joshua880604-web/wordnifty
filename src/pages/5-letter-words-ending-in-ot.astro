@@ -1,0 +1,33 @@
+---
+import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+
+const questions = [
+  ["What are some five-letter words ending in OT?", "ABBOT, DEPOT, PILOT, ROBOT, SCOOT and SHOOT all fit ???OT. Each question mark represents one open position."],
+  ["Which five-letter words start with A and end in OT?", "The seven entries for A??OT in our list are ABBOT, AFOOT, ALLOT, ARGOT, ARIOT, ASCOT and ASSOT. ARIOT and ASSOT are uncommon."],
+  ["What five-letter word fits AB blank OT?", "ABBOT is the only match for AB?OT in this dictionary. B fills the gap, so it appears twice in a row."],
+  ["Does ROBOT end in OOT?", "ROBOT has two Os, with B between them. The last three letters are BOT. Choose Ends in OOT for consecutive Os as in AFOOT, SCOOT and SHOOT."],
+] as const;
+---
+
+<FiveLetterCollection
+  title="5 Letter Words Ending in OT — Word List & Finder | WordNifty"
+  description="Find five-letter words ending in OT. Browse seven words beginning with A, fill the gap in AB?OT or compare PILOT and PIVOT using the middle letter."
+  heading="5 Letter Words Ending in OT"
+  introduction="Keep O fourth and T last. If the word starts with A, try A first, OT last for seven possibilities. A second letter B narrows those seven to ABBOT."
+  ends="OT"
+  examples={["ABBOT", "AFOOT", "ALLOT", "PILOT", "ROBOT", "SHOOT"]}
+  questions={questions}
+>
+  <h2>From seven A words to one answer</h2>
+  <p>Choose <strong>A first, OT last</strong>. If your puzzle rules out repeated letters, select No repeated letters. ARGOT, ARIOT and ASCOT remain. A clue about a group’s special vocabulary points to ARGOT, while a necktie points to ASCOT.</p>
+  <p>If B is confirmed in the second square, choose <strong>AB first, OT last</strong> to load a fresh set of clues. The only match is ABBOT. Remove the <strong>Pattern AB?OT</strong> chip to return to all seven without losing A or OT.</p>
+  <h2>What letter goes between PI and OT?</h2>
+  <p>The four words that fit <strong>PI?OT</strong> differ by a single letter. Use the definition to choose among them.</p>
+  <ul>
+    <li><strong>PICOT</strong> is a small loop along a decorative edge.</li>
+    <li><strong>PILOT</strong> can mean a person who flies an aircraft.</li>
+    <li><strong>PINOT</strong> is a name used for several wine grapes.</li>
+    <li><strong>PIVOT</strong> can mean a point around which something turns.</li>
+  </ul>
+  <p>If the fourth letter is uncertain, try <a href="/5-letter-words-ending-in-t/">all words ending in T</a>. If only the opening A is known, browse <a href="/5-letter-words-starting-with-a/">words starting with A</a>.</p>
+</FiveLetterCollection>

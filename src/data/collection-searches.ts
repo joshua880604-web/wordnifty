@@ -11,6 +11,18 @@ export interface CollectionSearch {
 }
 
 export const collectionSearches: readonly CollectionSearch[] = [
+  { id: "or-ending-tor", tool: "word-finder", label: "Ends in TOR", description: "Put T immediately before OR.", input: "??TOR", filters: { min: 5, max: 5, ends: "OR" }, words: ["ACTOR", "MOTOR", "ROTOR"] },
+  { id: "or-ending-nor", tool: "word-finder", label: "Ends in NOR", description: "Keep N in the middle and vary the opening pair.", input: "??NOR", filters: { min: 5, max: 5, ends: "OR" }, words: ["DONOR", "MINOR", "TENOR"] },
+  { id: "or-ending-hor", tool: "word-finder", label: "Ends in HOR", description: "Try the three matches with H third.", input: "??HOR", filters: { min: 5, max: 5, ends: "OR" }, words: ["ABHOR", "EPHOR", "ICHOR"] },
+  { id: "or-ending-oor", tool: "word-finder", label: "Ends in OOR", description: "Keep two adjacent Os before the final R.", input: "??OOR", filters: { min: 5, max: 5, ends: "OR" }, words: ["FLOOR", "SPOOR", "STOOR"] },
+  { id: "ot-starting-a", tool: "word-finder", label: "A first, OT last", description: "Leave the second and third letters open.", filters: { min: 5, max: 5, starts: "A", ends: "OT" }, words: ["ABBOT", "AFOOT", "ALLOT"] },
+  { id: "ot-starting-ab", tool: "word-finder", label: "AB first, OT last", description: "Fix B second. Remove the pattern to reopen that spot.", input: "AB?OT", filters: { min: 5, max: 5, starts: "A", ends: "OT" }, words: ["ABBOT"] },
+  { id: "ot-ending-oot", tool: "word-finder", label: "Ends in OOT", description: "Place O in both the third and fourth spots.", input: "??OOT", filters: { min: 5, max: 5, ends: "OT" }, words: ["AFOOT", "SCOOT", "SHOOT"] },
+  { id: "ot-starting-pi", tool: "word-finder", label: "PI first, OT last", description: "Compare four words that differ only in the middle.", input: "PI?OT", filters: { min: 5, max: 5, ends: "OT" }, words: ["PILOT", "PINOT", "PIVOT"] },
+  { id: "te-ending-ate", tool: "word-finder", label: "Ends in ATE", description: "Put A in the middle before TE.", input: "??ATE", filters: { min: 5, max: 5, ends: "TE" }, words: ["CRATE", "PLATE", "STATE"] },
+  { id: "te-ending-ite", tool: "word-finder", label: "Ends in ITE", description: "Keep I third with two open positions before it.", input: "??ITE", filters: { min: 5, max: 5, ends: "TE" }, words: ["QUITE", "WHITE", "WRITE"] },
+  { id: "te-ending-ute", tool: "word-finder", label: "Ends in UTE", description: "Try U immediately before TE.", input: "??UTE", filters: { min: 5, max: 5, ends: "TE" }, words: ["BRUTE", "FLUTE", "ROUTE"] },
+  { id: "te-ending-tte", tool: "word-finder", label: "Ends in TTE", description: "Keep two consecutive Ts before E.", input: "??TTE", filters: { min: 5, max: 5, ends: "TE" }, words: ["BUTTE", "LATTE", "MATTE"] },
   { id: "en-ending-een", tool: "word-finder", label: "Ends in EEN", description: "Put a second E immediately before EN.", input: "??EEN", filters: { min: 5, max: 5, ends: "EN" }, words: ["GREEN", "QUEEN", "SHEEN"] },
   { id: "en-containing-a", tool: "word-finder", label: "Ends in EN, includes A", description: "Allow A in any of the first three places.", filters: { min: 5, max: 5, ends: "EN", contains: "A" }, words: ["ALIEN", "RAVEN", "TAKEN"] },
   { id: "en-ending-aten", tool: "word-finder", label: "Ends in ATEN", description: "Leave just the first letter open.", input: "?ATEN", filters: { min: 5, max: 5, ends: "EN" }, words: ["EATEN", "OATEN", "PATEN"] },

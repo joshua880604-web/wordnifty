@@ -13,6 +13,9 @@ const sourceWords = [
   ),
 ].sort();
 const counts: Record<string, number> = {
+  "5-letter-words-ending-in-or": 63,
+  "5-letter-words-ending-in-ot": 51,
+  "5-letter-words-ending-in-te": 114,
   "5-letter-words-ending-in-en": 103,
   "5-letter-words-starting-with-re": 179,
   "5-letter-words-starting-with-ca": 166,
@@ -254,4 +257,38 @@ test("EN, RE and CA shortcuts let a solver remove the extra clue and keep the pa
   await expect(page.locator(".word-chip")).toHaveText("CANOE");
   await choose("Remove Ends with E");
   await expect(title).toHaveText("18 words found");
+});
+
+test("OR, OT and TE distinguish repeated letters, positions and removable clues", async ({ page }) => {
+  const title = page.locator(".result-title");
+  const choose = (name: string) => page.getByRole("button", { name, exact: true }).click();
+
+  await page.goto("/5-letter-words-ending-in-or/");
+  await choose("Ends in OOR");
+  await expect(title).toHaveText("4 words found");
+  await expect(page.locator(".word-chip")).not.toContainText(["MOTOR"]);
+  await choose("Remove Pattern ??OOR");
+  await page.locator("[name=contains]").fill("OO");
+  await expect(page.getByRole("button", { name: "Copy MOTOR", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy FLOOR", exact: true })).toBeVisible();
+
+  await page.goto("/5-letter-words-ending-in-ot/");
+  await choose("AB first, OT last");
+  await expect(title).toHaveText("1 word found");
+  await expect(page.locator(".word-chip")).toHaveText("ABBOT");
+  await choose("Remove Pattern AB?OT");
+  await expect(title).toHaveText("7 words found");
+  await expect(page.locator("[name=starts]")).toHaveValue("A");
+  await expect(page.locator("[name=ends]")).toHaveValue("OT");
+  await page.getByLabel("No repeated letters", { exact: true }).check();
+  await expect(title).toHaveText("3 words found");
+  await expect(page.locator(".word-chip")).toContainText(["ASCOT"]);
+
+  await page.goto("/5-letter-words-ending-in-te/");
+  await choose("Ends in ATE");
+  await page.locator("[name=starts]").fill("S");
+  await expect(title).toHaveText("4 words found");
+  await page.locator('.collection-guide a[href="/5-letter-words-ending-in-et/"]').click();
+  await expect(page.locator("[name=ends]")).toHaveValue("ET");
+  await expect(title).toHaveText("87 words found");
 });
