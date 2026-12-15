@@ -1,19 +1,20 @@
 // An async result list can change the height above a section while the browser
-// is scrolling to its hash. Defer that explicit jump until the list settles.
-const jumps = document.querySelector<HTMLElement>(".collection-jumps");
+// is scrolling to its hash. Check the destination again when the list settles.
+const jumps = document.querySelectorAll<HTMLAnchorElement>(
+  '.collection-jumps a[href^="#"], .five-letter-tools a[href="#browse-heading"]',
+);
 const resultPanel = document.querySelector<HTMLElement>(".tool-app .result-panel");
-if (jumps && resultPanel) {
+if (jumps.length && resultPanel) {
   let pending: HTMLElement | undefined;
   const targets = new Map<string, HTMLElement>();
-  for (const link of jumps.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
+  for (const link of jumps) {
     const hash = link.getAttribute("href")!;
     const target = document.getElementById(hash.slice(1));
     if (!target) continue;
+    if (target.id === "five-letter-finder") continue;
     targets.set(hash, target);
-    link.addEventListener("click", (event) => {
+    link.addEventListener("click", () => {
       if (resultPanel.getAttribute("aria-busy") !== "true") return;
-      event.preventDefault();
-      history.pushState(null, "", hash);
       pending = target;
     });
   }

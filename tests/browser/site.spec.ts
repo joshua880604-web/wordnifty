@@ -528,7 +528,38 @@ for (const condition of [
   });
 }
 
-for (const navigation of ["click", "direct"] as const) {
+test("mobile five-letter tools keep the input and alternate clues within reach", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/5-letter-words/");
+  const modes = page.getByRole("navigation", { name: "Five-letter tools" });
+  const finder = modes.getByRole("link", { name: "Letter finder" });
+  const helper = modes.getByRole("link", { name: "Tile colors" });
+  const lists = modes.getByRole("link", { name: "Word lists" });
+  await expect(finder).toHaveAttribute("aria-current", "page");
+  await expect(page.getByLabel("Your pattern")).toBeInViewport({ ratio: 1 });
+  await expect(modes).toBeInViewport({ ratio: 1 });
+  await page.getByLabel("Your pattern").fill("A??LE");
+  await expect(page.getByRole("button", { name: "Copy APPLE", exact: true })).toBeVisible();
+  await helper.click();
+  await expect(page).toHaveURL(/\/five-letter-word-helper\/$/);
+  await expect(helper).toHaveAttribute("aria-current", "page");
+  const guess = page.getByLabel("Enter a five-letter guess");
+  await expect(guess).toBeInViewport({ ratio: 1 });
+  await expect(guess).toHaveValue("");
+  await finder.click();
+  await expect(page).toHaveURL(/\/5-letter-words\/$/);
+  await expect(page.getByLabel("Your pattern")).toHaveValue("A??LE");
+  await helper.click();
+  await lists.click();
+  await expect(page).toHaveURL(/\/5-letter-words\/#browse-heading$/);
+  await expect(page.getByLabel("Your pattern")).toHaveValue("A??LE");
+  await expect(page.locator(".result-panel")).toHaveAttribute("aria-busy", "false");
+  await expect(page.locator("#browse-heading")).toBeInViewport();
+  await page.getByRole("link", { name: "Use the finder ↑" }).click();
+  await expect(page.getByLabel("Your pattern")).toBeInViewport();
+});
+
+for (const navigation of ["click", "direct", "lists"] as const) {
 test(`${navigation} section jump waits for delayed result layout before scrolling`, async ({ page }) => {
   let held = false;
   let release!: () => void;
@@ -543,10 +574,16 @@ test(`${navigation} section jump waits for delayed result layout before scrollin
     await expect.poll(() => held).toBe(true);
     if (navigation === "click") await page.getByRole("navigation", { name: "Five-letter page sections", exact: true })
       .getByRole("link", { name: "Ending letters ↓", exact: true }).click();
+    const target = navigation === "lists" ? "#browse-heading" : "#ending-letters";
+    if (navigation === "lists") {
+      await page.getByRole("navigation", { name: "Five-letter tools" })
+        .getByRole("link", { name: "Word lists" }).click();
+      await expect(page.locator(target)).toBeInViewport();
+    }
     release();
     await expect(page.locator(".result-title")).toHaveText("12,578 words found");
-    await expect(page.getByRole("heading", { name: "Ending letters", exact: true })).toBeInViewport();
-    await expect(page).toHaveURL(/#ending-letters$/);
+    await expect(page.locator(navigation === "lists" ? target : "#ending-letters-heading")).toBeInViewport();
+    expect(new URL(page.url()).hash).toBe(target);
   } finally { release(); }
 });
 }

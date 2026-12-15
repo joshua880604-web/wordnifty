@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import FiveLetterTools from "../components/FiveLetterTools.astro";
 import ToolApp from "../components/ToolApp.astro";
 import ToolCard from "../components/ToolCard.astro";
 import FAQ from "../components/FAQ.astro";
@@ -13,6 +14,7 @@ export function getStaticPaths() {
   }));
 }
 const { tool } = Astro.props;
+const colorHelper = tool.slug === "five-letter-word-helper";
 const relatedGuides = guides.filter((guide) => guide.tools.includes(tool.slug));
 const schema = {
   "@type": "WebApplication",
@@ -32,16 +34,16 @@ const schema = {
   breadcrumb={tool.name}
   schema={schema}
 >
-  <section class="container tool-intro">
+  <section class:list={["container", "tool-intro", { "five-letter-intro": colorHelper }]}>
     <p class="eyebrow">{tool.title}</p><h1>{tool.name}</h1><p>
-      {tool.description}
+      {colorHelper
+        ? "Mark each tile green, yellow or gray to narrow the list and compare next guesses."
+        : tool.description}
     </p>
-    {tool.slug === "five-letter-word-helper" && (
-      <p>Only know a few positions? <a href="/5-letter-words/">Find five-letter words without color clues</a>.</p>
-    )}
+    {colorHelper && <FiveLetterTools />}
   </section>
   <div class="container tool-layout">
-    <div><ToolApp tool={tool.slug} /></div><aside class="tool-sidebar">
+    <div id={colorHelper ? "color-helper" : undefined}><ToolApp tool={tool.slug} /></div><aside class="tool-sidebar">
       <div class="sidebar-tip">
         <span class:list={["tool-icon", tool.slug]} aria-hidden="true"
           >{tool.icon}</span

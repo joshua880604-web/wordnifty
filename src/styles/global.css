@@ -2395,7 +2395,7 @@ span.condition-chip {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 20px;
-  margin-top: 18px;
+  margin-block: 18px;
   font-size: 12px;
 }
 .collection-jumps a {
@@ -2403,8 +2403,24 @@ span.condition-chip {
   align-items: center;
   min-height: 44px;
 }
-.hub-navigation {
-  padding-bottom: 28px;
+@media (max-width: 600px) {
+  .tool-intro.five-letter-intro {
+    padding-block: 18px;
+  }
+  .five-letter-intro .eyebrow {
+    display: none;
+  }
+  .five-letter-intro h1 {
+    margin-bottom: 10px;
+    font-size: clamp(26px, 7.4vw, 36px);
+  }
+}
+#browse-heading {
+  margin-bottom: 12px;
+  scroll-margin-top: 24px;
+}
+#browse-heading + .collection-summary {
+  font-size: 14px;
 }
 .five-letter-navigation {
   display: grid;

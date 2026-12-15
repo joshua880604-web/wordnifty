@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import FiveLetterTools from "../components/FiveLetterTools.astro";
 import ToolApp from "../components/ToolApp.astro";
 import FAQ from "../components/FAQ.astro";
 import FiveLetterNavigation from "../components/FiveLetterNavigation.astro";
@@ -54,31 +55,14 @@ const questions = [
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   }}
 >
-  <section class="container tool-intro">
+  <section class="container tool-intro five-letter-intro">
     <p class="eyebrow">FIVE LETTERS. PLENTY OF POSSIBILITIES.</p><h1>
       5 Letter Words
     </h1><p>
-      Find five-letter words that fit what you know. Combine a pattern, starting
-      letters, ending letters, and exclusions.
+      Enter known letters and use ? for gaps. Got green, yellow or gray tiles? Choose Tile colors.
     </p>
-    <p class="collection-summary">
-      <strong>{allWords.length.toLocaleString("en")} five-letter entries</strong
-      > in our <a href="/dictionary/">English dictionary</a>, including regional
-      and uncommon words.
-    </p>
-    <nav class="collection-jumps" aria-label="Five-letter page sections">
-      <a href="#five-letter-finder">Use the finder ↓</a>
-      {
-        fiveLetterGroups.map((group) => (
-          <a href={`#${group.id}`}>{group.heading} ↓</a>
-        ))
-      }
-      <a href="#known-positions">Known positions ↓</a>
-      <a href="#vowel-letters">Vowel letters ↓</a>
-      <a href="#letter-rules">Letter rules ↓</a>
-    </nav>
+    <FiveLetterTools />
   </section>
-  <div class="container hub-navigation"><FiveLetterNavigation /></div>
   <div class="container tool-layout">
     <ToolApp tool="word-finder" fixedLength={5} /><aside class="tool-sidebar">
       <div class="sidebar-tip">
@@ -89,9 +73,7 @@ const questions = [
           including both J and Z. Every condition is applied together.
         </p>
       </div><div class="sidebar-links">
-        <h2>Have colored clues?</h2><a href="/five-letter-word-helper/"
-          >Five-Letter Word Helper →</a
-        ><a href="/word-finder/">Search other word lengths →</a>
+        <h2>More ways to search</h2><a href="/word-finder/">Search other word lengths →</a>
         <a href="/guides/word-finder-patterns-and-filters/"
           >Pattern and filter guide →</a
         >
@@ -99,13 +81,24 @@ const questions = [
     </aside>
   </div>
   <section class="container section" aria-labelledby="browse-heading">
-    <div class="section-heading">
-      <div>
-        <p class="eyebrow">START WITH A CLUE</p><h2 id="browse-heading">
-          Browse five-letter words
-        </h2>
-      </div>
-    </div>
+    <h2 id="browse-heading" tabindex="-1">Browse five-letter words</h2>
+    <p class="collection-summary">
+      <strong>{allWords.length.toLocaleString("en")} five-letter entries</strong
+      > in our <a href="/dictionary/">English dictionary</a>, including regional
+      and uncommon words.
+    </p>
+    <nav class="collection-jumps" aria-label="Five-letter page sections">
+      <a href="#five-letter-finder">Use the finder ↑</a>
+      {
+        fiveLetterGroups.map((group) => (
+          <a href={`#${group.id}`}>{group.heading} ↓</a>
+        ))
+      }
+      <a href="#known-positions">Known positions ↓</a>
+      <a href="#vowel-letters">Vowel letters ↓</a>
+      <a href="#letter-rules">Letter rules ↓</a>
+    </nav>
+    <FiveLetterNavigation />
     {
       fiveLetterGroups.map((group) => (
         <section
