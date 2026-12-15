@@ -80,6 +80,7 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
       dictionary.{" "}
       <a href="#word-list">{groupBy === "suffix" ? "Browse by ending ↓" : "Browse the alphabetical list ↓"}</a>
     </p>
+    <p class="example-hint" hidden>Choose a word to see meanings, save it or explore similar words.</p>
     <ul class="word-examples" aria-label="Example words">
       {examples.map((word) => <li>{word}</li>)}
     </ul>
@@ -145,6 +146,15 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
         >general English dictionary</a
       > does not confirm acceptance by your game.
     </p>
+    <div class="list-filter" hidden>
+      <label for="filter-list">Filter this list</label>
+      <div class="list-filter-controls">
+        <input type="search" id="filter-list" placeholder={`Try ${examples[0].slice(1, 3)} or ${examples[0].slice(0, 1)}??${examples[0].slice(-2)}`} autocomplete="off" spellcheck="false" aria-describedby="filter-help" />
+        <button type="button" class="button secondary" disabled>Clear filter</button>
+      </div>
+      <p id="filter-help">Find a sequence anywhere in a word. Each ? stands for one letter. Choose a word for details. This filter is separate from the <a href="#five-letter-finder">finder above</a>.</p>
+      <p class="list-count" role="status" aria-atomic="true"></p>
+    </div>
     <WordList words={words} groupBy={groupBy} groupLength={groupLength} />
   </section>
   <section class="container section faq-section">

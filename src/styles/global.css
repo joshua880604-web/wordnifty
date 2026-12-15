@@ -3202,3 +3202,58 @@ span.condition-chip {
   .word-details-header h2 { margin-bottom: 6px; }
   .word-details-actions { gap: 4px 9px; }
 }
+
+/* Interactive examples and the complete five-letter list */
+.tool-intro p.example-hint:not(.eyebrow) {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+.word-examples.interactive-examples { margin-top: 10px; padding: 0; }
+.word-examples.interactive-examples li { margin: 0; padding: 0; background: transparent; }
+.browse-word {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #bedcd0;
+  border-radius: 7px;
+  background: #f3faf7;
+  color: #164e40;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .6px;
+}
+.static-word-list .browse-word { width: 100%; }
+.browse-word:hover, .browse-word:focus-visible {
+  background: #dcf2e9;
+  border-color: #238063;
+}
+.list-filter {
+  margin: 22px 0 0;
+  padding: 18px;
+  background: #f5f9f7;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.list-filter label { font-weight: 700; font-size: 15px; }
+.list-filter-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0;
+  max-width: 560px;
+}
+.list-filter input {
+  flex: 1 1 130px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #9bb6ad;
+  border-radius: 7px;
+  min-height: 44px;
+  font-size: 16px;
+  background: white;
+  color: var(--navy);
+}
+.list-filter input[aria-invalid="true"] { border-color: #9b3a24; }
+.list-filter-controls .button { padding: 10px 14px; min-height: 44px; }
+.list-filter p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.list-filter .list-count { color: var(--navy); font-weight: 700; font-size: 14px; }
+.list-filter:not([hidden]) + .dictionary-groups { margin-top: 16px; }

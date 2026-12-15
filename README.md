@@ -51,6 +51,7 @@ build 包含词库生成、Astro TypeScript 检查、静态构建与 404 路径�
   元音筛选精确匹配 AEIOU 出现次数或不同种类数；Y 可单独排除。筛选、结果计数、复制和本机进度共用同一条件。
 - `/five-letter-word-helper/` 支持六轮颜色反馈、逐轮候选数量和重复字母提示。Hard mode 可检查绿格位置、黄格移位和最低字母数量。推荐卡片可按完整候选集预览反馈分组，第六猜只提供候选词。可按需比较下一次猜词，默认仅推荐符合全部线索的候选；探索猜词需主动开启，并显示分组理由、比较范围和抽样状态。
 - `/5-letter-words/` 提供固定五字母筛选、静态词例，以及按开头、结尾、已知位置组织的分类入口。主导航和手机菜单均可进入中心页。
+- 五字母条件页的示例和完整词表支持查看单词详情、收藏和相关词。Filter this list 在原词表内匹配连续拼写或带 `?` 的片段，每个 `?` 占一个字母。筛选独立于上方工具，匹配数不超过 50 时自动展开对应分组，清除后恢复原展开状态。详情按当前示例或组内筛选结果翻页。关闭 JavaScript 仍可浏览完整分组。
 - `/5-letter-words-starting-with-a/`、`/5-letter-words-starting-with-s/`、`/5-letter-words-ending-in-e/`、`/5-letter-words-ending-in-er/` 提供完整静态词表、默认筛选与具体条件说明。条件页通过共享导航切换，面包屑返回五字母中心。词表与浏览器搜索共用生成词库。
 - `/5-letter-words-starting-with-o/`、`/5-letter-words-starting-with-e/`、`/5-letter-words-ending-in-et/`、`/5-letter-words-ending-in-y/` 分别提供 260、289、87、1,252 个静态匹配词，以及 14 个可编辑的组合示例。Y 结尾完整列表按末两位分组；八个条件页与中心页互链。
 - `/5-letter-words-with-most-vowels/` 与 `/5-letter-words-with-no-vowels/` 分别提供 28 个四次元音词与 54 个无 AEIOU 词。专题额外展示四种不同元音的 9 词、排除 AEIOUY 的 5 词，以及计算口径和 FAQ。

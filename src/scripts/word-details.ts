@@ -30,6 +30,7 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
   const back = dialog.querySelector<HTMLButtonElement>(".back-word")!;
   const trail: { word: string; part: number }[] = [];
   let libraryWord = "";
+  let listLabel = "";
   const library = createWordLibrary(root, (word, button) => {
     libraryWord = word;
     opener = button;
@@ -55,8 +56,9 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
     if (opener?.isConnected) opener.focus();
     else if (libraryWord) library.focus(libraryWord);
     libraryWord = "";
+    listLabel = "";
   });
-  root.addEventListener("wordnifty:tool-state-change", () => { if (dialog.open && !libraryWord) dialog.close(); });
+  root.addEventListener("wordnifty:tool-state-change", () => { if (dialog.open && !libraryWord && !listLabel) dialog.close(); });
   function move(offset: number, trigger: HTMLButtonElement) {
     const target = index + offset;
     if (!dialog.open || target < 0 || target >= sequence.length) return;
@@ -136,15 +138,16 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
     const token = ++revision;
     selected = word;
     title.textContent = `${word.toUpperCase()}: word details`;
-    const fromSearch = !libraryWord && !trail.length;
+    const browsingSequence = !libraryWord && !trail.length;
     library.record(words);
     back.hidden = !trail.length;
     back.textContent = trail.length ? "← Back to " + trail[trail.length - 1].word.toUpperCase() : "";
-    navigation.hidden = !fromSearch || sequence.length < 2;
+    navigation.hidden = !browsingSequence || sequence.length < 2;
     previous.disabled = index <= 0;
     next.disabled = index >= sequence.length - 1;
-    position.textContent = `${(index + 1).toLocaleString("en")} of ${sequence.length.toLocaleString("en")}`;
-    position.setAttribute("aria-label", `Matching result ${index + 1} of ${sequence.length}: ${word.toUpperCase()}`);
+    const ordinal = `${(index + 1).toLocaleString("en")} of ${sequence.length.toLocaleString("en")}`;
+    position.textContent = listLabel ? `${listLabel} · ${ordinal}` : ordinal;
+    position.setAttribute("aria-label", `${listLabel || "Matching result"} ${ordinal}: ${word.toUpperCase()}`);
     copyStatus.textContent = "";
     content.replaceChildren();
     if (words.length === 2) content.append(make("p", "Meanings below describe each word separately, not the phrase."));
@@ -163,7 +166,7 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
         positions.append(item);
       });
       section.append(positions);
-      if (fromSearch && explain) {
+      if (browsingSequence && !listLabel && explain) {
         const why = make("details", "", "match-reasons");
         why.append(make("summary", "Why this matches"));
         const list = document.createElement("ul");
@@ -276,6 +279,14 @@ export function createWordDetails(root: HTMLElement, copy: (word: string) => Pro
   }
 
   return {
+    // Collection entries are independent of the live finder and its async updates.
+    browse(list: readonly string[], at: number, trigger: HTMLButtonElement, label: string) {
+      sequence = list;
+      index = at;
+      opener = trigger;
+      listLabel = label;
+      open(sequence[index]);
+    },
     button(word: string) {
       const button = make("button", "ⓘ", "word-detail-button");
       button.type = "button";

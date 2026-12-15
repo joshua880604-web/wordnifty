@@ -12,6 +12,7 @@ import { createToolProgress } from "./tool-progress";
 import { PROGRESS_FIELDS, type ToolProgress } from "../lib/progress";
 import { countVowels } from "../lib/vowels";
 import { lookupRelated } from "./word-relations";
+import { enableCollectionBrowser } from "./collection-browser";
 import { createWordDetails } from "./word-details";
 import { createFinderCompare } from "./finder-compare";
 import { explainMatch, type FinderAlternatives } from "../lib/finder-insights";
@@ -33,6 +34,8 @@ if (app) {
   const wordDetails = createWordDetails(root, (word) => copy(word.toUpperCase(), "single", 1), () => words,
     word => lookupRelated(worker ??= new SearchWorker(), word),
     tool === "word-finder" ? word => explainMatch(word, input.value, readFilters()) : undefined);
+  const collection = document.querySelector<HTMLElement>(".collection-list");
+  if (collection) enableCollectionBrowser(collection, wordDetails.browse);
   const copyAll = root.querySelector<HTMLButtonElement>(".copy-all")!;
   const more = root.querySelector<HTMLButtonElement>(".more-results")!;
   const sort = root.querySelector<HTMLSelectElement>("select[name=sort]")!;
