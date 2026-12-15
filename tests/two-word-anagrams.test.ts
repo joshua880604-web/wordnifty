@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Dictionary } from "../src/lib/dictionary";
 import {
+  pairDiagnosis,
   prepareTwoWordSearch,
   twoWordAnagrams,
   TWO_WORD_RESULT_LIMIT,
@@ -140,6 +141,12 @@ describe("Exact two-word anagrams", () => {
     );
     expect(a).toEqual(b);
     expect(a.truncated).toBe(true);
+    const late = "edcba edcba";
+    const ranked = twoWordAnagrams(new Dictionary(words), "abcdeabcde", {}, {
+      phrases: new Set([late]), sort: "common",
+    });
+    expect(ranked.words[0]).toBe(late);
+    expect(ranked.words).toEqual([late, ...a.words.slice(0, -1)]);
     expect(a.words).toHaveLength(TWO_WORD_RESULT_LIMIT);
     expect(new Set(a.words).size).toBe(TWO_WORD_RESULT_LIMIT);
     expect(a.words.every((pair) => signature(pair) === "aabbccddee")).toBe(
@@ -196,5 +203,27 @@ describe("Two-word input and download planning", () => {
     expect(() =>
       prepareTwoWordSearch("RAILSAFETY", { excludedWords: "cat;dog" }),
     ).toThrow("spaces or commas");
+  });
+});
+
+describe("dictionary phrases and partner diagnosis", () => {
+  const dictionary = new Dictionary(["ice", "cream", "came", "rice", "cat", "dog", "god"]);
+  it("keeps one source-ordered pair, even when both orders are listed", () => {
+    const phrases = new Set(["ice cream"]);
+    const scores = new Map([["came", 700], ["rice", 600]]);
+    const search = () => twoWordAnagrams(dictionary, "CREAM ICE", {}, { sort: "common", phrases, scores }).words;
+    expect(search()).toEqual(["ice cream", "came rice"]);
+    phrases.add("cream ice");
+    expect(search()).toEqual(["cream ice", "came rice"]);
+    expect(twoWordAnagrams(dictionary, "CREAM ICE", {}, { sort: "length", phrases }).words)
+      .toEqual(["came rice", "cream ice"]);
+  });
+  it("distinguishes a missing headword, impossible partner and exclusions", () => {
+    const requiredWord = "CAT";
+    expect(pairDiagnosis(dictionary, prepareTwoWordSearch("catqqq", { requiredWord }))).toContain("leaves QQQ");
+    expect(pairDiagnosis(dictionary, prepareTwoWordSearch("catqqq", { requiredWord: "QQQ" }))).toContain("absent");
+    expect(pairDiagnosis(dictionary, prepareTwoWordSearch("catdog", { requiredWord, excludedWords: "GOD DOG" })))
+      .toContain("DOG, GOD");
+    expect(() => prepareTwoWordSearch("CATDOG", { requiredWord: "TAT" })).toThrow("T × 1");
   });
 });

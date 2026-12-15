@@ -9,7 +9,7 @@ import wordListPath from "word-list";
 const temp = await mkdtemp(resolve(tmpdir(), "wordnifty-pair-bench-"));
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
 try {
-  for (const name of ["dictionary", "filters", "two-word-anagrams"]) {
+  for (const name of ["dictionary", "vowels", "filters", "frequency", "two-word-anagrams"]) {
     const source = await readFile(resolve(`src/lib/${name}.ts`), "utf8");
     const output = ts
       .transpileModule(source, {

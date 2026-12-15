@@ -5,7 +5,7 @@ import { letters, type Filters } from "../lib/filters";
 import { searchExamples } from "../data/search-examples";
 import { trackToolSearch, trackToolCopy } from "./analytics";
 import { inspectFinderClues, thirdLetterEdit, type FinderField } from "../lib/finder-clues";
-import type { TwoWordOptions } from "../lib/two-word-anagrams";
+import { shortLength, type TwoWordOptions } from "../lib/two-word-anagrams";
 import { createGuessSuggestions } from "./guess-suggestions";
 import { rackUsage } from "../lib/rack-usage";
 import { createToolProgress } from "./tool-progress";
@@ -98,6 +98,7 @@ if (app) {
     const options =
       root.querySelector<HTMLFieldSetElement>(".anagram-options")!;
     options.hidden = options.disabled = !two;
+    sort.querySelector('option[value="length"]')!.textContent = two ? "Balanced lengths" : "Length";
     root.querySelector(".input-help-text")!.textContent = two
       ? "Up to 20 letters. Both words together use every letter; spaces are ignored."
       : "Up to 20 letters. Every single-word result uses all your letters; spaces are ignored.";
@@ -282,7 +283,7 @@ if (app) {
       action(labels[field], () => adjustFinder(field));
   }
 
-  function showLetterRecovery(validationError = false, rackCounts: Record<string, number> = {}) {
+  function showLetterRecovery(validationError = false, rackCounts: Record<string, number> = {}, pairProblem?: string) {
     if (!letterRecovery) return;
     const settings = readAnagramSettings();
     const view = tool === "word-unscrambler" ? rackRecovery(input.value, readFilters())
@@ -290,7 +291,7 @@ if (app) {
     // A dictionary download failure is not a missing match or a bad condition.
     if (validationError && !view.invalidInput) return;
     letterRecovery.hidden = false;
-    letterRecovery.querySelector(".letter-diagnosis")!.textContent = view.message;
+    letterRecovery.querySelector(".letter-diagnosis")!.textContent = pairProblem ?? view.message;
     const actions = letterRecovery.querySelector(".letter-recovery-actions")!;
     actions.replaceChildren();
     for (const action of view.actions) {
@@ -371,6 +372,15 @@ if (app) {
         button.setAttribute("aria-describedby", info.id);
         wrap.append(actions, info);
         fragment.append(wrap);
+      } else if (listedPairs.has(word)) {
+        const wrap = document.createElement("div");
+        wrap.className = "listed-pair";
+        const badge = document.createElement("small");
+        badge.textContent = "Dictionary phrase";
+        badge.id = `phrase-${visible}`;
+        button.setAttribute("aria-describedby", badge.id);
+        wrap.append(actions, badge);
+        fragment.append(wrap);
       } else if (resultVowelCounts) {
         const wrap = document.createElement("div");
         wrap.className = "vowel-result";
@@ -403,6 +413,64 @@ if (app) {
       return false;
     }
   }
+  const pairViews = root.querySelector<HTMLElement>(".pair-views");
+  let listedPairs = new Set<string>();
+  let pairView = "all";
+  function resetPairViews() {
+    if (!pairViews) return;
+    pairViews.hidden = true;
+    pairViews.replaceChildren();
+    listedPairs.clear();
+  }
+  function showPairViews(all: string[], truncated: boolean) {
+    if (!pairViews || !all.length) return;
+    const group = pairViews;
+    const sizes = new Map<number, number>();
+    for (const pair of all) {
+      const n = shortLength(pair);
+      sizes.set(n, (sizes.get(n) ?? 0) + 1);
+    }
+    const views = new Map([["all", `All pairs (${all.length.toLocaleString("en")})`]]);
+    if (listedPairs.size) views.set("listed", `Dictionary phrases (${listedPairs.size})`);
+    const total = all[0].length - 1;
+    if (sizes.size > 1) {
+      for (const n of [...sizes.keys()].sort((a, b) => b - a))
+        views.set(String(n), `${n} + ${total - n} (${sizes.get(n)})`);
+    }
+    if (views.size < 2) { pairView = "all"; return; }
+    group.hidden = false;
+    function select(view: string) {
+      pairView = view;
+      words = view === "all" ? all : all.filter((pair) => view === "listed"
+        ? listedPairs.has(pair) : shortLength(pair) === Number(view));
+      for (const button of group.querySelectorAll("button"))
+        button.setAttribute("aria-pressed", String(button.dataset.view === view));
+      visible = 0;
+      results.replaceChildren();
+      const count = words.length.toLocaleString("en");
+      const noun = words.length === 1 ? "pair" : "pairs";
+      heading.textContent = `${count} ${noun} ${truncated || view !== "all" ? "shown" : "found"}`;
+      copyAll.textContent = truncated || view !== "all" ? `Copy ${count} ${noun}` : "Copy all";
+      status.textContent = view === "all"
+        ? "Click a pair to copy it, or ⓘ for each word’s details."
+        : `Showing ${count} of ${all.length.toLocaleString("en")} returned pairs. Copy includes only this selection.`;
+    }
+    for (const [view, label] of views) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "recovery-button";
+      button.dataset.view = view;
+      button.textContent = label;
+      button.addEventListener("click", () => {
+        select(view);
+        renderWords();
+        root.dispatchEvent(new Event("wordnifty:tool-state-change"));
+      });
+      group.append(button);
+    }
+    select(views.has(pairView) ? pairView : "all");
+  }
+
   const rackLengths = root.querySelector<HTMLElement>(".rack-lengths");
   let selectedLength = 0;
   function showRackLengths(all: string[]) {
@@ -453,6 +521,7 @@ if (app) {
     if (recovery) recovery.hidden = true;
     if (letterRecovery) letterRecovery.hidden = true;
     if (pairNote) pairNote.hidden = true;
+    resetPairViews();
     lastSearchSignature = "";
     rackLengths?.replaceChildren();
     if (rackLengths) rackLengths.hidden = true;
@@ -482,6 +551,7 @@ if (app) {
       rounds,
       anagramSettings,
     });
+    if (signature !== lastSearchSignature) pairView = "all";
     if (rackLengths) {
       rackLengths.hidden = true;
       rackLengths.replaceChildren();
@@ -544,11 +614,21 @@ if (app) {
         heading.textContent = `${words.length.toLocaleString("en")} ${event.data.truncated ? "pairs shown" : words.length === 1 ? "pair found" : "pairs found"}`;
         status.textContent = words.length
           ? "Click a pair to copy it, or ⓘ for each word’s details. Every letter is used across both words."
-          : "No pairs match. Check the required and excluded words, or allow shorter words.";
-        pairNote!.hidden = false;
+          : event.data.pairProblem ? "No pairs match this required word and the current clues."
+            : "No pairs match. Check the required and excluded words, or allow shorter words.";
+        listedPairs = new Set(event.data.listedPairs);
+        pairNote!.hidden = !words.length;
         pairNote!.textContent = event.data.truncated
-          ? `More matches exist. Only ${words.length.toLocaleString("en")} pairs are included. Require a word or narrow the word lengths to focus the results. The copy button copies this returned set.`
-          : "Each unordered pair is listed once, in alphabetical word order. Dictionary pairs may not make natural phrases.";
+          ? "More matches exist. Filters apply to the first 1,000 pairs in this order. Narrow your search to see other pairs. "
+          : "";
+        if (event.data.phrasesUnavailable) {
+          pairNote!.append("Phrase data could not load. Pairs use alphabetical word order. Search again to retry.");
+        } else {
+          const link = document.createElement("a");
+          link.href = "/dictionary/#phrases";
+          link.textContent = "Open English Wordnet 2025";
+          pairNote!.append("Dictionary phrases follow ", link, ". Other pairs may also be meaningful.");
+        }
       } else if (pairNote) pairNote.hidden = true;
       copyAll.textContent = event.data.truncated
         ? `Copy ${words.length.toLocaleString("en")} pairs`
@@ -556,20 +636,25 @@ if (app) {
       copyAll.disabled = !words.length;
       frequencyNote.hidden = sort.value !== "common" || !words.length;
       frequencyNote.textContent = event.data.frequencyUnavailable
-        ? "Common-first data could not load. Matches are shown A–Z. Search again to retry."
+        ? anagramSettings?.mode === "two"
+          ? "Frequency data could not load. Ties use A–Z order. Search again to retry."
+          : "Common-first data could not load. Matches are shown A–Z. Search again to retry."
         : anagramSettings?.mode === "two"
-          ? "Common first ranks the returned pairs by their individual words’ frequencies, not phrase meaning. All returned pairs remain."
+          ? event.data.phrasesUnavailable
+            ? "Common first uses individual word frequencies."
+            : "Dictionary phrases come first, then other pairs. Word frequency ranks each group."
           : "Common first uses general English word frequencies. All matches remain; unranked words follow.";
       const frequencyLink = document.createElement("a");
       frequencyLink.href = "/dictionary/#frequency";
       frequencyLink.textContent = " About this order";
       frequencyNote.append(frequencyLink);
+      if (anagramSettings?.mode === "two") showPairViews(words, event.data.truncated);
       showRackLengths(words);
       renderWords();
       root.dispatchEvent(new Event("wordnifty:tool-state-change"));
       suggestions?.render(words, rounds, event.data.guessAnalysis);
       if (!words.length) showFinderRecovery();
-      if (!words.length) showLetterRecovery(false, event.data.rackCounts);
+      if (!words.length) showLetterRecovery(false, event.data.rackCounts, event.data.pairProblem);
     };
     worker.onerror = () => {
       clearResults(
@@ -582,6 +667,7 @@ if (app) {
     if (compareNext) suggestions?.loading();
     else suggestions?.hide();
     if (pairNote) pairNote.hidden = true;
+    resetPairViews();
     results.replaceChildren();
     more.hidden = true;
     copyAll.disabled = true;

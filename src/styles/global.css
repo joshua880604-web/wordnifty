@@ -2897,3 +2897,33 @@ span.condition-chip {
   font-size: 0.7rem;
   letter-spacing: 0.03em;
 }
+.pair-views {
+  margin-bottom: 12px;
+}
+.pair-views button {
+  font-size: 12px;
+  min-height: 44px;
+}
+.pair-views button[aria-pressed="true"] {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: white;
+}
+.listed-pair {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  align-items: flex-start;
+  gap: 4px;
+}
+.listed-pair .word-chip {
+  background: var(--mint-light);
+}
+.listed-pair .word-chip:hover {
+  background: #d0efdf;
+}
+.listed-pair small {
+  color: #215940;
+  font-weight: 650;
+  font-size: 11px;
+}

@@ -28,6 +28,7 @@ export const searchExamples: readonly SearchExample[] = [
     input: "CT?",
     filters: { min: 3, max: 3, starts: "C", ends: "T" },
   },
+  { id: "listed-phrase", tool: "anagram-solver", input: "CREAM ICE", anagramMode: "two" },
   { id: "listen-anagrams", tool: "anagram-solver", input: "LISTEN" },
   {
     id: "two-word-anagrams",

@@ -43,3 +43,13 @@ The adapted data is available through `/meanings/manifest.json` and the
 JSON files linked from that manifest. The application code is separate
 from these licensed dictionary data files. Applicable attribution and
 license notices must be retained when reusing the data.
+
+## Two-word phrases
+
+The separate phrase index is adapted from the same Open English Wordnet
+2025 source under CC BY 4.0 with the underlying WordNet notice above.
+WordNifty retained lowercase two-word headwords separated by one space,
+with 2–18 A–Z letters per word and at most 20 total letters. Both words
+must occur in word-list 4.1.0. We deduplicated the headwords, preserved
+their word order and grouped them by total letters. No inflections were
+generated. The index omits definitions and sense identifiers.

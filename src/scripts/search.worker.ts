@@ -5,6 +5,7 @@ import { anagram } from "../lib/anagram";
 import {
   prepareTwoWordSearch,
   twoWordAnagrams,
+  pairDiagnosis,
   type TwoWordOptions,
 } from "../lib/two-word-anagrams";
 import { wordFinder } from "../lib/word-finder";
@@ -31,6 +32,28 @@ const frequencyScores = new Map<string, number>();
 const frequencyLoading = new Map<number, Promise<void>>();
 const frequencyLoaded = new Set<number>();
 let frequencyManifest: Promise<Manifest> | undefined;
+const phraseFiles = new Map<number, Promise<Set<string>>>();
+function loadPhrases(length: number) {
+  const cached = phraseFiles.get(length);
+  if (cached) return cached;
+  const request = fetch(`/phrases/oewn-2025-${length}.json`)
+    .then(async (response) => {
+      if (!response.ok) throw new Error("Phrase download failed");
+      const data = await response.json();
+      if (!Array.isArray(data) || data.some((phrase) =>
+        typeof phrase !== "string" || phrase.length !== length + 1 ||
+        !/^[a-z]{2,18} [a-z]{2,18}$/.test(phrase)))
+        throw new Error("Invalid phrase data");
+      return new Set<string>(data);
+    })
+    .catch((error) => {
+      phraseFiles.delete(length);
+      throw error;
+    });
+  phraseFiles.set(length, request);
+  return request;
+}
+
 async function loadFrequency(length: number) {
   if (frequencyLoaded.has(length)) return;
   frequencyManifest ??= fetch("/frequency/manifest.json")
@@ -206,6 +229,10 @@ self.onmessage = async (
     if (id !== latestRequest) return;
     let words: string[];
     let truncated = false;
+    let frequencyUnavailable = false;
+    let phrasesUnavailable = false;
+    let listedPairs: string[] = [];
+    let pairProblem: string | undefined;
     let guessAnalysis: GuessAnalysis | undefined;
     let rackCounts: Record<string, number> | undefined;
     if (tool === "word-unscrambler") {
@@ -213,9 +240,24 @@ self.onmessage = async (
       if (!words.length) rackCounts = rackFilterCounts(dictionary, input, filters);
     } else if (tool === "anagram-solver") {
       if (pairQuery) {
-        const result = twoWordAnagrams(dictionary, input, anagramOptions);
+        const [phrases] = await Promise.all([
+          loadPhrases(value.length).catch(() => {
+            phrasesUnavailable = true;
+            return new Set<string>();
+          }),
+          filters.sort === "common" && Promise.all(lengths.map(loadFrequency))
+            .catch(() => { frequencyUnavailable = true; }),
+        ]);
+        if (id !== latestRequest) return;
+        const result = twoWordAnagrams(dictionary, input, anagramOptions, {
+          phrases,
+          scores: frequencyUnavailable ? undefined : frequencyScores,
+          sort: filters.sort,
+        });
         words = result.words;
         truncated = result.truncated;
+        listedPairs = words.filter((pair) => phrases.has(pair));
+        if (!words.length) pairProblem = pairDiagnosis(dictionary, pairQuery);
       } else words = anagram(dictionary, input, filters.sort);
     } else if (tool === "word-finder")
       words = wordFinder(dictionary, input, filters);
@@ -236,8 +278,7 @@ self.onmessage = async (
         if (!guessAnalysis || id !== latestRequest) return;
       }
     }
-    let frequencyUnavailable = false;
-    if (filters.sort === "common" && words.length) {
+    if (!pairQuery && filters.sort === "common" && words.length) {
       try {
         const resultLengths = [
           ...new Set(
@@ -251,7 +292,7 @@ self.onmessage = async (
         frequencyUnavailable = true;
         words = sortWords(words, "alpha");
       }
-    } else if (filters.sort === "length" || filters.sort === "alpha")
+    } else if (!pairQuery && (filters.sort === "length" || filters.sort === "alpha"))
       words = sortWords(words, filters.sort);
     if (id !== latestRequest) return;
     self.postMessage({
@@ -260,6 +301,9 @@ self.onmessage = async (
       truncated,
       guessAnalysis,
       rackCounts,
+      listedPairs,
+      phrasesUnavailable,
+      pairProblem,
       total: manifest.count,
       frequencyUnavailable,
     });

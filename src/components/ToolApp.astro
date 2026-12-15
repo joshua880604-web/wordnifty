@@ -142,10 +142,11 @@ const example =
             <label class="wide">Exclude words<input type="text" name="excludedWords" maxlength="200" placeholder="e.g. RAIL, SAFETY" autocomplete="off" spellcheck="false" aria-describedby="excluded-words-help" /></label>
           </div>
           <p id="excluded-words-help" class="filter-help">Require a whole word, not a fragment. Separate excluded words with spaces or commas.</p>
-          <p class="filter-help">Uses 4–20 input letters and shows up to 1,000 distinct pairs. Word order is ignored; not every dictionary pair makes a natural phrase.</p>
+          <p class="filter-help">Use 4–20 letters. Common first puts dictionary phrases first. Up to 1,000 distinct pairs are shown.</p>
           <button class="button primary" type="submit">Find pairs <span aria-hidden="true">→</span></button>
         </fieldset>
         <div class="anagram-examples" role="group" aria-label="Anagram examples">
+          <button type="button" data-search-example="listed-phrase">Try CREAM ICE → ICE CREAM</button>
           <button type="button" data-search-example="two-word-anagrams">Try RAIL SAFETY → FAIRY TALES</button>
           <button type="button" data-search-example="required-word-anagram">Try a required word</button>
         </div>
@@ -434,7 +435,12 @@ const example =
     {unscrambler && (
       <div class="rack-lengths recovery-actions" role="group" aria-label="Show words by length" hidden />
     )}
-    {anagram && <p class="anagram-result-note" hidden />}
+    {anagram && (
+      <>
+        <div class="pair-views recovery-actions" role="group" aria-label="Filter returned pairs" hidden />
+        <p class="anagram-result-note" hidden />
+      </>
+    )}
     {helper && (
       <section class="guess-suggestions" hidden aria-labelledby="next-guess-heading">
         <h3 class="suggestion-heading" id="next-guess-heading">Choose your next guess</h3>

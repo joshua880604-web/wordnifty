@@ -57,7 +57,7 @@ export const tools = [
       "Find anagrams, then copy a result or the returned list.",
     ],
     detail:
-      "Every result preserves your exact input letter counts. One word finds single dictionary entries. Two words uses the letters across exactly two entries, with word order ignored and no duplicate reversed pairs. Set per-word lengths, require a whole word, or exclude complete words to focus the results. Pairs are shown in alphabetical word order and may not make natural phrases. Blank tiles are available in Word Unscrambler.",
+      "Every result preserves your exact input letter counts. One word finds single dictionary entries. Two words uses the letters across exactly two entries, with word order ignored and no duplicate reversed pairs. Set per-word lengths, require a whole word, or exclude complete words to focus the results. Common first highlights two-word entries from Open English Wordnet. Choose a length split such as 3 + 5 to see just those pairs. Blank tiles are available in Word Unscrambler.",
     faqs: [
       [
         "Do all letters have to be used?",
@@ -73,11 +73,11 @@ export const tools = [
       ],
       [
         "Can I find multi-word anagrams?",
-        "Choose Two words for exact pairs using up to 20 input letters. Each word has at least three letters by default; you can lower this to two. Spaces are ignored. The tool does not generate sentences or rank pairs by meaning.",
+        "Choose Two words for exact pairs using up to 20 input letters. Each word has at least three letters by default; you can lower this to two. Spaces are ignored. Try CREAM ICE and select Dictionary phrases to find ICE CREAM. Other pairs can also make sense.",
       ],
       [
         "What if there are too many pairs?",
-        "The tool returns up to 1,000 distinct pairs. If more exist, the result area says so and the copy button names the returned count. Require a word, exclude unwanted words, or narrow the per-word lengths to focus the list.",
+        "The tool shows up to 1,000 pairs after sorting. The length and phrase buttons filter that set. Copy includes just the selected pairs. Require a word, exclude unwanted words, or narrow the per-word lengths to focus the list.",
       ],
     ],
   },

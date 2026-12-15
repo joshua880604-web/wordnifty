@@ -1,5 +1,6 @@
 import { Dictionary, signature } from "./dictionary";
-import { letters } from "./filters";
+import { letters, type Filters } from "./filters";
+import { commonFirst, type FrequencyScores } from "./frequency";
 
 export const TWO_WORD_RESULT_LIMIT = 1_000;
 export interface TwoWordOptions {
@@ -87,10 +88,11 @@ export function prepareTwoWordSearch(
         "The required word and its remaining letters must both fit your word-length limits.",
       );
     const needed = counts(required);
-    if (needed.some((count, i) => count > available[i]))
-      throw new Error(
-        "The required word needs letters or extra copies that are not in your input.",
-      );
+    const missing = [...needed].flatMap((count, i) =>
+      count > available[i] ? [`${String.fromCharCode(65 + i)} × ${count - available[i]}`] : [],
+    );
+    if (missing.length)
+      throw new Error(`The required word needs letters or extra copies (${missing.join(", ")}).`);
   }
   const lengths = required
     ? [...new Set([required.length, value.length - required.length])].sort(
@@ -106,10 +108,53 @@ export function prepareTwoWordSearch(
   return { value, min, max, required, excluded, available, lengths };
 }
 
+interface PairRanking {
+  phrases: ReadonlySet<string>;
+  scores?: FrequencyScores;
+  sort: Filters["sort"];
+}
+
+export function shortLength(pair: string) {
+  const space = pair.indexOf(" ");
+  return Math.min(space, pair.length - space - 1);
+}
+
+// An unordered match can have a recorded spelling in the opposite direction.
+// Keep one result even if both directions occur in the source.
+function orderPairs(pairs: string[], ranking?: PairRanking) {
+  if (!ranking) return pairs.sort();
+  const { phrases, scores, sort } = ranking;
+  const oriented = pairs.map((pair) => {
+    if (phrases.has(pair)) return pair;
+    const reversed = pair.split(" ").reverse().join(" ");
+    return phrases.has(reversed) ? reversed : pair;
+  });
+  if (sort === "length")
+    return oriented.sort((a, b) => shortLength(b) - shortLength(a) || a.localeCompare(b));
+  if (sort !== "common") return oriented.sort();
+  const ordered = scores ? commonFirst(oriented, scores) : oriented.sort();
+  return ordered.sort((a, b) => Number(phrases.has(b)) - Number(phrases.has(a)));
+}
+
+export function pairDiagnosis(dictionary: Dictionary, query: ReturnType<typeof prepareTwoWordSearch>) {
+  if (!query.required) return;
+  const word = query.required;
+  if (!dictionary.byLength.get(word.length)?.includes(word))
+    return `${word.toUpperCase()} is absent from this word list. Change the required word or remove it.`;
+  let rest = query.value;
+  for (const letter of word) rest = rest.replace(letter, "");
+  const partners = dictionary.matchingSignature(rest);
+  const detail = `${word.toUpperCase()} leaves ${rest.toUpperCase()} for the other word.`;
+  if (!partners.length) return `${detail} No word in this list uses exactly those remaining letters.`;
+  if (partners.every((partner) => query.excluded.has(partner)))
+    return `${detail} Your exclusions block ${partners.length === 1 ? "the only match" : "all " + partners.length + " matches"} (${partners.map((partner) => partner.toUpperCase()).join(", ")}).`;
+}
+
 export function twoWordAnagrams(
   dictionary: Dictionary,
   input: string,
   options: TwoWordOptions = {},
+  ranking?: PairRanking,
 ) {
   const query = prepareTwoWordSearch(input, options);
   // Build only input-compatible groups. Indexing every loaded dictionary word
@@ -135,7 +180,8 @@ export function twoWordAnagrams(
       index.set(key, group);
     }
   }
-  const result: string[] = [];
+  let result: string[] = [];
+  let truncated = false;
   const keys = query.required
     ? [signature(query.required)]
     : [...index.keys()].sort();
@@ -157,12 +203,17 @@ export function twoWordAnagrams(
     for (const a of first) {
       for (const b of second) {
         if (!query.required && key === complement && a > b) continue;
-        // Confirm an extra result exists before calling the list truncated.
-        if (result.length === TWO_WORD_RESULT_LIMIT)
-          return { words: result.sort(), truncated: true };
+        // Keep the best K across batches, including phrases discovered late.
+        if (result.length === 2 * TWO_WORD_RESULT_LIMIT) {
+          result = orderPairs(result, ranking).slice(0, TWO_WORD_RESULT_LIMIT);
+          truncated = true;
+        }
         result.push(a <= b ? `${a} ${b}` : `${b} ${a}`);
       }
     }
   }
-  return { words: result.sort(), truncated: false };
+  return {
+    words: orderPairs(result, ranking).slice(0, TWO_WORD_RESULT_LIMIT),
+    truncated: truncated || result.length > TWO_WORD_RESULT_LIMIT,
+  };
 }

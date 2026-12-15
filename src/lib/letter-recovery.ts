@@ -138,7 +138,8 @@ export function anagramRecovery(input: string, mode: "single" | "two", options: 
       actions.push({ field: "minWordLength", label: "Review word lengths" });
       if (options.requiredWord?.trim()) actions.push({ field: "requiredWord", label: "Edit required word" });
     }
-    if (value.length >= 4 && value.length <= 20) {
+    // With a valid required word the other word's length is already fixed.
+    if ((invalidInput || !options.requiredWord?.trim()) && value.length >= 4 && value.length <= 20) {
       if ((options.minWordLength ?? 3) > 2) actions.push({ field: "minWordLength", label: "Allow 2-letter words", value: "2" });
       if (options.maxWordLength !== undefined && options.maxWordLength < 18)
         actions.push({ field: "maxWordLength", label: "Use any maximum length", value: "" });

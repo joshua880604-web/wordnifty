@@ -58,3 +58,16 @@ await writeFile(new URL("manifest.json", directory), JSON.stringify({
 }));
 console.log(`Prepared ${metadata.count.toLocaleString("en")} word meanings in ${buckets.size} on-demand prefix shards.`);
 console.log(`Prepared ${metadata.form_link_count.toLocaleString("en")} explicit form links in ${formBuckets.size} on-demand prefix shards.`);
+
+// Phrase lookups use a shared file per input length, never the user's text.
+const phraseData = gunzipSync(await readFile(new URL("../data/meanings/phrases.txt.gz", import.meta.url)));
+if (digest(phraseData) !== "3c3b176133f099dd7e0e041dd9e3bf1904883d89f6d436919cf675788b9d6a12")
+  throw new Error("Phrase source checksum mismatch.");
+const phrases = phraseData.toString().trim().split("\n");
+const phraseDirectory = new URL("../public/phrases/", import.meta.url);
+await mkdir(phraseDirectory, { recursive: true });
+for (let length = 4; length <= 20; length++) {
+  const shard = phrases.filter((phrase) => phrase.length === length + 1);
+  await writeFile(new URL(`oewn-2025-${length}.json`, phraseDirectory), JSON.stringify(shard));
+}
+console.log(`Prepared ${phrases.length.toLocaleString("en")} two-word headwords.`);

@@ -28,3 +28,9 @@ entries with the same spelling/POS but different numbered IDs remain
 auditable. No tense, sense applicability, regular inflection or text is inferred.
 Build preparation verifies the adaptation checksums and generates shared,
 content-hashed prefix shards in the ignored `public/meanings/` directory.
+
+For the optional two-word phrase index, run
+`python scripts/import-phrases.py /path/to/english-wordnet-2025.xml.gz`
+after preparing the dictionary. This writes `phrases.txt.gz`. The build checks
+the uncompressed SHA-256 and splits the list by total letter count. The
+extraction rules and attribution are in the shared word meanings notice.

@@ -97,3 +97,8 @@ describe("letter search recovery", () => {
       expect(anagramRecovery(value, "single").handoff).toBeUndefined();
   });
 });
+
+it("does not offer length changes when a required word already fixes both lengths", () => {
+  const view = anagramRecovery("CATQQQ", "two", { requiredWord: "CAT", maxWordLength: 4 });
+  expect(view.actions.map((action) => action.field)).toEqual(["letters", "requiredWord"]);
+});
