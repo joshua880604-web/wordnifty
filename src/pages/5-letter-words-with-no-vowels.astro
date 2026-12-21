@@ -13,8 +13,8 @@ const questions = [
 ---
 
 <FiveLetterCollection
-  title="5 Letter Words with No Vowels — AEIOU & Y Filters | WordNifty"
-  description={`Browse ${words.length} five-letter words without AEIOU, including CRYPT and MYTHS. Exclude Y to see ${noY.length} entries, or add known letters and positions to narrow the list.`}
+  title="5 Letter Words with No Vowels, With or Without Y | WordNifty"
+  description={`Find ${words.length} five-letter words without A, E, I, O or U, including CRYPT and MYTHS. Exclude Y to see the ${noY.length} remaining entries, including CRWTH.`}
   heading="5 Letter Words with No Vowels"
   introduction="CRYPT, GLYPH and MYTHS have no A, E, I, O or U. This list follows that spelling rule and allows Y. Use the separate Exclude Y option when your task rules out that letter too."
   filters={{ vowels: 0 }}
@@ -30,7 +30,7 @@ const questions = [
   </ul>
   <p>Use No AEIOU or Y, or check Exclude Y while keeping the count at 0. These spellings are part of a broad dictionary with regional and uncommon entries. Check your game's own dictionary before playing them.</p>
   <h2>Add a beginning, ending or position</h2>
-  <p>Choose No AEIOU, starts S to see SHYLY, SYLPH and SYNCH among the matches. A pattern such as ??Y?? fixes Y in position three. Every question mark fills exactly one unknown position; it does not stand for several missing letters.</p>
+  <p>Choose No AEIOU, starts S to see SHYLY, SYLPH and SYNCH among the matches. A pattern such as ??Y?? fixes Y in position three. For a final Y, try SHYLY. If vowels are allowed, browse <a href="/5-letter-words-ending-in-y/">all five-letter words ending in Y</a> instead. Every question mark fills exactly one unknown position; it does not stand for several missing letters.</p>
   <p>Combine conditions carefully: setting Vowel count to 0 while requiring E in Ends with cannot produce a word. Remove the ending or change the vowel count to fit your actual clue. Reset filters restores the default zero-AEIOU list with Y allowed.</p>
   <h2>Check the source and your puzzle rules</h2>
   <p>The full static list below uses the same <a href="/dictionary/">general English dictionary</a> as the live finder. Common first changes the live ordering without removing uncommon matches. For the opposite condition, explore <a href="/5-letter-words-with-most-vowels/">five-letter words with the most vowels</a>.</p>

@@ -43,8 +43,8 @@ const questions = [
 ---
 
 <Layout
-  title="5 Letter Words — Find by Letters & Position | WordNifty"
-  description="Find five-letter words by known positions, starting and ending letters, included letters, or exclusions. Free, local search with a licensed English dictionary."
+  title="5 Letter Word Finder by Position | WordNifty"
+  description={`Search ${allWords.length.toLocaleString("en")} five-letter words by starting letter, ending or known position. Use ? for gaps, exclude letters or browse lists by vowel count.`}
   breadcrumb="5 Letter Words"
   schema={{
     "@type": "WebApplication",
@@ -70,7 +70,10 @@ const questions = [
           Put a letter in its place.
         </h2><p>
           Use ??A?? for A in the middle. Try starting with A, ending in E, or
-          including both J and Z. Every condition is applied together.
+          including both J and Z. For a worked example, compare
+          <a href="/5-letter-words-with-i-in-the-middle/">I in the middle</a>
+          with <a href="/5-letter-words-ending-in-et/">an ET ending</a>.
+          QUIET fits both clues.
         </p>
       </div><div class="sidebar-links">
         <h2>More ways to search</h2><a href="/word-finder/">Search other word lengths →</a>

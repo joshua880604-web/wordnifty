@@ -23,14 +23,14 @@ const schema = {
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "Any modern web browser",
   browserRequirements: "Requires JavaScript and Web Workers",
-  description: tool.description,
+  description: tool.searchDescription,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
 ---
 
 <Layout
-  title={`${tool.name} — Free Online Tool | WordNifty`}
-  description={tool.description}
+  title={`${tool.searchTitle} | WordNifty`}
+  description={tool.searchDescription}
   breadcrumb={tool.name}
   schema={schema}
 >
@@ -98,7 +98,20 @@ const schema = {
     </div>
   </section>
   <section class="container reading-section">
-    <h2>Understanding your results</h2><p>{tool.detail}</p><p>
+    <h2>Understanding your results</h2><p>{tool.detail}</p>
+    {tool.slug === "word-unscrambler" && (
+      <p>Know where the missing letter goes? A blank tile can move. To keep it between C and T, enter C?T in the <a href="/word-finder/">Word Finder</a>.</p>
+    )}
+    {tool.slug === "anagram-solver" && (
+      <p>LISTEN can make SILENT using every letter. If you also want shorter words like LIST or LINE, try the <a href="/word-unscrambler/">Word Unscrambler</a>.</p>
+    )}
+    {tool.slug === "word-finder" && (
+      <p>For a five-letter clue, start with the <a href="/5-letter-words/">five-letter word finder</a>. For example, ??I?? keeps I in the middle, while ???ET fixes the last two letters.</p>
+    )}
+    {colorHelper && (
+      <p>Only know the letter positions? Try the <a href="/5-letter-words/">five-letter word finder</a> for a pattern like ??I??. Stay here if a yellow or gray tile limits where another copy can go.</p>
+    )}
+    <p>
       Matches come from our <a href="/dictionary/">shared English dictionary</a
       >, which includes uncommon words and regional spellings. A result’s
       presence does not guarantee acceptance in a particular game. The first

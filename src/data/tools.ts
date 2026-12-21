@@ -1,6 +1,9 @@
 export const tools = [
   {
     slug: "word-unscrambler",
+    searchTitle: "Word Unscrambler with Up to 2 Blank Tiles",
+    searchDescription:
+      "Unscramble up to 20 tiles. Type ? for each blank and see which letters the blanks replace. Filter by length or use every tile for an exact match.",
     name: "Word Unscrambler",
     short: "Unscrambler",
     icon: "Aa",
@@ -42,6 +45,9 @@ export const tools = [
   },
   {
     slug: "anagram-solver",
+    searchTitle: "Anagram Solver for One or Two Words",
+    searchDescription:
+      "Turn LISTEN into SILENT or RAIL SAFETY into FAIRY TALES. Use all your letters, set word lengths or require a word in a two-word anagram.",
     name: "Anagram Solver",
     short: "Anagrams",
     icon: "⇄",
@@ -83,6 +89,9 @@ export const tools = [
   },
   {
     slug: "word-finder",
+    searchTitle: "Word Finder by Pattern & Missing Letters",
+    searchDescription:
+      "Use ? for each missing letter. Try C?T for CAT, COT and CUT, then narrow the list by length, starting letters, endings or letters to exclude.",
     name: "Word Finder",
     short: "Word Finder",
     icon: "C?",
@@ -128,6 +137,9 @@ export const tools = [
   },
   {
     slug: "five-letter-word-helper",
+    searchTitle: "Five-Letter Word Helper by Tile Color",
+    searchDescription:
+      "Mark green, yellow and gray tiles for up to six guesses. Check repeated letters, follow hard mode clues and compare how your next guess could narrow the list.",
     name: "Five-Letter Word Helper",
     short: "Five-Letter Helper",
     icon: "FIVE",

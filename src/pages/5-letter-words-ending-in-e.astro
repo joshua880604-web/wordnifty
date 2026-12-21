@@ -1,5 +1,7 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+const words = await fiveLetterWords("", { ends: "E" });
 const questions = [
   [
     "What are some five-letter words ending in E?",
@@ -25,8 +27,8 @@ const questions = [
 ---
 
 <FiveLetterCollection
-  title="5 Letter Words Ending in E — Word List & Finder | WordNifty"
-  description="Find five-letter words ending in E, such as APPLE, BRAVE, and CRANE. Browse the full alphabetical word list or filter by starting letters and known positions."
+  title={`${words.length.toLocaleString("en")} Five-Letter Words Ending in E | WordNifty`}
+  description="Find words ending in E, from APPLE to STONE. Narrow the list to EE, LE or SE endings, add a beginning or use ??A?E for a middle A."
   heading="5 Letter Words Ending in E"
   introduction="Know the last letter is E? Browse examples such as APPLE, BRAVE, and CRANE, or combine that ending with the letters and positions you already know."
   ends="E"
@@ -57,6 +59,10 @@ const questions = [
     <li>
       <strong>??A?E</strong> puts A in the middle and E at the end. Examples include
       BRAVE, CRANE, GRACE, and SHAPE.
+    </li>
+    <li>
+      <strong>E???E</strong> matches EAGLE, ERASE and ELITE. If the final letter
+      is uncertain, try <a href="/5-letter-words-starting-with-e/">words starting with E</a>.
     </li>
     <li>
       <strong>Starts with ST</strong> narrows the list to the consecutive opening
