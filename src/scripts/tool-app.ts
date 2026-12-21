@@ -868,6 +868,8 @@ if (app) {
       });
     }
   });
+  // Keep all named fields out of native submissions until preventDefault is bound.
+  form.querySelector<HTMLFieldSetElement>(".local-inputs")!.disabled = false;
   if (tool === "word-finder")
     form.addEventListener("input", () => {
       clearTimeout(timer);
@@ -927,7 +929,7 @@ if (app) {
   form.addEventListener("input", () => progress?.record());
   sort.addEventListener("change", () => {
     detachLinkedInput();
-    search();
+    search(false, false);
   });
   more.addEventListener("click", renderWords);
   copyAll.addEventListener("click", () =>
@@ -948,7 +950,7 @@ if (app) {
     updateFinderClues(readFilters());
     rounds = [];
     if (tool === "five-letter-word-helper") renderRounds();
-    if (root.dataset.fixedLength) search();
+    if (root.dataset.fixedLength) search(false, false);
     else clearResults("Cleared. Ready for a fresh set of letters.");
     progress?.record();
     input.focus();
@@ -1145,6 +1147,7 @@ if (app) {
     }
   }
   const restored = !loadedExample && !loadedQuery && progress.restore();
+  // A default list is a page view. Keep its signature for sort deduplication.
   if (!loadedExample && !loadedQuery && !restored && root.dataset.fixedLength)
-    search();
+    search(false, false);
 }

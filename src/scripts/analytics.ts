@@ -121,6 +121,25 @@ export function trackToolSearch(tool: ToolSlug, resultCount: number) {
   return true;
 }
 
+// The list responds on each keystroke. Record only the final result range
+// after a pause, and never queue an action that predates consent.
+let listTimer: ReturnType<typeof setTimeout> | undefined;
+export function trackListFilter(resultCount?: number) {
+  clearTimeout(listTimer);
+  if (!enabled || resultCount === undefined) return;
+  const group = countGroup(resultCount);
+  if (!group) return;
+  listTimer = setTimeout(() => {
+    if (!enabled) return;
+    gtag("event", "tool_list_filter", {
+      ...pageParameters(),
+      send_to: measurementId(),
+      tool_name: "word-finder",
+      result_group: group,
+    });
+  }, 400);
+}
+
 export function trackToolCopy(
   tool: ToolSlug,
   type: "single" | "all",

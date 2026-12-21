@@ -62,6 +62,7 @@ const example =
   aria-label="Word search tool"
 >
   <form class="search-form">
+    <fieldset class="local-inputs" disabled>
     <div class="input-heading">
       <h2>{helper ? "Your puzzle clues" : "Let’s find your next word"}</h2><span
         class="local-note"><span></span> Runs on your device</span
@@ -398,6 +399,7 @@ const example =
         }</button
       >
     </div>
+    </fieldset>
   </form>
   <div class="progress-controls" role="group" aria-label="Local progress">
     <label><input type="checkbox" class="save-progress" checked /> Save progress on this device</label>

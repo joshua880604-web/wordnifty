@@ -374,3 +374,55 @@ test("stored consent loads once and withdrawing removes analytics cookies and re
     await page.evaluate((id) => window[`ga-disable-${id}`], measurementId),
   ).toBe(true);
 });
+
+test("automatic lists, sorting and resets never count as searches", async ({ context, page }) => {
+  await context.addInitScript(() => localStorage.setItem("wordnifty-analytics-v1", "allow"));
+  for (const path of ["/5-letter-words/", "/5-letter-words-ending-in-et/"]) {
+    await page.goto(path);
+    await expect(page.locator(".word-chip").first()).toBeVisible();
+    expect(await events(page, "page_view")).toHaveLength(1);
+    expect(await events(page, "tool_search")).toHaveLength(0);
+    await page.getByLabel("Sort results").selectOption("alpha");
+    await expect(page.locator(".result-panel")).toHaveAttribute("aria-busy", "false");
+    expect(await events(page, "tool_search")).toHaveLength(0);
+    await page.locator("#letters").fill("QUIET");
+    await expect(page.locator(".word-chip")).toHaveText(["QUIET"]);
+    expect(await events(page, "tool_search")).toHaveLength(1);
+    await page.locator(".reset-button").click();
+    await expect(page.locator(".word-chip").nth(1)).toBeVisible();
+    expect(await events(page, "tool_search")).toHaveLength(1);
+    expect(await events(page, "tool_no_results")).toHaveLength(0);
+  }
+});
+
+test("list filtering is consent-only and sends a separate count range after a pause", async ({ page }) => {
+  await page.goto("/5-letter-words-ending-in-et/");
+  await expect(page.locator(".word-chip").first()).toBeVisible();
+  const field = page.locator("#filter-list");
+  await field.fill("QUIET");
+  await page.getByRole("button", { name: "Allow analytics", exact: true }).click();
+  await page.waitForTimeout(500);
+  expect(await events(page, "tool_list_filter")).toEqual([]);
+  await field.fill("SW");
+  await field.fill("SWEET");
+  await expect.poll(async () => (await events(page, "tool_list_filter")).length).toBe(1);
+  const params = (await events(page, "tool_list_filter"))[0][2];
+  expect(params).toEqual({
+    tool_name: "word-finder",
+    result_group: "1",
+    page_location: "http://127.0.0.1:4321/5-letter-words-ending-in-et/",
+    page_referrer: "",
+    send_to: measurementId,
+  });
+  await field.fill("ZZZZZ");
+  await expect.poll(async () => (await events(page, "tool_list_filter")).length).toBe(2);
+  expect((await events(page, "tool_list_filter"))[1][2]).toMatchObject({ result_group: "0" });
+  await field.fill("A");
+  await page.locator(".list-filter button").click();
+  await field.fill("[a]");
+  await page.waitForTimeout(500);
+  expect(await events(page, "tool_list_filter")).toHaveLength(2);
+  expect(await events(page, "tool_search")).toHaveLength(0);
+  expect(await events(page, "tool_no_results")).toHaveLength(0);
+  expect(JSON.stringify(await commands(page))).not.toMatch(/QUIET|SWEET|ZZZZZ/i);
+});

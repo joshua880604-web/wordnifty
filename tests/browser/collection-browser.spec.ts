@@ -71,6 +71,7 @@ test("example details stay open while the asynchronous finder finishes", async (
   });
   try {
     await page.goto("/5-letter-words-starting-with-a/");
+    await page.locator(".collection-examples summary").click();
     const opener = page
       .locator(".word-examples")
       .getByRole("button", { name: "APPLE", exact: true });

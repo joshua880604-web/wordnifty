@@ -60,7 +60,7 @@ Cloudflare Pages 的 _redirects 文件支持路径规则。域名级规则应由
 ## Google Analytics 4
 
 1. 已接入用户提供的公开衡量 ID `G-Q7MFDDPF03`，可用 PUBLIC_GA_ID 覆盖。显式设置为空可禁用分析。
-2. GA4 网站数据流的增强型衡量保持关闭，由站点发送 page_view、tool_search、tool_no_results、tool_copy。
+2. GA4 网站数据流的增强型衡量保持关闭，由站点发送 page_view、tool_search、tool_no_results、tool_list_filter、tool_copy。
 3. 站点只在访客允许后加载 gtag。访客可以在页脚 Privacy preferences 调整选择；撤回会停用、清理可访问的第一方 GA Cookie 并重新加载。
 4. 页面与来源网址去除 query 和 fragment。工具事件只包含工具类型、数量区间和复制类型，不发送输入或猜测内容。隐私政策已更新。
 5. 部署后检查网络请求，并在用户自己的 GA4 实时报告中确认接收。事件定义、自定义维度与测试范围见 [GA4 接入说明](ANALYTICS.md)。

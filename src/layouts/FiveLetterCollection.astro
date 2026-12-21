@@ -71,19 +71,21 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   }}
 >
-  <section class="container tool-intro">
+  <section class="container tool-intro collection-intro">
     <p class="eyebrow">ONE CLUE. A CLEARER WORD LIST.</p>
     <h1>{heading}</h1>
     <p>{introduction}</p>
     <p class="collection-summary">
-      <strong>{words.length.toLocaleString("en")} matching words</strong> in our
-      dictionary.{" "}
-      <a href="#word-list">{groupBy === "suffix" ? "Browse by ending ↓" : "Browse the alphabetical list ↓"}</a>
+      <strong>{words.length.toLocaleString("en")} matching words</strong> ·{" "}
+      <a href="#word-list">{groupBy === "suffix" ? "Browse by ending ↓" : "Browse the full list ↓"}</a>
     </p>
-    <p class="example-hint" hidden>Choose a word to see meanings, save it or explore similar words.</p>
-    <ul class="word-examples" aria-label="Example words">
-      {examples.map((word) => <li>{word}</li>)}
-    </ul>
+    <details class="collection-examples">
+      <summary>Explore {examples.length} example words</summary>
+      <p class="example-hint" hidden>Choose a word to see meanings, save it or explore similar words.</p>
+      <ul class="word-examples" aria-label="Example words">
+        {examples.map((word) => <li>{word}</li>)}
+      </ul>
+    </details>
   </section>
   <div class="container tool-layout">
     <ToolApp

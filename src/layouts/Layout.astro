@@ -68,7 +68,10 @@ const structured = {
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" /><meta
+    <meta charset="UTF-8" />
+    <!-- All forms work locally. Block native submission even if a script fails. -->
+    <meta http-equiv="Content-Security-Policy" content="form-action 'none'" />
+    <meta
       name="viewport"
       content="width=device-width, initial-scale=1"
     />

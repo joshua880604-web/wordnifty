@@ -1,3 +1,5 @@
+import { trackListFilter } from "./analytics";
+
 type Browse = (
   words: readonly string[],
   index: number,
@@ -112,11 +114,12 @@ export function enableCollectionBrowser(list: HTMLElement, browse: Browse) {
       : !hits
         ? "No matches in this list. Try fewer letters or replace a letter with ?."
         : hits.toLocaleString("en") + " of " + total + " words";
+    return raw && valid ? hits : undefined;
   }
-  input.addEventListener("input", filter);
+  input.addEventListener("input", () => trackListFilter(filter()));
   clear.onclick = () => {
     input.value = "";
-    filter();
+    trackListFilter(filter());
     input.focus();
   };
   controls.hidden = false;

@@ -31,19 +31,13 @@ const faq = [
     <div class="container hero-grid">
       <div class="hero-copy">
         <p class="eyebrow"><span></span> SMART WORDS. EASY TOOLS.</p><h1>
-          A little help.<br />A lot of <span class="highlight"
-            >possibilities.</span
-          >
+          Find words from <span class="highlight">your letters</span>
         </h1><p class="hero-description">
-          Free tools for word games, letters and puzzles.<br
-            class="desktop-break"
-          /> Find the right word. Make your next move.
+          Enter letters and up to two blanks. Free, with no sign-up.
         </p><a class="hero-link" href="#popular"
-          >Explore the tools <span aria-hidden="true">↓</span></a
+          >Browse all four tools <span aria-hidden="true">↓</span></a
         ><div class="hero-trust">
-          <span>✓ Free to use</span><span>✓ No sign-up</span><span
-            >✓ Made for word lovers</span
-          >
+          <span>✓ Up to 20 tiles</span><span>✓ No daily limits</span><span>✓ Runs on your device</span>
         </div>
       </div>
       <div class="quick-card">
@@ -53,10 +47,12 @@ const faq = [
               Give your letters a little direction.
             </p>
           </div>
-        </div><form action="/word-unscrambler/" method="get">
+        </div>
+        <noscript><p>Enable JavaScript to unscramble letters on your device.</p></noscript>
+        <form>
           <label for="quick-letters">What letters do you have?</label><input
             id="quick-letters"
-            name="letters"
+            disabled
             placeholder="e.g. T A C"
             maxlength="40"
             required
@@ -67,7 +63,7 @@ const faq = [
             spellcheck="false"
           /><p class="quick-hint">Use ? or * for a blank tile.</p><button
             class="button primary"
-            type="submit"
+            type="submit" disabled
             >Unscramble letters <span aria-hidden="true">→</span></button
           >
         </form><div class="quick-example">
@@ -207,11 +203,14 @@ const faq = [
 
 <script>
   const quickForm = document.querySelector<HTMLFormElement>(".quick-card form");
-  quickForm?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const letters = String(new FormData(quickForm).get("letters") ?? "");
-    location.assign(
-      "/word-unscrambler/#" + new URLSearchParams({ letters }).toString(),
-    );
-  });
+  if (quickForm) {
+    const input = quickForm.querySelector("input")!;
+    quickForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const params = new URLSearchParams({ letters: input.value });
+      location.assign("/word-unscrambler/#" + params.toString());
+    });
+    input.disabled = false;
+    quickForm.querySelector("button")!.disabled = false;
+  }
 </script>
