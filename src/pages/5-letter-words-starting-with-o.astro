@@ -1,13 +1,21 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
 import { fiveLetterWords } from "../lib/five-letter-words.server";
-const words = await fiveLetterWords("", { starts: "O" });
+
+const words = await fiveLetterWords("O????");
+const er = await fiveLetterWords("O??ER");
+const en = await fiveLetterWords("O??EN");
+const e = await fiveLetterWords("O???E");
+const ff = await fiveLetterWords("O????", { contains: "FF" });
+const two = await fiveLetterWords("O????", { contains: "OO" });
+const middle = await fiveLetterWords("O?O??");
+const op = await fiveLetterWords("OP???");
 const questions = [
-  ["What are some five-letter words starting with O?", "OTHER, OFTEN, OCEAN, OFFER, ORDER, OLIVE, and OUNCE are examples. The full list includes less familiar entries too. Keep O in Starts with and add other clues to narrow the live results."],
-  ["Which five-letter words start with O and end with E?", "OLIVE, OUNCE, OXIDE, and OZONE fit. Choose O first, E last, or enter O???E while keeping O in Starts with. Every question mark is exactly one unknown position."],
-  ["Can a five-letter word start with O and end with EN?", "Yes. OFTEN, OAKEN, OATEN, and OLDEN fit O??EN. EN must be consecutive at the end; simply including E and N does not fix those positions."],
-  ["Is O in the middle the same as starting with O?", "No. Starting with O fixes position one. O in the middle means position three, written ??O??. Clear Starts with before using that different condition, or use the general Word Finder."],
-  ["Can I enter zero instead of the letter O?", "Use the letter O. The number 0 is not an English letter and is not treated as a wildcard. Use ? for an unknown position."],
+  ["Which five-letter words start with O and end with E?", `Among ${e.length} matches for O???E, a unit of weight suggests OUNCE and a fruit with a pit suggests OLIVE. If the third letter is O as well, OZONE fits a clue about a gas.`],
+  ["What starts with O and ends in EN besides OFTEN?", "OAKEN means made of oak, OATEN means made of oats and OLDEN describes times long past. OWSEN is a Scots plural of ox. Check the dictionary your game uses for regional forms."],
+  ["How do I find O words with another O?", `Type OO in Contains letters to find ${two.length} entries. For ${middle.length} with O in the middle, try O?O??. OZONE fits, while ONION has its second O fourth.`],
+  ["Which words begin with OP?", `The ${op.length} OP entries include OPENS, OPERA and OPINE. A stage work with singing suggests OPERA. To express an opinion is to OPINE. Both have five different letters.`],
 ] as const;
 ---
 
@@ -15,21 +23,20 @@ const questions = [
   title={`${words.length} Five-Letter Words Starting with O | WordNifty`}
   description="Browse words beginning with O by their first two letters. Try O???E for OLIVE or O??EN for OFTEN, then rule out letters to narrow your list."
   heading="5 Letter Words Starting with O"
-  introduction="Start with OCEAN, OFTEN, OTHER, or ORDER. Browse the complete O-starting list, then combine your first letter with a known ending, another position, or letters that must be absent."
+  introduction="An invitation might be an OFFER. If it arrives regularly, it comes OFTEN. Both fit OF?E?, so a crossing F or T in the third square tells you which reading works."
   starts="O"
-  examples={["OCEAN", "OFFER", "OFTEN", "OLIVE", "ORDER", "OTHER", "OUNCE", "OWNER"]}
+  examples={["OFFER", "OFTEN", "ODDER", "OLDER", "ORDER", "OTHER", "OAKEN", "OLIVE"]}
   questions={questions}
 >
-  <h2>Use O with a known ending</h2>
-  <p>O is already in Starts with, and the word length stays at five. Leave the pattern empty to explore the whole list. If you know more positions, use five characters with ? for each gap.</p>
+  <h2>Which of these three survives a no-repeats clue?</h2>
+  <p>Start with the {er.length} words in <strong>O??ER</strong>. A D in the middle leaves three. Try <strong>O?DER</strong> and check each answer against its clue.</p>
   <ul>
-    <li><strong>O???E</strong> fixes the first and last letters. OLIVE, OUNCE, OXIDE, and OZONE fit. Use Exclude letters to remove a letter you know is absent.</li>
-    <li><strong>O??EN</strong> keeps E fourth and N fifth. OFTEN, OAKEN, OATEN and OLDEN fit. If the first letter is open, browse <a href="/5-letter-words-ending-in-en/">all five-letter words ending in EN</a>.</li>
-    <li><strong>O??ER</strong> matches OFFER, ORDER and OTHER. If only ER is fixed, browse <a href="/5-letter-words-ending-in-er/">five-letter words ending in ER</a>.</li>
-    <li><strong>Starts with OP</strong> adds a known second letter. OPENS, OPERA, and OPINE fit. The complete list below is grouped by the first two letters, so you can also browse the OP group.</li>
+    <li>More unusual means <strong>ODDER</strong>. D occupies squares two and three.</li>
+    <li>A request for a meal is an <strong>ORDER</strong>. R appears both before D and at the end.</li>
+    <li>More advanced in age means <strong>OLDER</strong>. Only this answer survives No repeated letters.</li>
   </ul>
-  <h2>Keep the position and letter count clear</h2>
-  <p>A word beginning with O may contain another O. To require two copies, enter OO in Contains letters; the starting O counts toward that total. OCTET, for example, has only one O and does not satisfy OO. OWNER begins with O, while WORDS has O second and belongs to a different search.</p>
-  <p>The live finder starts with Common first ordering. This brings words with general English frequency ratings forward while keeping the other matches. The complete list below is alphabetical within each group. See the <a href="/dictionary/#frequency">dictionary and ordering sources</a> for coverage.</p>
-  <p>If O is third, try <a href="/5-letter-words-with-o-in-the-middle/">words with O in the middle</a>, such as STONE. For other positions, use the <a href="/word-finder/">Word Finder</a> or the <a href="/guides/word-finder-patterns-and-filters/">pattern and filter guide</a>. For multiple rounds of colored feedback, use the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a>.</p>
+  <GuidePatterns patterns={["O?DER", "OF?E?", "O??EN"]} />
+  <h2>Can you tell OFFER from OFTEN without the last letter?</h2>
+  <p>In <strong>OF?E?</strong>, the other two entries are OFFED and OFTER. A second F keeps both OFFED and OFFER. If the clue also ends in R, only OFFER fits. Try FF in Contains letters with O first for {ff.length} matches, then add ER in Ends with to isolate OFFER.</p>
+  <p>For a frequency clue, N at the end singles out OFTEN. All {en.length} words matching <strong>O??EN</strong> have five different letters. Explore more <a href="/5-letter-words-ending-in-en/">EN endings</a> for a different opening, or <a href="/5-letter-words-ending-in-er/">ER endings</a> for words like OFFER.</p>
 </FiveLetterCollection>

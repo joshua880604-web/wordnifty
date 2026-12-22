@@ -1,11 +1,21 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
 
+const two = await fiveLetterWords("???OR", { contains: "OO" });
+const apart = await fiveLetterWords("?O?OR");
+const pair = await fiveLetterWords("??OOR");
+const m = await fiveLetterWords("M??OR");
+const nor = await fiveLetterWords("??NOR");
+const tor = await fiveLetterWords("??TOR");
+const remain = await fiveLetterWords("??TOR", { unique: true });
+const unique = await fiveLetterWords("???OR", { unique: true });
 const questions = [
-  ["What five-letter words end in OR?", "ACTOR, DONOR, FLOOR, MAJOR, MOTOR and TENOR all have O fourth and R fifth. Use ???OR for those two fixed positions."],
-  ["Which five-letter words end in TOR?", "Our seven matches are ACTOR, FETOR, GATOR, MOTOR, ROTOR, SUTOR and TUTOR. Some are uncommon, so check the meanings if your puzzle gives a definition."],
-  ["What words end in HOR and have five letters?", "ABHOR means to detest something. An EPHOR was an official in ancient Sparta. ICHOR is the fluid said to flow in the veins of the Greek gods. These are all three matches for ??HOR in our list."],
-  ["Can a word end in OR without repeating any letters?", "Yes. Select No repeated letters with OR in Ends with. Our list has 38 matches, including ACTOR, MAJOR and TENOR."],
+  ["Which five-letter words end in TOR?", `The ${tor.length} entries are ${tor.map(word => word.toUpperCase()).join(", ")}. Turn on No repeated letters and ${remain.length} remain. MOTOR and ROTOR repeat O, while TUTOR repeats T.`],
+  ["What words end in NOR?", `There are ${nor.length} matches. A singer may be a TENOR. With O second, ?ONOR leaves a person who gives something, DONOR, or a mark of distinction, HONOR.`],
+  ["What five-letter words end in HOR?", "ABHOR means to detest. An EPHOR was an official in ancient Sparta. ICHOR is the fluid said to flow in the veins of the Greek gods. Those are all the ??HOR matches here."],
+  ["How can I find OR words with five different letters?", `Reset the finder and select No repeated letters for ${unique.length} results, including ACTOR, MAJOR and TENOR. ERROR has just one O but uses R three times, so it disappears too.`],
 ] as const;
 ---
 
@@ -13,15 +23,19 @@ const questions = [
   title="5 Letter Words Ending in OR — Word List & Finder | WordNifty"
   description="Find five-letter words ending in OR. Compare TOR, NOR and HOR endings, or check whether a second O sits next to the first as in FLOOR."
   heading="5 Letter Words Ending in OR"
-  introduction="ACTOR, DONOR and FLOOR all finish with OR. Choose the letter before OR to narrow the list, or use a second O as a clue even if you don’t know its position."
+  introduction="FLOOR and COLOR each have two Os, but only FLOOR ends in OOR. If a puzzle gives you two Os and a final R, check the space between the vowels before you choose an ending."
   ends="OR"
-  examples={["ACTOR", "DONOR", "FLOOR", "MAJOR", "MOTOR", "TENOR"]}
+  examples={["FLOOR", "COLOR", "SPOOR", "DONOR", "HONOR", "ACTOR", "MOTOR", "ROTOR"]}
   questions={questions}
 >
-  <h2>Does the word have two Os together?</h2>
-  <p>Choose <strong>Ends in OOR</strong> if the Os touch. The four matches are FLOOR, SMOOR, SPOOR and STOOR. For a clue about an animal’s tracks, try SPOOR.</p>
-  <p>If you only know that O appears twice, reset the filters and enter <strong>OO</strong> in Contains letters. The O in OR already counts as one. This also finds MOTOR and DONOR, where another letter separates the two Os.</p>
-  <h2>Use the clue to pick the middle letter</h2>
-  <p>The six <strong>??NOR</strong> matches include MANOR and MINOR. A country estate points to MANOR. A musical key could be MINOR or MAJOR, so leave the middle letter open with <strong>M??OR</strong> until you have another clue.</p>
-  <p>For a final R with a different vowel, compare <a href="/5-letter-words-ending-in-er/">words ending in ER</a>. If the clue only fixes the first M, browse <a href="/5-letter-words-starting-with-m/">words starting with M</a>.</p>
+  <h2>How far apart are the two Os?</h2>
+  <p>Enter <strong>OO</strong> in Contains letters and leave OR in Ends with. All {two.length} results fall into two groups. The fourth square already holds one O.</p>
+  <ul>
+    <li><strong>??OOR</strong> has {pair.length} matches. A room has a FLOOR. An animal leaves a trail called SPOOR. SMOOR and STOOR are the other two entries.</li>
+    <li><strong>?O?OR</strong> has {apart.length} matches. COLOR has L between its Os, MOTOR has T and DONOR has N. The British spelling COLOUR needs six squares.</li>
+  </ul>
+  <GuidePatterns patterns={["??OOR", "?O?OR", "M?NOR"]} />
+  <h2>Is the clue about music or a country house?</h2>
+  <p>Of the {m.length} words in <strong>M??OR</strong>, MAJOR and MINOR can describe a musical key. If N crosses the middle, MAJOR drops out. The remaining pair is MANOR for a country house and MINOR for the musical clue.</p>
+  <p>With just the opening M, try <a href="/5-letter-words-starting-with-m/">words beginning with M</a>. For a measuring device, look for METER on the <a href="/5-letter-words-ending-in-er/">ER list</a>.</p>
 </FiveLetterCollection>

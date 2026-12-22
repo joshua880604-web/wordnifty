@@ -1,11 +1,21 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
 
+const two = await fiveLetterWords("???EN", { contains: "EE" });
+const pair = await fiveLetterWords("??EEN");
+const gap = await fiveLetterWords("?E?EN");
+const withA = await fiveLetterWords("???EN", { contains: "A" });
+const firstA = await fiveLetterWords("A??EN");
+const nextA = await fiveLetterWords("?A?EN");
+const distinct = await fiveLetterWords("???EN", { unique: true });
+const ken = await fiveLetterWords("??KEN");
 const questions = [
-  ["What are some five-letter words ending in EN?", "ALIEN, GIVEN, LINEN, OFTEN, TAKEN and WOVEN all end in EN. Each has E fourth and N fifth."],
-  ["Which five-letter words end in EEN?", "The nine matches in our dictionary are GREEN, PREEN, QUEEN, SHEEN, SKEEN, STEEN, TREEN, TWEEN and WHEEN. Some are uncommon or regional."],
-  ["What if I know there are two Es but I don't know where the other E goes?", "Keep EN in Ends with and enter EE in Contains letters. This requires at least two Es anywhere in the word. SEVEN and GREEN both qualify."],
-  ["Can I find words ending in EN without repeated letters?", "Select No repeated letters with EN as the ending. GIVEN and TAKEN still fit. LINEN drops out because N appears twice."],
+  ["Which five-letter words end in EEN?", `The ${pair.length} entries here are ${pair.map(word => word.toUpperCase()).join(", ")}. A monarch suggests QUEEN and a soft shine suggests SHEEN. Some spellings are uncommon.`],
+  ["Can the middle letter be A in a word ending in EN?", `There are no ??AEN matches in this list. Of the ${withA.length} words that contain A, ${firstA.length} start with it, including ALIEN, and ${nextA.length} put it second, including TAKEN.`],
+  ["Which EN words have no repeated letters?", `No repeated letters keeps ${distinct.length} entries, including GIVEN, WOVEN and TAKEN. It also removes LINEN. That word has only one E but uses N twice.`],
+  ["What if the last three letters are KEN?", `All ${ken.length} matches for ??KEN use five different letters. A small sign of appreciation might be a TOKEN. A door made of oak is OAKEN. Someone who has just stopped sleeping has WOKEN up.`],
 ] as const;
 ---
 
@@ -13,17 +23,20 @@ const questions = [
   title="5 Letter Words Ending in EN — Word List & Finder | WordNifty"
   description="Find five-letter words ending in EN, from EATEN to GREEN. Choose an EEN, ATEN or AVEN ending, or look for A anywhere in the first three positions."
   heading="5 Letter Words Ending in EN"
-  introduction="EATEN, GREEN and OFTEN all end in EN. If the middle letter is E, try EEN. If A is one of your clues, try the A filter to see where it fits."
+  introduction="GIVEN, SEVEN and GREEN all end in EN. GIVEN has one E, SEVEN has two with a V between them, and GREEN has two side by side. Where does your puzzle put the extra E?"
   ends="EN"
-  examples={["EATEN", "GREEN", "HAVEN", "OFTEN", "QUEEN", "RAVEN"]}
+  examples={["GIVEN", "SEVEN", "GREEN", "QUEEN", "SHEEN", "RAVEN", "HAVEN", "EATEN"]}
   questions={questions}
 >
-  <h2>Where can the A go?</h2>
-  <p>The pattern <strong>???EN</strong> leaves three spaces for A. In our dictionary, all 28 matches with A put it first or second. ALIEN starts with A and RAVEN has A second. If <strong>??AEN</strong> gives you an empty list, choose Ends in EN, includes A to try both positions.</p>
-  <h2>Use the letter between A and E</h2>
+  <h2>Count the Es, then check whether they touch</h2>
+  <p>With EN at the end, type <strong>EE</strong> in Contains letters. That finds {two.length} entries with at least two Es, counting the one just before N. Compare these three ways to place another E.</p>
   <ul>
-    <li><strong>?ATEN</strong> leaves four choices. EATEN and OATEN start with vowels, while LATEN and PATEN start with consonants.</li>
-    <li><strong>?AVEN</strong> leaves five choices. HAVEN is a place of safety, a MAVEN is an expert and a RAVEN is a bird. DAVEN and PAVEN also appear in the list.</li>
+    <li>Square one, as in <strong>EATEN</strong>. Think of a meal you’ve finished.</li>
+    <li>Square two, as in <strong>SEVEN</strong>. The number of days in a week is one of {gap.length} matches for ?E?EN.</li>
+    <li>Square three, as in <strong>GREEN</strong>. For a color clue, choose Ends in EEN to put E in the <a href="/5-letter-words-with-e-in-the-middle/">middle square</a>.</li>
   </ul>
-  <p>For two consecutive Es before N, use <strong>??EEN</strong>. The first E sits in the <a href="/5-letter-words-with-e-in-the-middle/">middle position</a>. For words like OAKEN and OLDEN, start with the <a href="/5-letter-words-starting-with-o/">O list</a> and choose O first, EN last.</p>
+  <GuidePatterns patterns={["??EEN", "?AVEN", "?ATEN"]} />
+  <h2>One consonant changes the whole clue</h2>
+  <p>With A second, a bird and a safe place share the ending <strong>?AVEN</strong>. R gives RAVEN and H gives HAVEN. An expert is a MAVEN. DAVEN and PAVEN complete the group.</p>
+  <p>Change V to T for <strong>?ATEN</strong>. Bread made from oats is OATEN. Bread that someone has finished is EATEN. LATEN and PATEN also fit. For OATEN, OAKEN and OFTEN together, open the <a href="/5-letter-words-starting-with-o/">O list</a> and choose O first, EN last.</p>
 </FiveLetterCollection>

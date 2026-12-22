@@ -1,12 +1,20 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const at = await fiveLetterWords("???AT");
+const rt = await fiveLetterWords("???RT");
+const st = await fiveLetterWords("???ST");
+const both = await fiveLetterWords("T???T");
+const twice = await fiveLetterWords("????T", { contains: "TT" });
+const firstA = await fiveLetterWords("A???T");
+const tSt = await fiveLetterWords("T??ST");
 const questions = [
-  ["What are some five-letter words ending in T?", "ABOUT, ADAPT, ALERT, BEAST, CRAFT, and TRUST all have T in the fifth position. Browse the complete list or add other letters to narrow the matches."],
-  ["How can I find words ending in AT or RT?", "Choose Ends in AT or Ends in RT above, or enter that consecutive ending in Ends with. BLEAT, FLOAT, and GREAT end in AT. ALERT, SHORT, and SPORT end in RT. All results stay at five letters."],
-  ["Which words start with A and end in T?", "ABOUT, ADAPT, and ALERT fit. Use A???T as the pattern, or combine A in Starts with and T in Ends with. The three positions between them remain unknown."],
-  ["Is ending in T the same as containing T or starting with T?", "No. T at the end means position five. TABLE starts with T but ends in E, and TI at the end puts T fourth rather than fifth. Use Word Finder for those different positions."],
-  ["What if T appears twice?", "A final T does not rule out another T. TRUST starts and ends with T. Add T under Starts with to require both ends; use Contains letters TT to require at least two Ts without fixing the other one’s position."],
-  ["Does every word here work in my game?", "Not necessarily. Our general English dictionary includes regional spellings, inflections, and uncommon entries. Check your game’s accepted dictionary. Common first changes the order, not the set of accepted game words."],
+  ["Which five-letter words end in RT and start with S?", `Among the ${rt.length} RT words, try S?ORT if O is in the middle. SHORT describes length, SPORT can mean an athletic activity, a SKORT combines shorts and a skirt, and a SNORT is a sound made through the nose.`],
+  ["What are some five-letter words ending in AT?", `There are ${at.length} entries ending in AT. A sheep might BLEAT and a boat might FLOAT. With L second, both fit ?L?AT. E or O in the middle separates them.`],
+  ["What starts with A and ends in T?", `A???T has ${firstA.length} matches. ADAPT means to adjust, ADEPT means skilled and ADOPT can mean to take up a practice. In AD?PT only the vowel changes.`],
+  ["How do I look for another T before the final T?", `Keep T last and enter TT in Contains letters for ${twice.length} matches. Of those, ${both.length} also begin with T. OCTET has the extra T in the middle, while TENET has it at the start.`],
 ] as const;
 ---
 
@@ -14,37 +22,20 @@ const questions = [
   title="5 Letter Words Ending in T — Word List & Finder | WordNifty"
   description="Find five-letter words ending in T. Explore AT and RT endings, combine A first with T last, and filter the complete word list using your other clues."
   heading="5 Letter Words Ending in T"
-  introduction="T is fixed in the final position. Browse words such as ABOUT, ALERT, and CRAFT, then narrow the remaining four letters with a longer ending, a known beginning, or exclusions."
+  introduction="TOAST and TRUST both start with T and end in ST. A breakfast clue favors TOAST, while a clue about confidence favors TRUST. Two more squares can settle the choice."
   ends="T"
-  examples={["ABOUT", "ADAPT", "ALERT", "BEAST", "CRAFT", "TRUST"]}
+  examples={["TOAST", "TRUST", "TWIST", "ROAST", "COAST", "SHORT", "SPORT", "ADAPT"]}
   questions={questions}
 >
-  <h2>Use the letter immediately before T</h2>
-  <p>
-    Ends with is already set to T. The equivalent pattern
-    {" "}<strong>????T</strong> leaves four unknown letters. The full list below is
-    grouped by the final two letters, so you can browse endings such as AT,
-    ET, and RT without losing the final T.
-  </p>
+  <h2>Find the crossing that separates TOAST from TRUST</h2>
+  <p>Of the {st.length} words ending in ST, {tSt.length} start with T. The pattern <strong>T??ST</strong> keeps the second and third squares open. A letter from a crossing word can settle one or both.</p>
   <ul>
-    <li><strong>???AT</strong> fixes A fourth and T fifth. BLEAT, FLOAT, and GREAT fit; the first three positions remain open.</li>
-    <li><strong>???RT</strong> fixes R fourth. ALERT, SHORT, and SPORT fit. An RT ending is different from merely containing R and T separately.</li>
-    <li><strong>A???T</strong> combines A first and T last. ABOUT, ADAPT, and ALERT fit. Choose the example above, then fill in another known position.</li>
+    <li>O second leaves <strong>TOAST</strong>. It can also mean a speech made while raising a glass.</li>
+    <li>R second still leaves several options. U in the middle gives <strong>TRUST</strong>. Y gives <strong>TRYST</strong>, a private meeting.</li>
+    <li>For a turn in a story, put W and I in the gaps to make <strong>TWIST</strong>.</li>
   </ul>
-  <h2>Keep the last position distinct from the first</h2>
-  <p>
-    A clue about T at the beginning asks for a different set. TABLE starts
-    with T but is not a T-ending word; TRUST fits both conditions. Use the
-    {" "}<a href="/word-finder/">Word Finder</a> for other positions or lengths.
-    Reset filters here restores the original final T and five-letter length.
-  </p>
-  <p>
-    If E is immediately before the final T, open the
-    {" "}<a href="/5-letter-words-ending-in-et/">five-letter ET collection</a>.
-    For O before the final T, try <a href="/5-letter-words-ending-in-ot/">OT endings such as PILOT and ROBOT</a>.
-    For I before the final T, see <a href="/5-letter-words-ending-in-it/">IT endings such as HABIT and VISIT</a>.
-    If your known beginning is C, explore
-    {" "}<a href="/5-letter-words-starting-with-c/">five-letter words starting with C</a>{" "}
-    and enter T in Ends with. All clues apply together.
-  </p>
+  <GuidePatterns patterns={["T??ST", "?OAST", "S?ORT"]} />
+  <h2>Move the gap to the front</h2>
+  <p>For <strong>?OAST</strong>, a shoreline gives COAST, a claim made with pride gives BOAST and a cut of meat cooked in an oven can be a ROAST. Turn on No repeated letters to keep those three and remove TOAST.</p>
+  <p>When the fourth square is a vowel, jump to <a href="/5-letter-words-ending-in-et/">ET as in QUIET</a>, <a href="/5-letter-words-ending-in-it/">IT as in HABIT</a> or <a href="/5-letter-words-ending-in-ot/">OT as in PILOT</a>. For an opening T with no fixed ending, use the <a href="/5-letter-words-starting-with-t/">T opening list</a>.</p>
 </FiveLetterCollection>
