@@ -1,14 +1,19 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
 import { fiveLetterWords } from "../lib/five-letter-words.server";
+
 const words = await fiveLetterWords("", { vowels: 0 });
 const noY = await fiveLetterWords("", { vowels: 0, excludeY: true });
+const last = await fiveLetterWords("????Y", { vowels: 0 });
+const s = await fiveLetterWords("S????", { vowels: 0 });
+const unique = await fiveLetterWords("", { vowels: 0, unique: true });
+const yThird = await fiveLetterWords("??Y??", { vowels: 0 });
 const questions = [
-  ["What are some five-letter words with no vowels?", `CRYPT, GLYPH, HYMNS, LYMPH, MYTHS and NYMPH contain none of the letters A, E, I, O or U. This build of our dictionary has ${words.length} matches under that spelling rule. Y remains allowed by default.`],
-  ["Does Y count as a vowel in Wordle?", "Wordle feedback marks matching letters and their positions; it does not label letters as vowels. This tool counts A, E, I, O and U and handles Y separately. Y can represent a vowel sound in words such as MYTHS, which still match our no-AEIOU spelling filter. This is not the official Wordle answer list."],
-  ["Are there five-letter words without AEIOU or Y?", `This dictionary has ${noY.length}: ${noY.map((word) => word.toUpperCase()).join(", ")}. These are uncommon entries. Choose Exclude Y to see that set; their inclusion here does not guarantee acceptance by your game.`],
-  ["Does no vowel letters mean no vowel sounds?", "No. The filter checks written characters, not pronunciation. For example, Y represents a vowel sound in MYTHS. A word can lack the letters AEIOU while still having a vowel sound."],
-  ["Can I find no-vowel words with a known position?", "Yes. Keep Vowel count at 0, then add a five-position pattern, starting or ending letters. S first narrows the list to entries such as SHYLY, SYLPH and SYNCH. A required A, E, I, O or U will leave no matches under the zero-count rule."],
+  ["Does Y count as a vowel in Wordle?", "Wordle colors describe letters and positions. They do not classify vowels. The Y in MYTHS represents a vowel sound, but this finder counts only A, E, I, O and U. Exclude Y is a separate choice."],
+  ["What five-letter words have no vowels and start with S?", `The ${s.length} S words include SYNCH, SYLPH, SYNTH and SHYLY. A short form of synthesizer gives SYNTH. A clue meaning “timidly” gives SHYLY.`],
+  ["What if Y is in the middle?", `With the vowel count at 0, ??Y?? has ${yThird.length} entries. GLYPH and CRYPT both fit. Add S at the end with ??Y?S to see HWYLS, SKYFS, SKYRS and TRYPS.`],
+  ["Why did adding E at the end give me zero results?", "A final E needs at least one vowel position. Clear Ends with to keep the zero-vowel rule, or leave E last and clear Vowel count if the ending is certain."],
 ] as const;
 ---
 
@@ -16,23 +21,21 @@ const questions = [
   title="5 Letter Words with No Vowels, With or Without Y | WordNifty"
   description={`Find ${words.length} five-letter words without A, E, I, O or U, including CRYPT and MYTHS. Exclude Y to see the ${noY.length} remaining entries, including CRWTH.`}
   heading="5 Letter Words with No Vowels"
-  introduction="CRYPT, GLYPH and MYTHS have no A, E, I, O or U. This list follows that spelling rule and allows Y. Use the separate Exclude Y option when your task rules out that letter too."
+  introduction="CRYPT and MYTHS have no A, E, I, O or U. Both use Y. If your puzzle rules out Y too, CRWTH and CWTCH are two of the few spellings left in this dictionary."
   filters={{ vowels: 0 }}
-  examples={["CRYPT", "GLYPH", "HYMNS", "LYMPH", "MYTHS", "NYMPH"]}
+  examples={["CRYPT", "MYTHS", "HYMNS", "GLYPH", "NYMPH", "SHYLY", "CRWTH", "CWTCH"]}
   questions={questions}
 >
-  <h2>Start with the definition: no A, E, I, O or U</h2>
-  <p>There are <strong>{words.length} five-letter entries</strong> in this dictionary with zero AEIOU occurrences. Vowel count is already set to 0 in the finder. Y is allowed, so words such as CRYPT and MYTHS remain. This is a written-letter filter, not a claim that a word has no vowel sounds.</p>
-  <h2>What remains when Y is excluded too?</h2>
-  <p>Excluding Y as well leaves <strong>{noY.length} uncommon entries</strong> in this word list:</p>
+  <h2>Does your clue allow Y?</h2>
+  <p>With Vowel count at 0, there are <strong>{words.length} matches</strong>. Try <strong>???TH</strong> for a quick test. SYNTH can mean an electronic musical instrument. CRWTH is a traditional Welsh stringed instrument. Only CRWTH survives when you check Exclude Y.</p>
+  <p>These {noY.length} entries in the WordNifty dictionary use none of the six letters A, E, I, O, U and Y.</p>
   <ul class="word-examples no-y-list" aria-label="Words without AEIOU or Y">
     {noY.map((word) => <li>{word.toUpperCase()}</li>)}
   </ul>
-  <p>Use No AEIOU or Y, or check Exclude Y while keeping the count at 0. These spellings are part of a broad dictionary with regional and uncommon entries. Check your game's own dictionary before playing them.</p>
-  <h2>Add a beginning, ending or position</h2>
-  <p>Choose No AEIOU, starts S to see SHYLY, SYLPH and SYNCH among the matches. A pattern such as ??Y?? fixes Y in position three. For a final Y, try SHYLY. If vowels are allowed, browse <a href="/5-letter-words-ending-in-y/">all five-letter words ending in Y</a> instead. Every question mark fills exactly one unknown position; it does not stand for several missing letters.</p>
-  <p>Combine conditions carefully: setting Vowel count to 0 while requiring E in Ends with cannot produce a word. Remove the ending or change the vowel count to fit your actual clue. Reset filters restores the default zero-AEIOU list with Y allowed.</p>
-  <h2>Check the source and your puzzle rules</h2>
-  <p>The full static list below uses the same <a href="/dictionary/">general English dictionary</a> as the live finder. Common first changes the live ordering without removing uncommon matches. For the opposite condition, explore <a href="/5-letter-words-with-most-vowels/">five-letter words with the most vowels</a>.</p>
-  <p>A gray tile can indicate an extra copy of a repeated letter. If you have multiple rounds of colored feedback, use the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a> to combine positions and letter counts instead of excluding a letter solely from one gray tile.</p>
+  <p>In Welsh, W can function as a vowel. The filter checks English letter spellings, so the presence of CRWTH here tells you which letters it uses. Check your game’s dictionary before playing these uncommon entries.</p>
+  <GuidePatterns patterns={["???TH", "??Y?S", "????Y"]} />
+  <h2>Why can’t I get a final Y without repeats?</h2>
+  <p>Leave Y allowed and use <strong>????Y</strong>. All {last.length} matches contain another Y. SHYLY has Y third and fifth, while MYTHY has Y second and fifth. No repeated letters removes the whole group.</p>
+  <p>If the ending is uncertain, clear the pattern and keep the no-repeats rule for {unique.length} results, including CRYPT and HYMNS. If you know Y is last, keep it and explore <a href="/5-letter-words-ending-in-y/">Y endings</a> with other vowels allowed.</p>
+  <p>For a clue that calls for several vowels, compare <a href="/5-letter-words-with-most-vowels/">words with four vowel letters</a>.</p>
 </FiveLetterCollection>

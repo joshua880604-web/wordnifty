@@ -3,6 +3,12 @@ import { test, expect } from "@playwright/test";
 test.use({ viewport: { width: 360, height: 760 }, reducedMotion: "reduce" });
 
 const guides = [
+  ["ending-in-h", ["?ATCH", "?OUTH", "?Y?PH"]],
+  ["ending-in-y", ["?UNNY", "??Y?Y", "?A?RY"]],
+  ["with-most-vowels", ["A????", "??I??", "???UE"]],
+  ["with-no-repeating-letters", ["U??ER", "S?ARE", "?O?SE"]],
+  ["with-no-vowels", ["???TH", "??Y?S", "????Y"]],
+  ["with-z", ["??ZZ?", "Z?Z??", "?R?ZE"]],
   ["ending-in-et", ["S?EET", "??EET", "??SET"]],
   ["starting-with-e", ["E?R?E", "E?I?E", "EAR??"]],
   ["ending-in-t", ["T??ST", "?OAST", "S?ORT"]],
@@ -76,3 +82,22 @@ for (const [slug, patterns] of guides) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   });
 }
+
+test("PH and LY clues keep the correct letter positions", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("wordnifty-analytics-v1", "deny"));
+  const pattern = page.getByLabel("Your pattern", { exact: true });
+  const results = page.locator(".word-chip");
+  await page.goto("/5-letter-words-ending-in-h/");
+  await expect(page.locator("#live-results")).toHaveText("356 words found");
+  await pattern.fill("??YPH");
+  await expect(results).toHaveText(["GLYPH"]);
+  await pattern.fill("?Y?PH");
+  await expect(results).toHaveCount(3);
+  expect((await results.allTextContents()).sort()).toEqual(["LYMPH", "NYMPH", "SYLPH"]);
+  await page.goto("/5-letter-words-ending-in-y/");
+  const words = await page.locator(".static-word-list li").allTextContents();
+  const endsLY = words.filter(word => word.endsWith("LY"));
+  expect(endsLY).toContain("REPLY");
+  expect(endsLY).not.toContain("LUCKY");
+  await expect(page.locator("#clue-guide")).toContainText("REPLY and DAILY end in LY");
+});

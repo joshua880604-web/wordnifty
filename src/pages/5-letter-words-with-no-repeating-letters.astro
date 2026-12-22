@@ -1,12 +1,20 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const words = await fiveLetterWords("", { unique: true });
+const u = await fiveLetterWords("U??ER");
+const clean = await fiveLetterWords("U??ER", { unique: true });
+const s = await fiveLetterWords("S????", { unique: true });
+const last = await fiveLetterWords("????E", { unique: true });
+const combined = await fiveLetterWords("S???E", { unique: true });
+const three = await fiveLetterWords("", { vowels: 3, unique: true });
 const questions = [
-  ["What are some five-letter words with no repeating letters?", "ABOUT, BRAIN, CRANE, OCEAN, SHINE and STORM each have five different letters. The rule applies within each individual word. Add known positions, an ending or a vowel count to narrow the complete list."],
-  ["Does no repeating letters only exclude double letters?", "It excludes every repetition, including separated copies. APPLE repeats adjacent P; RADAR repeats A and R in separated positions. Neither qualifies. Every letter in CRANE appears once."],
-  ["Does this find several words with no letters shared between them?", "No. Each result is checked separately. CRANE and STORM each have no repeated letter, but they share R across the two words. This page does not construct sets of words with disjoint letters."],
-  ["Can I combine no repeated letters with a first or last letter?", "Yes. Choose No repeats, S first for SCALE, SHINE and STORM, or No repeats, E last for CRANE, GUIDE and STONE. All active conditions continue to apply together."],
-  ["Can a word have three vowels without repeated letters?", "Yes. ABOUT, OCEAN and RAISE each contain three A, E, I, O or U occurrences and five different letters. Choose No repeats, 3 vowels. Y is controlled separately and is not counted among those five vowel letters."],
-  ["Are these guaranteed Wordle answers or the best opening guesses?", "No. These are general English entries that meet a spelling rule. Common first helps compare familiar words but does not certify game acceptance or an optimal guess. For a puzzle's colored clues, use the Five-Letter Word Helper."],
+  ["How can I tell if two separate words share letters?", "Check one against the other. CRANE and STORM each have five different letters but share R. To find a companion for CRANE, reset the finder and type CRANE in Exclude letters. BUILD survives because it shares none of those letters."],
+  ["Which words have three vowels and no repeated letters?", `Choose No repeats, 3 vowels for ${three.length} matches, including ABOUT, OCEAN and RAISE. Each of their three vowel letters must be different because the rule covers vowels too.`],
+  ["Why does HOUSE appear when GOOSE disappears?", "Both fit ?O?SE. HOUSE has five distinct letters, while GOOSE needs two Os. HORSE also passes, so a clue about a place to live or an animal can settle the answer."],
+  ["Can I use a letter twice if the copies are separated?", "With No repeated letters selected, every letter gets one square. RADAR fails twice because it repeats R and A. Clear the checkbox to allow spaced repeats and adjacent pairs."],
 ] as const;
 ---
 
@@ -14,21 +22,21 @@ const questions = [
   title="5 Letter Words with No Repeating Letters — List & Finder | WordNifty"
   description="Find five-letter words with five different letters. Keep no repeats selected, add a starting letter, ending or vowel count, and browse the complete word list."
   heading="5 Letter Words with No Repeating Letters"
-  introduction="Each letter may appear only once within a word. Start with ABOUT, CRANE or STORM, then combine this rule with the positions, ending or vowel count you know."
+  introduction="UNDER passes the five-different-letters test. UPPER repeats P side by side, while URGER hides a second R at the end. Both kinds of repetition matter in this list."
   filters={{ unique: true }}
-  examples={["ABOUT", "BRAIN", "CRANE", "OCEAN", "SHINE", "STORM"]}
+  examples={["UNDER", "ULCER", "UMBER", "USHER", "SCARE", "SHARE", "SPARE", "STARE"]}
   questions={questions}
 >
-  <h2>Use five different letters within each word</h2>
-  <p>No repeated letters is already selected, with word length fixed at five. CRANE passes because each letter appears once. APPLE fails because P repeats; RADAR fails because A and R repeat even though their copies are separated. A word has to avoid both kinds of repetition.</p>
+  <h2>Which U words survive the repeat check?</h2>
+  <p>Try <strong>U??ER</strong> in Your pattern. With No repeated letters selected, {clean.length} words stay in the running. Switch it off to see all {u.length}. Here’s how to spot the extra entries by hand.</p>
   <ul>
-    <li><strong>No repeats, S first</strong> gives 821 matches, including SCALE, SHINE and STORM.</li>
-    <li><strong>No repeats, E last</strong> gives 923 matches, including CRANE, GUIDE and STONE.</li>
-    <li><strong>No repeats, 3 vowels</strong> gives 600 matches, including ABOUT, OCEAN and RAISE. The vowel count uses A, E, I, O and U.</li>
+    <li>Scan the middle pair. <strong>UDDER</strong>, <strong>UPPER</strong> and <strong>UTTER</strong> have DD, PP and TT.</li>
+    <li>Check the outside letters against the middle. In <strong>URGER</strong>, R appears in both the second and fifth squares.</li>
+    <li>Turn the rule back on. For “beneath,” choose <strong>UNDER</strong>. A brown pigment is UMBER. Someone who shows you to a seat is an USHER.</li>
   </ul>
-  <p>Choose an example above, then add or change the other clues. The checkbox is editable: clearing it allows repeats while preserving your other conditions. Reset filters returns to five letters with No repeated letters selected and clears the added clues.</p>
-  <p>Have a U at the start? UNDER uses five different letters, while UPPER repeats P. Browse <a href="/5-letter-words-starting-with-u/">words starting with U</a> to compare both, or enter U in Starts with here to keep the no-repeat rule.</p>
-  <h2>Check one word at a time</h2>
-  <p>CRANE and STORM both qualify individually, but they share R. This list does not find a group of four or five words with no letters shared across the group. It also does not require a particular number of vowels unless you add that condition. For a separate counting comparison, explore <a href="/5-letter-words-with-most-vowels/">five-letter words with the most vowels</a>.</p>
-  <p>The complete list below contains every matching entry in our <a href="/dictionary/">general English dictionary</a>, including regional and uncommon words. Common first changes the live ordering, and ⓘ shows available meanings. To require Z as well, use the no-repeats example on the <a href="/5-letter-words-with-z/">five-letter words with Z page</a>. For green, yellow and gray feedback, use the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a>.</p>
+  <p>For other endings, open the <a href="/5-letter-words-starting-with-u/">U words</a> or keep the checkbox on here and enter just U in Starts with.</p>
+  <GuidePatterns patterns={["U??ER", "S?ARE", "?O?SE"]} />
+  <h2>Combine two clues without counting a letter twice</h2>
+  <p>Among {words.length.toLocaleString("en")} words with five different letters, {s.length} begin with S and {last.length} end in E. Combine those clues with <strong>S???E</strong> and {combined.length} match both.</p>
+  <p>Now fix A and R to get <strong>S?ARE</strong>. A fright suggests SCARE, a trap suggests SNARE and an extra tire might be a SPARE. The no-repeats rule excludes a second E even if the two Es would be far apart.</p>
 </FiveLetterCollection>

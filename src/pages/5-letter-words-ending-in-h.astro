@@ -1,11 +1,20 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const ch = await fiveLetterWords("???CH");
+const th = await fiveLetterWords("???TH");
+const sh = await fiveLetterWords("???SH");
+const ph = await fiveLetterWords("???PH");
+const second = await fiveLetterWords("?O??H");
+const narrowed = await fiveLetterWords("?O?TH");
+const atch = await fiveLetterWords("?ATCH");
 const questions = [
-  ["What are common five-letter words ending in H?", "BEACH, COACH, EARTH, FRESH, MOUTH, NORTH and WATCH all fit ????H."],
-  ["Which ending has the most matches here?", "CH leads with 125 entries, followed by TH with 79 and SH with 59. These are counts of spellings in the WordNifty list."],
-  ["What five-letter words end in PH?", "GRAPH, GLYPH and LYMPH fit ???PH. In all three words the last two letters make an F sound."],
-  ["Can H be last if O is second?", "Yes. MOUTH, NORTH and TOUCH all fit ?O??H. Leave the two letters between O and H open if you do not know the ending."],
-  ["Can a five-letter word end in RH?", "MYRRH is the only match in this list. It needs two copies of R, so turn off No repeated letters to see it."],
+  ["What five-letter words have O second and H last?", `There are ${second.length} matches for ?O??H. TOUCH and NORTH both fit. If T is fourth, ?O?TH keeps ${narrowed.length} words including NORTH and MOUTH. TOUCH has C fourth.`],
+  ["Which five-letter words end in H with no repeated letters?", "EARTH, FRESH and SOUTH each use five different letters. TOOTH repeats both O and T. COACH repeats C even though the two copies are separated."],
+  ["Can a five-letter word end in RH?", "MYRRH, an aromatic resin, is the only ???RH match here. It has R in squares three and four. Allow repeated letters when you look for it."],
+  ["Do all words ending in CH have a T before the C?", "No. WATCH and CATCH end in TCH, while BEACH and PEACH have A just before CH. Try ?EACH for a sandy shore or a fruit."],
 ] as const;
 ---
 
@@ -13,19 +22,20 @@ const questions = [
   title="5 Letter Words Ending in H — Word List & Finder | WordNifty"
   description="Find five-letter words ending in H. Compare CH, TH, SH and PH endings, browse each group and filter by the other letters you know."
   heading="5 Letter Words Ending in H"
-  introduction="BEACH, EARTH, FRESH and GRAPH all end in H. The letter just before H separates these words into smaller groups. Try CH, TH or PH below."
+  introduction="WATCH the clock, MATCH a pair or PATCH a hole. All three end in ATCH. When H is your only fixed letter, listen for the sound at the end of the word to choose a smaller group."
   ends="H"
-  examples={["BEACH", "EARTH", "FRESH", "GRAPH", "NORTH", "WATCH"]}
+  examples={["WATCH", "MATCH", "PATCH", "LATCH", "MOUTH", "SOUTH", "GLYPH", "LYMPH"]}
   questions={questions}
 >
-  <h2>Which letter comes before H?</h2>
-  <p>If your clue is a sound, check the spelling before you narrow the list. <strong>BEACH</strong> and <strong>WATCH</strong> both end in CH, even though WATCH has an extra T just before the pair. <strong>GRAPH</strong> ends with the same sound as STAFF, but only GRAPH has a final H.</p>
+  <h2>Which spelling fits the sound you hear?</h2>
+  <p>A clue read aloud can save a lot of scrolling. The last sound in BEACH points to CH, the one in FRESH to SH, and the one in EARTH to TH. Here’s how to narrow each group.</p>
   <ul>
-    <li><strong>???CH</strong> gives 125 matches. Try C first as well to find COACH or COUCH.</li>
-    <li><strong>???TH</strong> gives 79 matches. EARTH uses five different letters, while TOOTH repeats both O and T.</li>
-    <li><strong>???PH</strong> gives 17 matches. Add Y in the middle to find GLYPH and LYMPH.</li>
+    <li><strong>CH</strong> leads with {ch.length} words. Adding AT before CH leaves {atch.length} matches for ?ATCH. A gate fastener is a LATCH. Eggs HATCH, and a tray of cookies might be a BATCH.</li>
+    <li><strong>TH</strong> has {th.length} entries. Try ?OUTH for a body part, a direction or a time of life. M gives MOUTH, S gives SOUTH and Y gives YOUTH.</li>
+    <li><strong>SH</strong> has {sh.length} matches. A wetland is a MARSH. A severe winter can be HARSH. Both fit ?A?SH. For the pair at the other end, see <a href="/5-letter-words-starting-with-sh/">words beginning with SH</a>.</li>
   </ul>
-  <h2>Keep the ending open when the clue is earlier</h2>
-  <p>For an O in the second square, use <strong>?O??H</strong>. The 62 matches include NORTH and TOUCH. Choosing TH too soon would lose TOUCH. Reset filters restores the entire H list, grouped below by the final pair.</p>
-  <p>For SH at the end, enter SH in Ends with to find FRESH or BRUSH. The <a href="/5-letter-words-starting-with-sh/">SH starting list</a> puts the same pair at the other end, as in SHINE.</p>
+  <GuidePatterns patterns={["?ATCH", "?OUTH", "?Y?PH"]} />
+  <h2>Where does Y go before PH?</h2>
+  <p>GRAPH ends in an F sound spelled PH. Among the {ph.length} words with that ending, four contain Y. Fixing its position separates a written symbol from a fluid in the body.</p>
+  <p><strong>??YPH</strong> puts Y third and gives GLYPH alone. Move Y to the second square with <strong>?Y?PH</strong> to see LYMPH, NYMPH and SYLPH. All four also appear in the <a href="/5-letter-words-with-no-vowels/">list without A, E, I, O or U</a>.</p>
 </FiveLetterCollection>

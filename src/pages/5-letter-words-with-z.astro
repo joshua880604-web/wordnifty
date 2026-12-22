@@ -1,12 +1,23 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const first = await fiveLetterWords("Z????");
+const second = await fiveLetterWords("?Z???");
+const middle = await fiveLetterWords("??Z??");
+const fourth = await fiveLetterWords("???Z?");
+const last = await fiveLetterWords("????Z");
+const double = await fiveLetterWords("", { contains: "ZZ" });
+const adjacent = await fiveLetterWords("", { sequence: "ZZ" });
+const triple = await fiveLetterWords("", { contains: "ZZZ" });
+const unique = await fiveLetterWords("", { contains: "Z", unique: true });
+const twoMiddle = await fiveLetterWords("??ZZ?");
 const questions = [
-  ["What are some five-letter words with Z?", "AZURE, BLAZE, FROZE, GLAZE, PRIZE and ZEBRA each contain Z. Z may appear in any position, and repeated letters remain allowed unless you select No repeated letters."],
-  ["Does containing Z mean starting with Z?", "No. ZEBRA starts with Z, HAZEL has Z third, and PRIZE has Z fourth. Contains letters Z allows all three. Use Starts with Z or a five-position pattern when the position is known."],
-  ["How can I find five-letter words with Z third?", "Choose Z in position 3 or use ??Z?? while keeping Z in Contains letters. HAZEL, PIZZA and FUZZY fit. A question mark represents one unknown position."],
-  ["Can I exclude all repeated letters while keeping Z?", "Yes. Choose Z, no repeated letters, or select that checkbox. ZEBRA, GLAZE and PRIZE remain, while PIZZA and FUZZY are excluded because they repeat Z."],
-  ["Can I require two Zs or another letter as well?", "Yes. ZZ in Contains letters requires at least two Zs, in any positions. For two adjacent Zs use Contains sequence ZZ. Add another required letter when you know it; all selected conditions must match together."],
-  ["Are all these words valid in Wordle or Scrabble?", "This is a general English word list, including uncommon words, inflections and regional spellings. It is not an official game dictionary. Open ⓘ for available meanings and check the dictionary used by your game."],
+  ["Can a five-letter word contain three Zs?", `Yes. PZAZZ has Z in positions two, four and five. Enter ZZZ in Contains letters for ${triple.length} match in this dictionary. Only the last two Zs touch.`],
+  ["Which words have Z and no repeating letters?", `Choose Z, no repeated letters for ${unique.length} entries. BLAZE, GLAZE and PRIZE remain. AMAZE uses only one Z but repeats A, so it drops out.`],
+  ["What five-letter words have Z before a final E?", "Try ???ZE. A burst of fire suggests BLAZE and a shiny coating suggests GLAZE. A clue about animals feeding on grass points to GRAZE."],
+  ["Can I play every Z word in Scrabble or Wordle?", "Check the game’s accepted word list. This general dictionary includes regional words and variant spellings. A definition helps with a clue, but it cannot establish game eligibility."],
 ] as const;
 ---
 
@@ -14,20 +25,21 @@ const questions = [
   title="5 Letter Words with Z — Word List & Position Finder | WordNifty"
   description="Find five-letter words containing Z anywhere. Put Z first or third, exclude repeated letters, and refine the full word list with your other clues."
   heading="5 Letter Words with Z"
-  introduction="Find Z in any position, from ZEBRA to HAZEL and PRIZE. Keep Z in Contains letters, then add its position if you know it or exclude repeated letters to narrow the matches."
+  introduction="Z can occupy any of the five squares. Compare ZEBRA, AZURE, HAZEL, PRIZE and BLITZ in order. PIZZA belongs to two position groups because it puts Z in both the third and fourth squares."
   filters={{ contains: "Z" }}
-  examples={["AZURE", "BLAZE", "FROZE", "GLAZE", "PRIZE", "ZEBRA"]}
+  examples={["ZEBRA", "AZURE", "HAZEL", "PRIZE", "BLITZ", "PIZZA", "FUZZY", "ZAZEN"]}
   questions={questions}
 >
-  <h2>Keep Z anywhere or put it in a known position</h2>
-  <p>Z is already entered in Contains letters, and the length is fixed at five. The pattern starts blank because Z can be anywhere. A single Z requirement means at least one Z, so words with two Zs may also match.</p>
+  <h2>Where is the Z in your clue?</h2>
+  <p>Leave Z in Contains letters to allow every position. If a crossing gives its exact square, enter one of these patterns in the finder.</p>
   <ul>
-    <li><strong>Z????</strong> fixes Z first. The 99 matches include ZEBRA, ZESTY and ZONAL.</li>
-    <li><strong>??Z??</strong> fixes Z third. HAZEL, PIZZA and FUZZY are among the 137 matches; repeats are allowed here.</li>
-    <li><strong>Z, no repeated letters</strong> keeps Z anywhere and allows each letter once within the word. The 230 matches include ZEBRA, GLAZE and PRIZE.</li>
+    <li><strong>Z????</strong> has {first.length} entries, including ZEBRA for a striped animal. Move Z one place right for {second.length} matches in <strong>?Z???</strong>, including AZURE for a shade of blue.</li>
+    <li><strong>??Z??</strong> gives {middle.length} words. A nut tree suggests HAZEL. For <strong>???Z?</strong>, the {fourth.length} possibilities include PRIZE for an award and FROZE for what water did in the cold.</li>
+    <li><strong>????Z</strong> ends the word with Z. Among the {last.length} matches, a dance in triple time suggests WALTZ.</li>
   </ul>
-  <p>Choose an example above to replace the current clues, then keep editing the pattern or other filters. Reset filters restores Z in Contains letters, five-letter length and the default permission to repeat letters.</p>
-  <h2>Separate letter count from consecutive spelling</h2>
-  <p>PIZZA and FUZZY have two consecutive Zs. Entering <strong>ZZ</strong> in Contains letters requires two Zs but does not require them to be adjacent; Contains sequence ZZ also requires adjacency. Select No repeated letters only when every letter must appear at most once. The separate <a href="/5-letter-words-with-no-repeating-letters/">no-repeating-letters list</a> lets you explore that rule without requiring Z.</p>
-  <p>The full alphabetical list below includes every match in our <a href="/dictionary/">general English dictionary</a>. Common first reorders the live results, and ⓘ opens available meanings. For a different required letter or another word length, use the <a href="/word-finder/">Word Finder</a>; for colored feedback across guesses, use the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a>.</p>
+  <GuidePatterns patterns={["??ZZ?", "Z?Z??", "?R?ZE"]} />
+  <h2>Do the two Zs have to touch?</h2>
+  <p>Replace Z with <strong>ZZ</strong> in Contains letters for {double.length} words with at least two copies. Add ZZ in Contains sequence and {adjacent.length} remain. The other {double.length - adjacent.length} have separated Zs, as in ZAZEN, a form of seated meditation.</p>
+  <p>For <strong>??ZZ?</strong>, the {twoMiddle.length} matches include PIZZA and FUZZY. Each appears in two position groups but only once in the full list. That overlap is why adding the five position counts overstates the total.</p>
+  <p>For a single Z and four other distinct letters, try <strong>?R?ZE</strong>. All its matches pass the <a href="/5-letter-words-with-no-repeating-letters/">no-repeats test</a>.</p>
 </FiveLetterCollection>
