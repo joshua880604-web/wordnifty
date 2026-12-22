@@ -1,14 +1,19 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
 import { fiveLetterWords } from "../lib/five-letter-words.server";
+
 const words = await fiveLetterWords("??O??");
+const withE = await fiveLetterWords("??O??", { contains: "E" });
+const finalE = await fiveLetterWords("??O?E");
+const one = await fiveLetterWords("??ONE");
+const ore = await fiveLetterWords("??ORE");
+const goose = await fiveLetterWords("?OO?E");
 const questions = [
-  ["What are some five-letter words with O in the middle?", "ABOVE, ALONE, BROWN, CHOSE, STONE, and WHOLE have O in position three. The pattern ??O?? keeps two letters before the O and two after it."],
-  ["Does a five-letter word containing O always have O in the middle?", "No. HOUSE has O second and CAROL has O fourth. Neither meets ??O??. Enter a five-position pattern when the position is known; Contains letters O alone allows it anywhere."],
-  ["Can I require E as well as O in the middle?", "Yes. Choose O third, includes E, or keep ??O?? in the pattern and put E in Contains letters. E may be anywhere else: EPOCH has E first, while ABOVE and STONE have E last. If E must be last, use ??O?E or put E in Ends with."],
-  ["Where can OO appear while keeping O third?", "Use ?OO?? for O in positions two and three, as in BOOST, GOOSE, and TOOTH. Use ??OO? for positions three and four, as in BLOOM, FLOOD, and SPOON. Both patterns keep the third letter O; the examples let you choose which neighboring position is known."],
-  ["Does OTI in the middle mean O is the third letter?", "No. In the five-position pattern ?OTI?, O is second, T third, and I fourth. MOTIF fits that pattern but not ??O??. An inner OR pair is also ambiguous: WORST has O second, while CHORD has O third."],
-  ["Are these all official Wordle answers?", "No. Our general English dictionary includes regional spellings, inflections, and uncommon entries. Check your game’s accepted dictionary. Common first changes the order of matches but does not certify game acceptance."],
+  ["Can I have OO in the middle and still end in E?", `Yes. The ${goose.length} matches for ?OO?E include GOOSE, LOOSE and MOOSE. Moving the pair one place to the right gives ??OOE, which has no entries here.`],
+  ["What if I know only that there is a second O?", "Keep ??O?? and enter OO in Contains letters. FLOOD has its Os together. PHOTO separates them with T. To insist on an adjacent pair, use ?OO?? for BOOST or ??OO? for SPOON."],
+  ["Does an OR clue put O in the middle?", "Check where the pair starts. CHORD has O third and R fourth. WORST has O second and R third. Only CHORD matches ??OR?."],
+  ["Where does O fall in a word with OTI in the middle?", "In MOTIF, the three inner letters are OTI. The full pattern ?OTI? puts O second and T in the center."],
 ] as const;
 ---
 
@@ -16,56 +21,16 @@ const questions = [
   title="5 Letter Words with O in the Middle — Third-Letter Finder | WordNifty"
   description={`Browse ${words.length} five-letter words with O third. Add E anywhere, explore both middle OO positions, and narrow the complete word list using your other clues.`}
   heading="5 Letter Words with O in the Middle"
-  introduction="ABOVE, BROWN, and STONE have O in the third position. Keep the default pattern ??O??, then add required letters or known positions to narrow the four letters around it."
+  introduction={`Of the ${words.length} words with O in the middle, ${withE.length} contain E and ${finalE.length} end in E. Compare E first in EPOCH, fourth in SHOES and last in STONE.`}
   pattern="??O??"
-  examples={["ABOVE", "ALONE", "BROWN", "CHOSE", "STONE", "WHOLE"]}
+  examples={["EPOCH", "SHOES", "STONE", "GOOSE", "PHOTO", "CHORD", "PHONE", "CHORE"]}
   questions={questions}
 >
-  <h2>Keep O in the exact middle position</h2>
-  <p>
-    A five-letter word has two positions before its middle and two after it.
-    {" "}<strong>??O??</strong> fixes O third, as in BROWN and STONE. Each ? stands
-    for one unknown letter. Simply requiring O in Contains letters would
-    also allow O elsewhere, as in HOUSE or CAROL.
-  </p>
-  <h2>Add another letter without moving the middle O</h2>
-  <ul>
-    <li><strong>O third, includes E</strong> keeps ??O?? and allows E anywhere else. EPOCH has E first, while ABOVE and STONE have E last. If your clue specifies the ending, use <strong>??O?E</strong> instead.</li>
-    <li><strong>?OO??</strong> fixes O second and third. BOOST, GOOSE, and TOOTH fit. Choose OO in positions 2–3 to load this pattern.</li>
-    <li><strong>??OO?</strong> fixes O third and fourth. BLOOM, FLOOD, and SPOON fit. This puts the additional O on the other side of the middle.</li>
-  </ul>
-  <h2>Distinguish a middle letter from a middle fragment</h2>
-  <p>
-    <strong>?O???</strong> places O second, as in HOUSE.
-    {" "}<strong>???O?</strong> places it fourth, as in CAROL. Neither is a
-    substitute for ??O??. Likewise, <strong>?OTI?</strong> fits MOTIF but fixes
-    T in the middle rather than O.
-  </p>
-  <p>
-    If O is first, browse
-    {" "}<a href="/5-letter-words-starting-with-o/">five-letter words starting with O</a>.
-    That beginning is a separate condition from O third.
-  </p>
-  <p>
-    A clue about an inner OR pair needs another position clue. WORST has OR
-    in positions two and three; CHORD has it in positions three and four.
-    Only CHORD has O third. Edit all five pattern positions or use the
-    {" "}<a href="/word-finder/">Word Finder</a> for that different search.
-  </p>
-  <h2>Browse the complete dictionary set</h2>
-  <p>
-    The alphabetical list below contains all {words.length} matches in this
-    build of our <a href="/dictionary/">general English dictionary</a>.
-    Common first reorders the live results while preserving every match.
-    Uncommon entries and regional spellings are included; a result is not
-    a guarantee that your game accepts the word.
-  </p>
-  <p>
-    You can edit the pattern and save your clues on this page. Reset filters
-    restores ??O?? and clears the added conditions. Compare
-    {" "}<a href="/5-letter-words-with-a-in-the-middle/">A in the middle</a> or
-    {" "}<a href="/5-letter-words-with-i-in-the-middle/">I in the middle</a> for
-    another known central letter. For green, yellow, and gray feedback across
-    guesses, use the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a>.
-  </p>
+  <h2>What happens if E cannot go last?</h2>
+  <p>Choosing <strong>O third, includes E</strong> keeps all {withE.length} options. If the last square cannot be E, {withE.length - finalE.length} are left. Using Exclude letters for E would lose those too. Instead, use a known position or enter the colors in the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a>.</p>
+  <p>Try <strong>E?O??</strong> for EPOCH or EBONY. With E in the fourth square, <strong>??OE?</strong> fits SHOES and FLOES. If E is last, type <strong>??O?E</strong> and look at the letter between O and E.</p>
+  <h2>Should you try ONE or ORE?</h2>
+  <p>There are <strong>{one.length} words ending in ONE</strong> and <strong>{ore.length} ending in ORE</strong> here. With ST at the front, a rock suggests STONE and a shop suggests STORE. Try STO?E for all the options, including STOVE for a kitchen clue.</p>
+  <GuidePatterns patterns={["??ONE", "??ORE", "STO?E"]} />
+  <p>If you know the word begins with O, browse <a href="/5-letter-words-starting-with-o/">words starting with O</a>. To move the center to <a href="/5-letter-words-with-a-in-the-middle/">A</a>, <a href="/5-letter-words-with-e-in-the-middle/">E</a> or <a href="/5-letter-words-with-i-in-the-middle/">I</a>, switch lists. For several unknown positions, try the <a href="/word-finder/">Word Finder</a>.</p>
 </FiveLetterCollection>

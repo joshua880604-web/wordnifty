@@ -1,22 +1,17 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const anotherS = await fiveLetterWords("S????", { contains: "SS" });
+const together = await fiveLetterWords("S????", { sequence: "SS" });
+const lastS = await fiveLetterWords("S???S");
+const thirdS = await fiveLetterWords("S?S??");
 const questions = [
-  [
-    "What are some five-letter words starting with S?",
-    "SCALE, SHARE, SMILE, SPACE, STONE, SUGAR, and SWEET are examples. Browse the full alphabetical list or use other clues to reduce the matches.",
-  ],
-  [
-    "Which five-letter words start with S and end in E?",
-    "Keep S in Starts with and put E in Ends with. Examples include SCALE, SHARE, SMILE, SPACE, STONE, and SUITE. If A is also in the third position, try S?A?E.",
-  ],
-  [
-    "How do I require another S?",
-    "Enter SS in Contains letters to require at least two copies of S in total. The first S already counts toward that total. SASSY, SEEDS, STEPS, and STOPS are examples.",
-  ],
-  [
-    "Is starting with S the same as containing S?",
-    "Starting with S fixes S in the first position. Contains letters S allows it anywhere, so it can also match HOUSE. All conditions in the finder apply together.",
-  ],
+  ["Which five-letter words start and end with S?", `The pattern S???S gives ${lastS.length} entries here. STEPS and SHOPS fit, as do words like SWISS where the final S is part of a double letter.`],
+  ["Can a five-letter word have three Ss?", "Yes. SASSY uses S first, third and fourth. SWISS uses it first, fourth and fifth. Enter SSS in Contains letters to count all three across the word."],
+  ["How do I find an S word with no A, E, I, O or U?", "Put AEIOU in Exclude letters. SYRUP drops out because of U, while SYLPH stays. Leave Y available."],
+  ["What if my first S was yellow?", "That clue puts S somewhere else. Clear Starts with before searching, or enter the whole guess in the color helper to rule out that position."],
 ] as const;
 ---
 
@@ -24,67 +19,16 @@ const questions = [
   title="5 Letter Words Starting with S — Full List | WordNifty"
   description="Browse five-letter words starting with S, including SHARE, SMILE, and STONE. Refine the full word list by ending letters, known positions, and exclusions."
   heading="5 Letter Words Starting with S"
-  introduction="Start with the S you know, then fill in the other four positions. Explore words such as SHARE, SMILE, and STONE, or filter the list using your next clue."
+  introduction="SUGAR and SWIFT each use S once. SUSHI uses it twice, and SASSY uses it three times. Start with S and use the next clue to decide how many more you need."
   starts="S"
-  examples={[
-    "SCALE",
-    "SHARE",
-    "SMILE",
-    "SPACE",
-    "STONE",
-    "SUGAR",
-    "SWEET",
-    "SWIFT",
-  ]}
+  examples={["SUGAR", "SWIFT", "SUSHI", "SASSY", "SMASH", "STORM", "SHIRT", "STEPS"]}
   questions={questions}
 >
-  <h2>Build on the starting S</h2>
-  <p>
-    S is already filled in under Starts with. A longer opening such as SH or ST
-    must appear consecutively at the beginning. You can also combine it with a
-    five-position pattern.
-  </p>
-  <ul>
-    <li>
-      <strong>Starts with ST</strong> keeps S and T in the first two positions.
-      STAKE, STARE, and STONE fit. The example button fills in this opening;
-      add an ending or exclude letters to narrow it further.
-    </li>
-    <li>
-      <strong>S?A?E</strong> fixes S first, A third, and E last. SCALE, SHARE, SPACE,
-      and STAKE fit those positions.
-    </li>
-    <li>
-      <strong>Starts with SH</strong> narrows the opening to two letters. SHADE,
-      SHAKE, SHALL, SHARE, and SHEEP are examples.
-    </li>
-    <li>
-      <strong>S???E</strong> keeps S first and E last without fixing the three
-      letters between them. SHARE, SMILE, and STONE fit. Unlike S?A?E, it does
-      not require A in the middle.
-    </li>
-    <li>
-      <strong>Contains letters SS</strong> requires at least two copies of S. The
-      starting S is included in the count. Use Exclude letters for letters that cannot
-      appear anywhere.
-    </li>
-  </ul>
-  <p>
-    Know both first letters? Browse the complete
-    {" "}<a href="/5-letter-words-starting-with-st/">five-letter words starting with ST</a>{" "}
-    list, grouped by the third letter, with ST already filled in.
-  </p>
-  <p>
-    A known H second has its own
-    {" "}<a href="/5-letter-words-starting-with-sh/">SH-starting list</a>.
-    If E is last as well as S first, browse the complete
-    {" "}<a href="/5-letter-words-starting-with-s-and-ending-with-e/">S first, E last list</a>{" "}
-    to apply both positions from the start.
-  </p>
-  <p>
-    If you know an S is absent from one position but present elsewhere, record
-    that round in the <a href="/five-letter-word-helper/"
-      >Five-Letter Word Helper</a
-    >. It can preserve position and quantity clues across guesses.
-  </p>
+  <h2>Does the word need another S?</h2>
+  <p>With S first, enter <strong>SS</strong> in <strong>Contains letters</strong> to find {anotherS.length} words with at least two Ss. The initial S counts. For a pair side by side, put SS in <strong>Contains sequence</strong> instead. Just {together.length} words remain, including SWISS.</p>
+  <p>One crossing letter can do even more. An S in the middle gives <strong>{thirdS.length} matches for S?S??</strong>. Add I at the end and only SUSHI remains in our list. If the extra S is fourth, try S??S? for SMASH or SALSA.</p>
+  <GuidePatterns patterns={["S?S??", "S?S?I", "S??S?"]} />
+  <h2>What does the letter after S tell you?</h2>
+  <p>Compare SHIRT and SIGHT. Both contain H, but only SHIRT belongs on the <a href="/5-letter-words-starting-with-sh/">SH list</a>. Likewise, STORM starts with <a href="/5-letter-words-starting-with-st/">ST</a> while SWIFT saves T for the end. When the position is uncertain, keep just S in Starts with and put the other letter in Contains letters.</p>
+  <p>Have a final E? The <a href="/5-letter-words-starting-with-s-and-ending-with-e/">S first, E last list</a> lets you work on the three inner letters. For a green S and a gray S in the same guess, use the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a> to track how many copies the colors allow.</p>
 </FiveLetterCollection>

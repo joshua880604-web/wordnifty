@@ -1,12 +1,19 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const left = await fiveLetterWords("?EE??");
+const right = await fiveLetterWords("??EE?");
+const twoEs = await fiveLetterWords("??E??", { contains: "EE" });
+const finalR = await fiveLetterWords("??E?R");
+const ear = await fiveLetterWords("??EAR");
+const eer = await fiveLetterWords("??EER");
 const questions = [
-  ["What are some five-letter words with E in the middle?", "AHEAD, BREAD, CHEER, FRESH, SHELF and TREND have E in position three. The pattern ??E?? leaves two letters before E and two after it."],
-  ["Does containing E mean E is the middle letter?", "No. REACH has E second, and RAISE has E fifth. Neither fits ??E??. Put a known position in the pattern; Contains letters E alone allows E anywhere."],
-  ["Can I keep E third and R last?", "Yes. Choose E third, R last, or use ??E?R with R in Ends with. CHEER, CLEAR and SPEAR match; the first, second and fourth letters remain open."],
-  ["Which double-E pattern keeps E in the middle?", "Both ?EE?? and ??EE? do. ?EE?? fixes E second and third, as in BEECH, GEESE and TEETH. ??EE? fixes E third and fourth, as in CHEER, SHEEP and SWEET. Choose the example that matches the neighboring position you know."],
-  ["Does any word with EE have E third?", "No. EERIE has E first and second but R third. A clue for EE without positions can be entered in Contains sequence on Word Finder; to keep E in the exact middle, retain ??E?? or one of the two positional EE patterns."],
-  ["Are all these official Wordle answers?", "No. This is a general English word list with uncommon entries, regional spellings and inflections. Common first reorders results, and word details provide available meanings. Check the accepted dictionary for your particular game."],
+  ["Can three consecutive Es run through the middle?", "There are no ?EEE? entries in this list. Three Es can still appear in a word. GEESE has E in positions two, three and five."],
+  ["What five-letter words have a single E in the middle?", "BREAD, SHELF and TREND each use E once. DREAD also has only one E, although it repeats D. A ban on all repeats would hide DREAD."],
+  ["Do all words with EE have E in the middle?", "No. EERIE starts with EE, yet its middle letter is R. To search for EE anywhere, clear the pattern and use Contains sequence."],
+  ["What if my clue sounds like “air”?", "SWEAR and SPEAR both end in EAR. In many accents SWEAR rhymes with “air” and SPEAR rhymes with “ear.” A sound clue can distinguish them even when the letters match."],
 ] as const;
 ---
 
@@ -14,22 +21,20 @@ const questions = [
   title="5 Letter Words with E in the Middle — Third-Letter Finder | WordNifty"
   description="Find five-letter words with E third. Add a final R, compare EE in positions 2–3 or 3–4, and filter the complete word list using your other clues."
   heading="5 Letter Words with E in the Middle"
-  introduction="AHEAD, BREAD and FRESH have E in the third position. Keep the default pattern ??E??, then add an ending or another known position to narrow the letters around it."
+  introduction="BEECH and SHEEP both have E in the middle. The other E sits on the left in BEECH and on the right in SHEEP. BREAD needs just one E."
   pattern="??E??"
-  examples={["AHEAD", "BREAD", "CHEER", "FRESH", "SHELF", "TREND"]}
+  examples={["BEECH", "SHEEP", "BREAD", "GEESE", "SCENE", "CHEER", "SHEAR", "SHEER"]}
   questions={questions}
 >
-  <h2>Fix E in position three</h2>
-  <p>A five-letter word has two letters on either side of its middle. The default pattern <strong>??E??</strong> fixes that third letter as E. Each ? stands for one unknown position. REACH has E second and RAISE has E fifth; requiring E anywhere would allow both, while this pattern excludes them.</p>
-  <h2>Place the next known letter around the middle E</h2>
+  <h2>Which side of the middle E gets the second E?</h2>
+  <p>To allow a gap between Es, keep <strong>??E??</strong> in the finder and enter EE in Contains letters. That gives {twoEs.length} words with at least two Es. If the two must touch, choose the side that fits your clue.</p>
   <ul>
-    <li><strong>??E?R</strong> keeps E third and R last. The 35 matches include CHEER, CLEAR and SPEAR.</li>
-    <li><strong>??EAL</strong> fits IDEAL and STEAL. If the E can move, compare <a href="/5-letter-words-ending-in-al/">words ending in AL</a> such as EQUAL, where E comes first.</li>
-    <li><strong>?EE??</strong> places another E before the middle E. BEECH, GEESE and TEETH are among the 128 matches.</li>
-    <li><strong>??EE?</strong> places another E after the middle E. The 109 matches include CHEER, SHEEP and SWEET. A final N narrows this to <a href="/5-letter-words-ending-in-en/">nine EEN endings</a>, including GREEN and QUEEN.</li>
+    <li><strong>?EE??</strong> gives {left.length} matches. In TEETH the pair follows T and leaves TH at the end.</li>
+    <li><strong>??EE?</strong> gives {right.length} matches. In SHEEP the pair follows SH and leaves only P. A final N gives the <a href="/5-letter-words-ending-in-en/">EEN ending</a> in GREEN and QUEEN.</li>
   </ul>
-  <p>Choose an example above, then add your other clues. Both double-E patterns retain E third, but they fix different neighboring positions. EERIE starts with EE and has R third, so a clue for EE by itself does not place E in the middle.</p>
-  <h2>Keep the position while refining the word list</h2>
-  <p>The complete alphabetical list below contains every five-letter entry with E third in our <a href="/dictionary/">general English dictionary</a>. Common first reorders live matches, and ⓘ opens letter positions and available meanings. Add required letters, exclusions or an ending without moving E; Reset filters restores ??E?? and clears the added conditions.</p>
-  <p>If E is first, use the separate <a href="/5-letter-words-starting-with-e/">E-starting list</a>. For E anywhere or a consecutive sequence with unknown position, use the <a href="/word-finder/">Word Finder</a>. You can also compare <a href="/5-letter-words-with-a-in-the-middle/">A in the middle</a>, <a href="/5-letter-words-with-i-in-the-middle/">I in the middle</a> or <a href="/5-letter-words-with-o-in-the-middle/">O in the middle</a>.</p>
+  <p>SCENE belongs to neither group. Its Es sit in squares three and five with N between them. Try <strong>??E?E</strong> for that spacing.</p>
+  <h2>SHEAR or SHEER? Check the fourth letter</h2>
+  <p>Of the {finalR.length} entries with E third and R last, {ear.length} end in EAR and {eer.length} end in EER. To cut wool from a sheep is to <strong>SHEAR</strong> it. A nearly vertical cliff is <strong>SHEER</strong>. If neither A nor E fits the fourth square, consider THEIR, with I fourth.</p>
+  <GuidePatterns patterns={["??E?R", "??EAR", "??EER"]} />
+  <p>With AL at the end, IDEAL and STEAL fit <a href="/5-letter-words-ending-in-al/">the EAL group</a>. For a different center, compare <a href="/5-letter-words-with-a-in-the-middle/">A</a>, <a href="/5-letter-words-with-i-in-the-middle/">I</a> or <a href="/5-letter-words-with-o-in-the-middle/">O</a>. For an initial E, browse <a href="/5-letter-words-starting-with-e/">words starting with E</a>.</p>
 </FiveLetterCollection>

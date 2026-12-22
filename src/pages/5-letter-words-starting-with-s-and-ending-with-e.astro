@@ -1,12 +1,18 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const both = await fiveLetterWords("S???E");
+const middleA = await fiveLetterWords("S?A?E");
+const unique = await fiveLetterWords("S?A?E", { unique: true });
+const ate = await fiveLetterWords("S?ATE");
+const ue = await fiveLetterWords("S??UE");
 const questions = [
-  ["What are some five-letter words starting with S and ending with E?", "SCALE, SHARE, SMILE, SPACE, STONE, and SUITE have S first and E last. The pattern S???E leaves the three middle positions open."],
-  ["Is this the same as containing S and E?", "No. Contains letters SE allows S and E anywhere. This collection fixes S in position one and E in position five. THESE contains both letters and ends in E, but it does not begin with S."],
-  ["How do I add a known middle letter?", "Use S?A?E for A third, with examples such as SCALE, SHARE, and SPACE. If E is known in the third position as well as the last, use S?E?E. E third alone does not imply E last; use Word Finder if the ending is still unknown."],
-  ["Which five-letter words start with S and end in NE?", "Use S??NE or keep S in Starts with and put NE in Ends with. SCENE, SHINE, and STONE fit. N must be fourth and E fifth; NE is not the same ending as EN."],
-  ["Which five-letter words start with S and end in UE?", "SALUE, SEGUE, and SPRUE are the three matches in our dictionary. Use S??UE to keep U fourth and E fifth. These include uncommon entries, and a dictionary match does not guarantee acceptance by your game."],
-  ["What does Reset filters restore?", "It restores five-letter length, S in Starts with, E in Ends with, and no extra clues. The full alphabetical list always represents that starting set, while the live results follow your current filters."],
+  ["Which five-letter words start with S and end in NE?", "Try SCENE, SHINE, SPINE or STONE. For S??NE, a middle I keeps SHINE and SPINE in play. A light source might shine, while a book has a spine."],
+  ["What starts with S and ends in UE?", `Our list gives ${ue.map(word => word.toUpperCase()).join(", ")}. A smooth transition is a SEGUE. It has two Es, so allow repeats to see it.`],
+  ["Can a five-letter word start with S and have E both third and last?", "Yes. Try S?E?E. A crime has a SCENE, a city can be under SIEGE and a jacket can be made of SUEDE."],
+  ["I know A is present. Do I have to put it third?", "No. Put A in Contains letters and keep S and E at the ends. SAUCE puts A second. An A fixed in the middle would hide it."],
 ] as const;
 ---
 
@@ -14,39 +20,22 @@ const questions = [
   title="5 Letter Words Starting with S & Ending in E | WordNifty"
   description="Find five-letter words starting with S and ending with E, including SHARE, SMILE, and STONE. Keep both ends fixed and refine the three middle positions."
   heading="5 Letter Words Starting with S and Ending with E"
-  introduction="Fix S in the first position and E in the last, then work on the three letters between them. Browse words such as SHARE, SMILE, and STONE, or add the other clues you know."
+  introduction={`SCALE, SHADE and SLATE all fit S?A?E. Knowing that middle A cuts the ${both.length} words starting with S and ending in E to ${middleA.length}. Turn on No repeated letters and ${unique.length} remain.`}
   starts="S"
   ends="E"
-  examples={["SCALE", "SHARE", "SMILE", "SPACE", "STONE", "SUITE"]}
+  examples={["SCALE", "SHADE", "SLATE", "SKATE", "SPATE", "STATE", "SPINE", "SUEDE"]}
   questions={questions}
 >
-  <h2>Apply the beginning and ending together</h2>
-  <p>
-    Both fields are already filled in: Starts with S and Ends with E. The
-    equivalent pattern is <strong>S???E</strong>. You can leave the pattern
-    blank while using those two fields, or fill in known middle positions.
-    Every active condition applies together.
-  </p>
+  <h2>One gap left in S?ATE</h2>
+  <p>Start with S?A?E and put T in the fourth square. Now the choices are <strong>{ate.map(word => word.toUpperCase()).join(", ")}</strong>. A definition can tell you which letter belongs in the gap.</p>
   <ul>
-    <li><strong>SH??E</strong> adds H second. SHADE, SHARE, and SHINE fit. It is a smaller set than all words beginning with SH because the final E is required too.</li>
-    <li><strong>ST??E</strong> adds T second. STAGE, STONE, and STORE fit. The two middle question marks remain editable.</li>
-    <li><strong>S??NE</strong> fixes consecutive NE at the end. SCENE, SHINE, and STONE fit. Changing the ending to EN asks for different final positions.</li>
-    <li><strong>S??UE</strong> fixes consecutive UE at the end. SALUE, SEGUE, and SPRUE are the three matches in our general dictionary; some are uncommon.</li>
+    <li><strong>K</strong> gives you something to wear on the ice.</li>
+    <li><strong>L</strong> makes a rock often used for roof tiles.</li>
+    <li><strong>P</strong> fits “a sudden rush,” as in a spate of requests.</li>
+    <li><strong>T</strong> gives a word for a condition, as in a state of shock. Only STATE repeats a letter here, so No repeated letters removes it.</li>
   </ul>
-  <h2>Keep a middle E separate from a final E</h2>
-  <p>
-    An E in the third position is a different clue from E in the fifth.
-    {" "}<strong>S?E?E</strong> requires both copies, as in SCENE. If you only know
-    that E is third, use <strong>S?E??</strong> in the
-    {" "}<a href="/word-finder/">Word Finder</a> without fixing the ending.
-  </p>
-  <p>
-    To explore a broader set, browse
-    {" "}<a href="/5-letter-words-starting-with-s/">all five-letter words starting with S</a>{" "}
-    or <a href="/5-letter-words-ending-in-e/">all five-letter words ending in E</a>.
-    For a known beginning without a final-E clue, use the
-    {" "}<a href="/5-letter-words-starting-with-sh/">SH</a> or
-    {" "}<a href="/5-letter-words-starting-with-st/">ST</a> collection.
-    Reset filters here restores both S first and E last.
-  </p>
+  <GuidePatterns patterns={["S?A?E", "S?ATE", "SHA?E"]} />
+  <h2>When the second letter is clearer than the fourth</h2>
+  <p>For <strong>SHA?E</strong>, try SHAKE for “tremble,” SHAPE for “outline” or SHARE for “a portion.” If the A is uncertain, choose <strong>SH first, E last</strong> to include SHINE too. The <strong>ST first, E last</strong> example brings back STORE and STONE.</p>
+  <p>If the final E is uncertain, switch to <a href="/5-letter-words-starting-with-sh/">SH</a>, <a href="/5-letter-words-starting-with-st/">ST</a> or <a href="/5-letter-words-starting-with-s/">all S words</a>. If only the last letter is certain, start from <a href="/5-letter-words-ending-in-e/">words ending in E</a>.</p>
 </FiveLetterCollection>

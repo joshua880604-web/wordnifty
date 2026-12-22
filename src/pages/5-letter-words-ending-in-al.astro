@@ -1,12 +1,17 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const tal = await fiveLetterWords("??TAL");
+const nal = await fiveLetterWords("??NAL");
+const etal = await fiveLetterWords("?ETAL");
+const withT = await fiveLetterWords("???AL", { contains: "T" });
 const questions = [
-  ["What are some five-letter words ending in AL?", "CORAL, IDEAL, MORAL, ROYAL, TRIAL and VIRAL have A fourth and L fifth. The full list contains every matching entry in our general English dictionary."],
-  ["Do A L and AL describe the same ending?", "Yes, when the clue specifies the final two letters. Enter AL in Ends with, or use the pattern ???AL. A clue that only requires A and L somewhere in the word does not fix their order or positions."],
-  ["Do EAL, RAL and IAL endings belong in this list?", "Yes. All three retain the final AL and additionally fix the third letter as E, R or I. IDEAL ends in EAL, CORAL ends in RAL, and TRIAL ends in IAL."],
-  ["Do words starting with AL also belong here?", "Only if their final two letters are also AL. ALERT starts with AL but ends in RT, so it does not match this ending. A first-letter clue and a final-letter clue describe different positions."],
-  ["Do ALER, ALLY or ALE endings count as AL?", "No. BALER ends in ER, RALLY ends in LY, and STALE ends in LE. Each contains A and L, but none has consecutive AL in the final two positions."],
-  ["Does an AL ending tell me the part of speech or game acceptance?", "The ending fixes spelling. Individual words can have different meanings and parts of speech; open ⓘ for available source definitions. This general English list includes uncommon and regional entries, so check the dictionary used by your game."],
+  ["What five-letter words end in ETAL?", `Our list has ${etal.map(word => word.toUpperCase()).join(", ")}. The first letter separates a flower part (PETAL) from a material such as iron (METAL).`],
+  ["Can a word start and end with AL?", "Yes. ALGAL, meaning related to algae, fits AL?AL. Both A and L occur twice, so leave No repeated letters off."],
+  ["What if I know there are two As in the word?", "Keep AL in Ends with and put AA in Contains letters. CANAL puts the extra A second, while AXIAL puts it first. Use ?A?AL only if you know the second position."],
+  ["Does a five-letter word ending in AL have to be an adjective?", "No. A clue such as “waterway” can point to the noun CANAL. For “last,” try FINAL. Let the clue tell you which meaning fits."],
 ] as const;
 ---
 
@@ -14,20 +19,20 @@ const questions = [
   title="5 Letter Words Ending in AL — Word List & Finder | WordNifty"
   description="Find five-letter words ending in AL. Explore EAL, RAL and IAL endings, add your known letters, and narrow the full list of matching words."
   heading="5 Letter Words Ending in AL"
-  introduction="Keep A fourth and L fifth, then work on the three letters before them. Start with CORAL, IDEAL or TRIAL and use a longer ending, a starting letter or other known positions to narrow the list."
+  introduction="METAL and PETAL end in TAL. FINAL and CANAL end in NAL. If you know the letter just before AL, you can go straight to that group."
   ends="AL"
-  examples={["CORAL", "IDEAL", "MORAL", "ROYAL", "TRIAL", "VIRAL"]}
+  examples={["METAL", "PETAL", "FINAL", "CANAL", "IDEAL", "CORAL", "TRIAL", "VITAL"]}
   questions={questions}
 >
-  <h2>Keep the final A and L together</h2>
-  <p>AL is already entered in Ends with. Its five-position pattern is <strong>???AL</strong>: three unknown letters followed by A and L. A clue written as “A L at the end” describes the same consecutive final pair.</p>
+  <h2>Where does the T go in a word ending in AL?</h2>
+  <p>With AL at the end, a T anywhere gives {withT.length} words in our list. Putting T in the middle cuts that to <strong>{tal.length} words ending in TAL</strong>. TRIAL drops out because its T comes first. STEAL drops out because its T comes second.</p>
+  <p>If the middle letter is N instead, <strong>??NAL</strong> gives {nal.length} choices. Try the same opening with different clues. With PE at the start, a bike part gives PEDAL, a clue about punishment gives PENAL and a flower part gives PETAL.</p>
+  <GuidePatterns patterns={["??TAL", "??NAL", "PE?AL"]} />
+  <h2>Read the last three letters of the clue</h2>
   <ul>
-    <li><strong>??EAL</strong> fixes E third. The 11 matching entries include AREAL, IDEAL and STEAL.</li>
-    <li><strong>??RAL</strong> fixes R third. CORAL, MORAL and RURAL are among the 22 matches.</li>
-    <li><strong>??IAL</strong> fixes I third. The eight matches include AXIAL, GLIAL and TRIAL.</li>
+    <li><strong>EAL</strong> can sound different in STEAL and IDEAL. If the clue gives you a spelling, use the <a href="/5-letter-words-with-e-in-the-middle/">middle E</a> even when the words do not rhyme.</li>
+    <li><strong>RAL</strong> leaves just the opening pair. CORAL can be a reef builder, MORAL a lesson in a story and MURAL a painting on a wall.</li>
+    <li><strong>IAL</strong> brings AXIAL and TRIAL into play. If the puzzle forbids repeats, AXIAL loses out because its first and fourth letters are both A.</li>
   </ul>
-  <p>Choose one of the three ending examples to load it in the finder. The full alphabetical list below is grouped by the last three letters, so you can also browse those endings directly. Reset filters restores the final AL and five-letter length.</p>
-  <h2>Separate final AL from similar letter clues</h2>
-  <p>ALERT starts with AL, while CORAL ends with AL. APPLE contains both A and L but ends in LE. When only the letters are known, use <a href="/word-finder/">Word Finder</a> and add their actual positions as your puzzle reveals them.</p>
-  <p>An extra letter after AL changes the ending: BALER belongs with <a href="/5-letter-words-ending-in-er/">ER-ending words</a>, and STALE belongs with <a href="/5-letter-words-ending-in-le/">LE-ending words</a>. Keep AL in Ends with here to retain the last two positions, or return to <a href="/5-letter-words/">all five-letter words</a> to explore another clue.</p>
+  <p>Check the last square before committing to AL. BALER ends in <a href="/5-letter-words-ending-in-er/">ER</a> and STALE ends in <a href="/5-letter-words-ending-in-le/">LE</a>. For A and L in any order, enter both in Contains letters in the <a href="/word-finder/">Word Finder</a>.</p>
 </FiveLetterCollection>

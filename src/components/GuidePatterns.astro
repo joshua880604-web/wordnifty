@@ -1,0 +1,26 @@
+---
+interface Props {
+  patterns: string[];
+}
+const { patterns } = Astro.props;
+---
+
+<div class="guide-patterns" role="group" aria-label="Filter the full list by pattern" hidden>
+  {patterns.map(pattern => (
+    <button type="button" class="button secondary" data-list-pattern={pattern} aria-controls="word-list">
+      Show {pattern}
+    </button>
+  ))}
+  <small>Only the list below changes. Your finder clues stay in place.</small>
+</div>
+
+<style>
+  .guide-patterns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0 28px;
+  }
+  .guide-patterns button { padding: 9px 12px; }
+  .guide-patterns small { flex-basis: 100%; color: var(--muted); }
+</style>

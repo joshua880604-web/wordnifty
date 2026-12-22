@@ -122,6 +122,18 @@ export function enableCollectionBrowser(list: HTMLElement, browse: Browse) {
     trackListFilter(filter());
     input.focus();
   };
+  for (const group of document.querySelectorAll<HTMLElement>("#clue-guide .guide-patterns")) {
+    for (const button of group.querySelectorAll<HTMLButtonElement>("[data-list-pattern]")) {
+      button.onclick = () => {
+        input.value = button.dataset.listPattern!;
+        trackListFilter(filter());
+        // Keep the keyboard closed on phones while moving to the filtered list.
+        clear.focus({ preventScroll: true });
+        controls.scrollIntoView({ block: "start" });
+      };
+    }
+    group.hidden = false;
+  }
   controls.hidden = false;
   filter();
 }
