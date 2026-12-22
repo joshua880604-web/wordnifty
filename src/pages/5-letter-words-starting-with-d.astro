@@ -1,11 +1,24 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const dre = await fiveLetterWords("DRE??");
+const drea = await fiveLetterWords("DREA?");
+const de = await fiveLetterWords("DE???");
+const doWords = await fiveLetterWords("DO???");
+const dra = await fiveLetterWords("DRA??");
+const eLast = await fiveLetterWords("D???E");
+const hasE = await fiveLetterWords("D????", { contains: "E" });
+const yLast = await fiveLetterWords("D???Y");
+const tLast = await fiveLetterWords("D???T");
+const doubleD = await fiveLetterWords("D????", { contains: "DD" });
+const adjacent = await fiveLetterWords("D????", { sequence: "DD" });
 const questions = [
-  ["Which five-letter words start with D?", "DANCE, DEATH, DELTA, DONOR, DOUBT and DRIVE all fit D????. Browse the list by the first two letters."],
-  ["What starts with D and ends in E?", "DANCE, DODGE and DRIVE are among 62 matches for D???E. Enter E in Ends with to fix it in the last square."],
-  ["What are five-letter words beginning with DRA?", "DRAFT, DRAIN and DRAMA fit DRA??. There are 21 words in that group in this dictionary."],
-  ["Can D appear twice?", "Yes. DODGE has D first and third. Enter DD in Contains letters with D first to require another D anywhere."],
-  ["Which D words end in T?", "DEBIT, DONUT and DRIFT fit D???T. If the next-to-last letter is I, use D??IT to keep DEBIT."],
+  ["Which five-letter words start with D and end in Y?", `There are ${yLast.length} matches for D???Y. If T comes fourth, try D??TY. A room in need of a wipe might be DUSTY, a short song is a DITTY and muddy boots are DIRTY.`],
+  ["What if the last letter is T?", `D???T gives ${tLast.length} words. With I just before T, compare DEBIT for a bank entry with DIGIT for a numeral. The first has one I and the second has two.`],
+  ["How do I tell DRIVE from DROVE?", "Both fit DR?VE. In “I drive to work each day,” use I in the middle. In “I drove yesterday,” use O. A clue about a herd can also point to DROVE."],
+  ["Does a second D have to touch the first one?", `No. With D first, DD in Contains letters gives ${doubleD.length} words, including DODGE. Clear that field and put DD in Contains sequence for ${adjacent.length} matches. DADDY has a pair in the middle as well as its opening D.`],
 ] as const;
 ---
 
@@ -13,18 +26,20 @@ const questions = [
   title="5 Letter Words Starting with D — Word List & Finder | WordNifty"
   description="Find five-letter words starting with D. Browse DE and DO words, fix E at the end or narrow the list by known middle letters and repeats."
   heading="5 Letter Words Starting with D"
-  introduction="DANCE, DODGE and DRIVE share a first D and a final E. Choose D first, E last to see that group, or start with DE or DO if you know the second letter."
+  introduction="What comes after DREA? You might DREAD an exam or DREAM about it at night. A poet might call a bleak landscape DREAR. Only DREAM uses five different letters."
   starts="D"
-  examples={["DANCE", "DEATH", "DELTA", "DODGE", "DONOR", "DRIVE"]}
+  examples={["DREAM", "DREAD", "DRESS", "DRIVE", "DROVE", "DODGE", "DUSTY", "DRAIN"]}
   questions={questions}
 >
-  <h2>Move E from the second square to the last</h2>
-  <p>Try <strong>DE???</strong> for DEATH, DELTA and DEPTH. Those are three of 133 matches. If the E belongs at the end, choose <strong>D first, E last</strong> to get 62 matches. DRIVE now fits. DEPTH drops out because it ends in H.</p>
-  <p>When E could be anywhere, keep D in Starts with and put E in Contains letters. This brings both DRIVE and DEPTH into play. To compare other first letters, see <a href="/5-letter-words-ending-in-e/">all E endings</a>.</p>
-  <h2>Use another clue to separate similar starts</h2>
+  <h2>Solve the last square of DREA?</h2>
+  <p>In the finder, <strong>DRE??</strong> gives {dre.length} words. A in the fourth square narrows the group to {drea.length}. If a crossing clue leaves the last letter open, check the repeats.</p>
   <ul>
-    <li><strong>DO???</strong> gives 145 matches. DODGE repeats D, DONOR repeats O and DOUBT uses each letter once. No repeated letters keeps DOUBT.</li>
-    <li><strong>DRA??</strong> gives 21 matches. A final T picks DRAFT over DRAIN and DRAMA.</li>
-    <li><strong>D???T</strong> gives 43 matches, including DEBIT, DONUT and DRIFT. Compare <a href="/5-letter-words-ending-in-it/">IT endings</a> if I is confirmed fourth.</li>
+    <li><strong>DREAD</strong> ends where it began, with D.</li>
+    <li><strong>DREAR</strong> repeats the R in the second square.</li>
+    <li><strong>DREAM</strong> adds a new letter. Enter DREA? and turn on No repeated letters to see it alone.</li>
   </ul>
+  <GuidePatterns patterns={["DRE??", "DREA?", "DR?VE"]} />
+  <h2>Where does the E belong?</h2>
+  <p>Start again with D first. An E in Contains letters gives {hasE.length} options. If E is second, <strong>DE???</strong> gives {de.length}, including DEPTH. If E is last, <strong>D???E</strong> gives {eLast.length}, including DRIVE. Both searches keep DELVE.</p>
+  <p>For other openings, DO has {doWords.length} entries, including DOUBT. DRA has {dra.length}, including DRAFT and DRAIN. If D can move, explore <a href="/5-letter-words-ending-in-e/">words ending in E</a> or <a href="/5-letter-words-ending-in-it/">the IT group</a> for a clue like DEBIT.</p>
 </FiveLetterCollection>

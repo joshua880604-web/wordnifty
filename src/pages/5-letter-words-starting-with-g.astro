@@ -1,11 +1,21 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const aThird = await fiveLetterWords("G?A??");
+const eLast = await fiveLetterWords("G???E");
+const both = await fiveLetterWords("G?A?E");
+const graE = await fiveLetterWords("GRA?E");
+const gra = await fiveLetterWords("GRA??");
+const gi = await fiveLetterWords("GI???");
+const ge = await fiveLetterWords("GE???");
+const oLast = await fiveLetterWords("G???O");
 const questions = [
-  ["What are five-letter words starting with G?", "GIANT, GLASS, GLIDE, GLOVE, GRADE and GRAPE are six examples. All fit G????."],
-  ["Which G words end in E?", "GRAPE, GLIDE and GLOVE fit G???E. You can also put R second to find GRADE and GRACE."],
-  ["What starts with GI and has five letters?", "GIANT, GIDDY and GIFTS all begin with GI. Use GI??? for the complete group of 53 entries."],
-  ["Which G words have A as the third letter?", "GIANT, GLASS and GRAPE all fit G?A??. Add a final E to keep GRAPE and drop the other two."],
-  ["Can I look for GE rather than a final E?", "Yes. Enter GE in Starts with and clear any pattern or ending. GECKO, GEESE and GENIE begin with GE."],
+  ["How many five-letter words start with G and end in E?", `G???E gives ${eLast.length} matches. With L second, a clearing in the woods suggests GLADE and a smooth movement suggests GLIDE. Try GL?DE to compare them.`],
+  ["Which words start with GI?", `The ${gi.length} GI words include GIANT, GIDDY and GIFTS. If I comes after two consonants, as in GLIDE, put I third with G?I?? instead.`],
+  ["What starts with G and ends in O?", `There are ${oLast.length} words in G???O. A lizard suggests GECKO. A thick stew from Louisiana suggests GUMBO. Check E or U in the second square.`],
+  ["Can a five-letter word start with G and have three Es?", `Yes. GEESE has E in squares two, three and five. Among the ${ge.length} words beginning with GE, compare GECKO with one E, GENIE with two and GEESE with three.`],
 ] as const;
 ---
 
@@ -13,18 +23,20 @@ const questions = [
   title="5 Letter Words Starting with G — Word List & Finder | WordNifty"
   description="Browse five-letter words starting with G. Find G words ending in E, starting with GI or containing A in the middle, and combine your clues."
   heading="5 Letter Words Starting with G"
-  introduction="Start with GIANT, GLASS and GRAPE. All three have A in the middle, but only GRAPE ends in E. Try each clue below, then combine them in the finder."
+  introduction={`GRACE, GRADE, GRAPE and GRAVE differ only in the fourth square. If you have GRA?E, all ${graE.length} matches in this list use five different letters. The definition can do more work than a no-repeats clue here.`}
   starts="G"
-  examples={["GIANT", "GLASS", "GLIDE", "GLOVE", "GRADE", "GRAPE"]}
+  examples={["GRACE", "GRADE", "GRAPE", "GRATE", "GRAVE", "GRAZE", "GLASS", "GRASS"]}
   questions={questions}
 >
-  <h2>Combine a middle A with a final E</h2>
-  <p>Choose <strong>G first, A third</strong> for 76 matches, including GIANT and GLASS. Now enter E in Ends with. The combined clues match <strong>G?A?E</strong>, which fits GRACE, GRADE and GRAPE. The fourth letter distinguishes those three.</p>
-  <p>If A was only a guess, choose <strong>G first, E last</strong> to see all 87 matches, including GLIDE and GLOVE. To keep the A but drop the G, open <a href="/5-letter-words-with-a-in-the-middle/">A in the middle</a>.</p>
-  <h2>Browse by the second or third letter</h2>
+  <h2>A fruit, a score or a kitchen task?</h2>
+  <p>With G first, A in the middle gives {aThird.length} possibilities. Add a final E for {both.length}. An R in the second square leaves <strong>GRA?E</strong>. Choose the missing letter from the clue.</p>
   <ul>
-    <li><strong>GI???</strong> gives 53 matches. GIANT puts I second. GLIDE puts it third and belongs in the <a href="/5-letter-words-with-i-in-the-middle/">middle I list</a>.</li>
-    <li><strong>GE???</strong> gives 59 matches. GECKO has one E, GENIE has two and GEESE has three.</li>
-    <li><strong>GRA??</strong> gives 29 matches. Use this when R is also confirmed but the ending might be IN, as in GRAIN.</li>
+    <li>For a fruit growing in bunches, use P for <strong>GRAPE</strong>. For “shred cheese,” use T for <strong>GRATE</strong>.</li>
+    <li>A school mark gives <strong>GRADE</strong>. Elegance of movement gives <strong>GRACE</strong>.</li>
+    <li>A serious concern can be <strong>GRAVE</strong>. Cattle feeding in a field <strong>GRAZE</strong>.</li>
   </ul>
+  <GuidePatterns patterns={["GRA?E", "G?ASS", "GL?DE"]} />
+  <h2>When the repeated letter is part of the clue</h2>
+  <p>For <strong>G?ASS</strong>, leave No repeated letters off. A window needs GLASS. A lawn needs GRASS. Both require the final pair of Ss, so check the L or R that crosses the second square.</p>
+  <p>If the last letter is open, try all {gra.length} words beginning with GRA. GRAIN and GRANT both fit. To change the opening, compare <a href="/5-letter-words-with-a-in-the-middle/">middle A</a> with <a href="/5-letter-words-with-i-in-the-middle/">middle I</a>.</p>
 </FiveLetterCollection>

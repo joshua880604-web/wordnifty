@@ -1,11 +1,22 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
 
+const rea = await fiveLetterWords("REA??");
+const reac = await fiveLetterWords("REAC?");
+const t = await fiveLetterWords("RE??T");
+const it = await fiveLetterWords("RE?IT");
+const rec = await fiveLetterWords("REC??");
+const rem = await fiveLetterWords("REM??");
+const res = await fiveLetterWords("RES??");
+const repeat = await fiveLetterWords("RE???", { contains: "RR" });
+const rer = await fiveLetterWords("RER??");
 const questions = [
-  ["What five-letter words start with RE?", "REACH, READY, RECAP, REMIX, RESET and RESIN all fit RE???. Each question mark stands for one unknown letter."],
-  ["What five-letter words start with REC?", "RECAP, RECON, RECUR and RECUT are four of the 13 matches. Choose Starts with REC and add an ending to narrow them down."],
-  ["Which words start with RE and end in IT?", "The six entries matching RE?IT are REBIT, RECIT, REFIT, RELIT, REMIT and RESIT. Only the middle letter changes."],
-  ["Can the word contain another R after RE?", "Yes. REARM has its second R fourth, and RECUR has it last. Type RR in Contains letters to include both possibilities."],
+  ["What five-letter words start with REC?", `Of the ${rec.length} matches, RECAP means to summarize, RECUR means to happen again and RECUT means to cut again. For a final R, try REC?R.`],
+  ["Which RE words contain another R?", `With RE first, type RR in Contains letters for ${repeat.length} matches. REARM has another R fourth, RECUR has one last and RERUN puts it third. RER?? narrows the search to ${rer.length}.`],
+  ["How can I separate REM and RES words?", `REM?? gives ${rem.length} words and RES?? gives ${res.length}. For a music clue, a new version of a song can be a REMIX. Sticky material from a tree can be RESIN.`],
+  ["Does every word starting with RE mean “again”?", "No. RERUN can mean to run again, but READY describes being prepared. When a clue gives only the letters R and E, check whether their order and positions are fixed."],
 ] as const;
 ---
 
@@ -13,15 +24,19 @@ const questions = [
   title="5 Letter Words Starting with RE — Word List & Finder | WordNifty"
   description="Explore five-letter words starting with RE, including READY, REMIX and RESET. Choose REA, REC, REM or RES and combine that opening with a known ending."
   heading="5 Letter Words Starting with RE"
-  introduction="Start with R and E, then choose the middle letter if you know it. Try REA for REACH and READY, or work back from the last letter with a pattern like RE??T."
+  introduction="REACH and REACT share four letters. You REACH for a phone and REACT to the news. For REAC?, a clue about distance points to H and a clue about responding points to T."
   starts="RE"
-  examples={["REACH", "READY", "RECAP", "REMIX", "RESET", "RESIN"]}
+  examples={["REACH", "REACT", "READY", "RECUR", "REMIT", "REFIT", "RELIT", "RESIT"]}
   questions={questions}
 >
-  <h2>Use the third letter to split the list</h2>
-  <p>The full list groups words by their first three letters. Choosing <strong>REA</strong> gives 20 matches, <strong>REC</strong> gives 13, <strong>REM</strong> gives 7 and <strong>RES</strong> gives 15. Look at the last two letters to separate close matches such as REACH and REACT.</p>
-  <h2>Work backward from a final T</h2>
-  <p>Enter <strong>RE??T</strong> in Your pattern to see 19 matches. If you know the fourth letter is I, <strong>RE?IT</strong> leaves six. A C in that same position gives <strong>RE?CT</strong>, which leaves only REACT.</p>
-  <p>For the clue “send payment,” REMIT fits RE?IT. For “equip again,” try REFIT. Use the ⓘ button beside a result to check available meanings.</p>
-  <p>If E could move, start with <a href="/5-letter-words-starting-with-r/">all words beginning with R</a> and put E in Contains letters. If the opening is uncertain but IT is fixed, browse <a href="/5-letter-words-ending-in-it/">words ending in IT</a>.</p>
+  <h2>How much does one more square tell you?</h2>
+  <p>Choosing <strong>Starts with REA</strong> leaves {rea.length} matches. A D next keeps READY. A C instead leaves just {reac.length} words, REACH and REACT. If T is already last, you can skip the A and enter <strong>RE?CT</strong>. Only REACT fits.</p>
+  <GuidePatterns patterns={["REA??", "REAC?", "RE?IT"]} />
+  <h2>Match an action to the middle consonant</h2>
+  <p>With RE first and T last there are {t.length} options. Fix I fourth and the {it.length} matches for <strong>RE?IT</strong> are REBIT, RECIT, REFIT, RELIT, REMIT and RESIT. Use the verb in the clue to narrow the choice.</p>
+  <ul>
+    <li>A shipyard might <strong>REFIT</strong> a ship. A customer might <strong>REMIT</strong> payment.</li>
+    <li>Someone who lit a candle again <strong>RELIT</strong> it. In British English, to take an exam again is to <strong>RESIT</strong> it.</li>
+  </ul>
+  <p>For a movable E, start with <a href="/5-letter-words-starting-with-r/">all R words</a>. For a fixed IT but an uncertain opening, see <a href="/5-letter-words-ending-in-it/">words ending in IT</a>.</p>
 </FiveLetterCollection>
