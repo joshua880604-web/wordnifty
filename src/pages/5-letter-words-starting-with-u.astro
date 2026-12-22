@@ -1,12 +1,19 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const un = await fiveLetterWords("UN???");
+const up = await fiveLetterWords("UP???");
+const ur = await fiveLetterWords("UR???");
+const une = await fiveLetterWords("UN??E");
+const distinct = await fiveLetterWords("UN??E", { unique: true });
+const ue = await fiveLetterWords("U???E");
 const questions = [
-  ["What are some five-letter words starting with U?", "ULTRA, UMBRA, UNCLE, UNDER, UNION and URBAN have U first and five letters in total. Add a longer beginning, an ending or a known position to narrow the full list."],
-  ["How do UN, UP and UR searches work?", "Each opening fixes the second letter as well as the first U. UNCLE starts with UN, UPPER with UP and URBAN with UR. Choose the corresponding example above, then keep refining the remaining three positions."],
-  ["Does every U-starting word begin with UN?", "No. ULTRA begins with UL, UMBRA with UM and URBAN with UR. The first U alone does not determine the second letter or the meaning of the word."],
-  ["Does containing U mean the word starts with U?", "No. QUICK has U second and ABOUT has U fourth. Use Contains letters when U can appear anywhere, or a five-position pattern when its actual position is known."],
-  ["Can I keep U first and E last?", "Yes. Keep U in Starts with and add E in Ends with, or use U???E. UNCLE, UNTIE and URINE fit. All selected conditions must match together."],
-  ["Are all these words accepted by my game?", "Game dictionaries differ. Our general English word list includes uncommon words, regional spellings and inflections. Common first and available source meanings help compare results without certifying game acceptance."],
+  ["How many five-letter words start with U and end in E?", `There are ${ue.length} here. With N second, UNCLE and UNTIE fit. With R second, try URINE. In UNDUE, another U comes just before E.`],
+  ["Can a U word have two Us without a Q?", "Yes. The second U is third in USUAL and fourth in UNDUE. Try U?U?? for the first pattern and U??U? for the second. To allow either, put UU in Contains letters and Q in Exclude letters."],
+  ["Does UN always mean the opposite of something?", "No. In UNWED, un- means “not.” In UNTIE it reverses an action. In UNCLE the letters simply belong to the word. A spelling search returns all three."],
+  ["What starts with U and ends in BAN?", "URBAN describes a city or city life. UNBAN means to lift a ban. The second letter in U?BAN is R for the city clue and N for the action."],
 ] as const;
 ---
 
@@ -14,20 +21,16 @@ const questions = [
   title="5 Letter Words Starting with U — Word List & Finder | WordNifty"
   description="Find five-letter words starting with U. Explore UN, UP and UR prefixes, add known letters or an ending, and browse the complete word list."
   heading="5 Letter Words Starting with U"
-  introduction="Keep U first and work on the four letters after it. UNCLE, UPPER and URBAN have different second letters; choose the opening you know and add your other clues."
+  introduction="UNITE and UNTIE use exactly the same letters. To bring people together, put I third. To loosen a knot, put T third. Both fit UN??E."
   starts="U"
-  examples={["ULTRA", "UMBRA", "UNCLE", "UNDER", "UNION", "URBAN"]}
+  examples={["UNITE", "UNTIE", "UNCLE", "UNDER", "UDDER", "UNSET", "UPSET", "URBAN"]}
   questions={questions}
 >
-  <h2>Fix a second letter after U</h2>
-  <p>U is already entered in Starts with, and the finder keeps the length at five. The pattern <strong>U????</strong> describes the same condition. A longer prefix fixes the following letters in their exact order.</p>
-  <ul>
-    <li><strong>UN???</strong> fixes N second. UNCLE, UNDER and UNION are among the 77 matches.</li>
-    <li><strong>UP???</strong> fixes P second. The 19 matches include UPEND, UPPER and UPSET.</li>
-    <li><strong>UR???</strong> fixes R second. URBAN, URGED and URINE are among the 31 matches.</li>
-  </ul>
-  <p>Choose a prefix example above and add another clue. UPPER is allowed to repeat P; if your puzzle excludes every repeated letter, select No repeated letters. The complete list is grouped by its first two letters, so you can also browse UL, UM and other beginnings directly.</p>
-  <h2>Distinguish starting U from a U elsewhere</h2>
-  <p>QUICK has U second, and ABOUT has U fourth. Neither starts with U. Use <strong>?U???</strong> or <strong>???U?</strong> in the <a href="/word-finder/">Word Finder</a> for those positions. A Contains letters U clue allows U anywhere and does not require Q.</p>
-  <p>To retain U first with E last, enter E in Ends with or use <strong>U???E</strong>; UNCLE, UNTIE and URINE fit. The <a href="/5-letter-words-ending-in-e/">E-ending list</a> explores other beginnings. Reset filters here restores first U and five-letter length. Use ⓘ for available meanings or return to <a href="/5-letter-words/">all five-letter words</a> to explore another clue.</p>
+  <h2>Use all five letters, then check their order</h2>
+  <p>Keep U first and type <strong>UNITE</strong> in Contains letters. Those five letters fill every square, so the two results are anagrams. A clue for “join” gives UNITE. For “undo a bow,” choose UNTIE.</p>
+  <p>Unsure about squares three and four? Clear Contains letters and try <strong>UN??E</strong> in Your pattern. Of the {une.length} matches, {distinct.length} survive No repeated letters. UNCLE joins UNITE and UNTIE. The other spellings repeat either E or U.</p>
+  <GuidePatterns patterns={["UN??E", "U?SET", "U?DER"]} />
+  <h2>Which second letter changes the meaning?</h2>
+  <p>For <strong>U?SET</strong>, a clock you haven’t configured is UNSET. A surprise win can be an UPSET. For <strong>U?DER</strong>, a calf feeds from an UDDER and can stand UNDER its mother. A no-repeats clue rules out UDDER.</p>
+  <p>There are {un.length} words beginning with UN, {up.length} with UP and {ur.length} with UR. If only the last E is certain, browse <a href="/5-letter-words-ending-in-e/">E endings</a>. If every letter can move, try the <a href="/anagram-solver/">Anagram Solver</a>.</p>
 </FiveLetterCollection>

@@ -1,12 +1,20 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const inWords = await fiveLetterWords("IN???");
+const imWords = await fiveLetterWords("IM???");
+const lastE = await fiveLetterWords("I???E");
+const ine = await fiveLetterWords("IN??E");
+const ime = await fiveLetterWords("IM??E");
+const extra = await fiveLetterWords("I????", { contains: "II" });
+const third = await fiveLetterWords("I?I??");
 const questions = [
-  ["What are some five-letter words starting with I?", "IDEAL, IMAGE, INDEX, INNER, ISSUE and IVORY all have I first. The full list contains every matching five-letter entry in our general English dictionary."],
-  ["How do I find five-letter words beginning with IN or IM?", "Choose Starts with IN for INDEX, INNER and INPUT, or Starts with IM for IMAGE, IMBUE and IMPEL. IN??? fixes N second; IM??? fixes M second. Both retain the first I."],
-  ["Which words start with I and end with E?", "IMAGE, IMBUE and IRATE fit. Choose I first, E last, or use I???E with I in Starts with and E in Ends with. Three positions remain unknown."],
-  ["Does a word containing I belong in this starting list?", "Only when its first letter is I. PRIVY has I third and LIMIT has I second and fourth. Use a five-position pattern or Contains letters in Word Finder for those different clues."],
-  ["Do I-starting words allow repeated letters?", "Yes. INNER repeats N and ISSUE repeats S. Select No repeated letters if every letter must appear only once; that also excludes separated repetitions."],
-  ["Are these official Wordle answers?", "No. This general English dictionary includes uncommon entries, regional spellings and inflections. Common first changes the ordering and word details offer available meanings; check the accepted dictionary used by your game."],
+  ["Which five-letter words start with I and end with E?", `Of ${lastE.length} matches, ${ine.length} start with IN and ${ime.length} with IM. For a picture, try IMAGE. For “fill with a quality,” try IMBUE. A word for very angry is IRATE.`],
+  ["Can I appear first and in the middle?", `Yes. I?I?? has ${third.length} matches, including ICING and IDIOM. Contains letters II gives ${extra.length} words because the other I can also appear elsewhere, as in INDIE.`],
+  ["What starts with IN and ends in ET?", "An INLET can be an opening for air or water. An INSET can be a small map inside a larger map. Put L or S in the middle of IN?ET."],
+  ["Which five-letter words begin with IN or IM?", `The finder has ${inWords.length} IN words and ${imWords.length} IM words. For a verb meaning “force someone to act,” IMPEL fits. For “put data into a computer,” try INPUT. Leave the second letter open until you know it.`],
 ] as const;
 ---
 
@@ -14,20 +22,21 @@ const questions = [
   title="5 Letter Words Starting with I — Word List & Finder | WordNifty"
   description="Find five-letter words starting with I. Explore IN and IM prefixes, keep E last if needed, and refine the complete alphabetical list with your clues."
   heading="5 Letter Words Starting with I"
-  introduction="Keep I in the first position, from IDEAL and IMAGE to INDEX and IVORY. Choose a longer opening or add an ending to narrow the four letters that follow."
+  introduction="An INLET is a narrow stretch of water reaching into land. An ISLET is a small island. Both match I?LET, so a single crossing letter can turn water into land."
   starts="I"
-  examples={["IDEAL", "IMAGE", "INDEX", "INNER", "ISSUE", "IVORY"]}
+  examples={["INLET", "ISLET", "INAPT", "INEPT", "INFER", "INNER", "IMAGE", "IMBUE"]}
   questions={questions}
 >
-  <h2>Choose the next letter after I</h2>
-  <p>I is already entered in Starts with, and word length is fixed at five. Its equivalent pattern is <strong>I????</strong>. Leave the pattern blank to browse all matching beginnings, or use ? for each unknown position.</p>
+  <h2>When one vowel changes the answer</h2>
+  <p>For <strong>IN?PT</strong>, both options can suggest a poor fit. Think of an <strong>INAPT</strong> comparison that misses the point. An <strong>INEPT</strong> repair shows a lack of skill. If the clue is about a person’s ability, E is the better bet.</p>
+  <GuidePatterns patterns={["I?LET", "IN?PT", "IN?ER"]} />
+  <h2>Four readings of IN?ER</h2>
+  <p>The ending ER can belong to a job title, a verb or a word describing position. Read the clue as a sentence before choosing the middle consonant.</p>
   <ul>
-    <li><strong>IN???</strong> fixes N second. The 53 matches include INDEX, INNER and INPUT.</li>
-    <li><strong>IM???</strong> fixes M second. IMAGE, IMBUE and IMPEL are among the 23 matches.</li>
-    <li><strong>I???E</strong> fixes E last. The 20 matches include IMAGE, IMBUE and IRATE.</li>
+    <li>From the footprints, you can <strong>INFER</strong> who walked past.</li>
+    <li>An <strong>INKER</strong> goes over a comic artist’s pencil lines.</li>
+    <li>The <strong>INNER</strong> pocket is on the inside of a jacket.</li>
+    <li>To <strong>INTER</strong> someone is to bury them.</li>
   </ul>
-  <p>Choose an example above to replace the current clues, then add your other known letters. The full list below is grouped by its first two letters. Repeats are allowed by default: INNER and ISSUE are valid starting-I examples even though they repeat a consonant.</p>
-  <h2>Separate the first I from I in another position</h2>
-  <p>PRIVY has I third, while LIMIT has I second and fourth. Neither starts with I. The <a href="/5-letter-words-with-i-in-the-middle/">I-in-the-middle list</a> keeps I third with <strong>??I??</strong>; the <a href="/word-finder/">Word Finder</a> can place it at any known position or require it anywhere.</p>
-  <p>For I first with E last, keep both conditions; requiring E somewhere is a wider search. You can explore other beginnings on the <a href="/5-letter-words-ending-in-e/">E-ending page</a>. Reset filters here restores first I and five-letter length. Common first reorders live matches, and ⓘ opens available word meanings.</p>
+  <p>Only INNER repeats a letter here. If the clue instead puts I third, open the <a href="/5-letter-words-with-i-in-the-middle/">middle I list</a>. To compare IMAGE with other words sharing its last letter, see <a href="/5-letter-words-ending-in-e/">words ending in E</a>.</p>
 </FiveLetterCollection>

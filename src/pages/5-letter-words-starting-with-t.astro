@@ -1,12 +1,21 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const double = await fiveLetterWords("T????", { contains: "TT" });
+const together = await fiveLetterWords("T????", { sequence: "TT" });
+const last = await fiveLetterWords("T???T");
+const st = await fiveLetterWords("T??ST");
+const lastE = await fiveLetterWords("T???E");
+const th = await fiveLetterWords("TH??E");
+const tea = await fiveLetterWords("TEA??");
+const toWords = await fiveLetterWords("TO???");
 const questions = [
-  ["What are some five-letter words starting with T?", "TABLE, TEACH, THINK, TOAST, TOUCH and TRUST all have T in the first position. Every entry in the full list has exactly five letters. Add an ending, a longer prefix or known positions to narrow the matches."],
-  ["How can I find words starting with TO or TEA?", "Choose Starts with TO or Starts with TEA above. TO??? leaves three unknown positions, while TEA?? leaves two. TOAST, TODAY and TOUCH start with TO; TEACH, TEAMS and TEARS start with TEA."],
-  ["Which words start with T and end with E?", "TABLE, TASTE and THERE fit. Choose T first, E last, or use T???E with T in Starts with and E in Ends with. The three middle positions remain open."],
-  ["Does containing T mean that the word starts with T?", "No. ACTOR has T third, and PARTY has T fourth. Neither starts with T. This list keeps T first; use Word Finder if another position is required."],
-  ["Is this the same as five-letter words ending in T?", "The ending list fixes T fifth, while this page fixes T first. A word such as TRUST can satisfy both. Enter T in both Starts with and Ends with when both positions are known."],
-  ["Are all these words official Wordle answers?", "No. This is a general English dictionary with regional spellings, inflections and uncommon words. Common first changes the order, and word details provide available meanings; neither certifies acceptance by a particular game."],
+  ["How many five-letter words start with T and end with E?", `There are ${lastE.length} here. Adding H second leaves ${th.length} matches for TH??E. Compare THREE, the number, with THERE, a place. The R shifts from the third square to the fourth.`],
+  ["Which T words end in CH?", "TEACH is what an instructor does. TORCH can mean a portable light. TOUCH means to make contact. For TO?CH, an R gives the light and a U gives contact."],
+  ["What can follow TEA in a five-letter word?", `TEA?? gives ${tea.length} words. Groups of players are TEAMS. Drops from your eyes are TEARS. For “playfully make fun of,” use TEASE.`],
+  ["What starts with TO and ends with T?", `Start with the ${toWords.length} TO words and use TO??T. For browned bread or a speech with raised glasses, choose TOAST. The same spelling covers both meanings.`],
 ] as const;
 ---
 
@@ -14,20 +23,19 @@ const questions = [
   title="5 Letter Words Starting with T — Word List & Finder | WordNifty"
   description="Find five-letter words starting with T. Explore TO and TEA prefixes, keep T first while ending in E, and filter the full word list."
   heading="5 Letter Words Starting with T"
-  introduction="Keep T first and work on the four letters that follow. Start with TABLE, TEACH or TOUCH, then combine a longer opening, an ending or other known positions to find a word that fits your clues."
+  introduction={`TOAST, TRUST and TWIST start and end with T. They also share the ending ST. If your first and last squares are T, that extra S cuts ${last.length} possibilities to ${st.length}.`}
   starts="T"
-  examples={["TABLE", "TEACH", "THINK", "TOAST", "TOUCH", "TRUST"]}
+  examples={["TOAST", "TRUST", "TWIST", "TRYST", "TASTE", "THREE", "TORCH", "TOUCH"]}
   questions={questions}
 >
-  <h2>Start with T and add one useful clue</h2>
-  <p>T is already entered in Starts with, and the word length is fixed at five. The equivalent pattern is <strong>T????</strong>. Use ? for each unknown position, or leave the pattern blank to browse every word with this beginning.</p>
+  <h2>One T at each end, or two together?</h2>
   <ul>
-    <li><strong>TO???</strong> fixes O second. The 141 dictionary matches include TOAST, TODAY and TOUCH. Choose Starts with TO, then add more of your puzzle’s clues.</li>
-    <li><strong>TEA??</strong> fixes E second and A third. The 12 matches include TEACH, TEAMS and TEARS; the final two letters remain open.</li>
-    <li><strong>T???E</strong> keeps E last. TABLE, TASTE and THERE are among the 97 matches. This differs from requiring E anywhere in the word.</li>
+    <li>Enter <strong>TT</strong> in Contains letters for {double.length} words with at least two Ts. TASTE counts even though its second T comes fourth.</li>
+    <li>Use <strong>TT</strong> in Contains sequence instead for {together.length} words with adjacent Ts. TATTY has a pair in the middle as well as its first T.</li>
+    <li>For a T at both ends, clear the other clues and type <strong>T???T</strong>. In TENET the whole word reads the same backward.</li>
   </ul>
-  <p>The complete alphabetical list is grouped by its first two letters, including TA, TE, TH and TO. Common first is available in the finder when you want to compare more familiar words before less common entries. Open ⓘ beside a result for letter positions and available meanings.</p>
-  <h2>Keep the first T separate from other T positions</h2>
-  <p>ACTOR contains T in position three, while PARTY has T in position four. For those clues, use the <a href="/word-finder/">Word Finder</a> with a pattern such as <strong>??T??</strong> or <strong>???T?</strong>. This page’s starting condition continues to mean T in position one.</p>
-  <p>If T is last, browse <a href="/5-letter-words-ending-in-t/">words ending in T</a>. For a final E, the <a href="/5-letter-words-ending-in-e/">E-ending list</a> lets you explore other beginnings as well. Here, Reset filters restores the original first T and five-letter length.</p>
+  <GuidePatterns patterns={["T???T", "T??ST", "TH??E"]} />
+  <h2>Use the last two squares to solve T??ST</h2>
+  <p>The two open squares come just before ST. A turn in a story suggests <strong>TWIST</strong>. Confidence in someone suggests <strong>TRUST</strong>. A secret meeting can be a <strong>TRYST</strong>. The last two share TR, so a crossing U or Y decides between them.</p>
+  <p>If H comes second and E comes last, try <strong>TH??E</strong> for the number and place clues below. If the first letter is uncertain, browse <a href="/5-letter-words-ending-in-t/">all T endings</a> or <a href="/5-letter-words-ending-in-e/">all E endings</a>.</p>
 </FiveLetterCollection>
