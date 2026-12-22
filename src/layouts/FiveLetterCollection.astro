@@ -41,15 +41,14 @@ const collection = fiveLetterCollections.find(
 const groupBy = collection?.groupBy ?? "prefix";
 const groupLength = collection?.groupLength ?? (starts ? 2 : 1);
 const topic = fiveLetterTopics.find((entry) => `/${entry.slug}/` === Astro.url.pathname);
-const searches = (collection?.searches ?? topic?.searches ?? []).map((id) => {
+const searches = await Promise.all((collection?.searches ?? topic?.searches ?? []).map(async (id) => {
   const example = collectionSearches.find((entry) => entry.id === id);
   if (!example) throw new Error(`Unknown collection search: ${id}`);
-  return example;
-});
-await Promise.all(searches.map(async (example) => {
+
   const matches = await fiveLetterWords(example.input, example.filters);
   if (!matches.length || (topic?.group !== "vowels" && matches.some((word) => !words.includes(word))) || example.words.some((word) => !matches.includes(word.toLowerCase())))
     throw new Error(`Collection search does not fit its page: ${example.id}`);
+  return { ...example, count: matches.length };
 }));
 if (examples.some((word) => !words.includes(word.toLowerCase())))
   throw new Error(
@@ -77,7 +76,8 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
     <p>{introduction}</p>
     <p class="collection-summary">
       <strong>{words.length.toLocaleString("en")} matching words</strong> ·{" "}
-      <a href="#word-list">{groupBy === "suffix" ? "Browse by ending ↓" : "Browse the full list ↓"}</a>
+      <a href="#word-list">{groupBy === "suffix" ? "By ending" : "Full list"}</a> ·{" "}
+      <a href="#clue-guide">Clue guide</a>
     </p>
     <details class="collection-examples">
       <summary>Explore {examples.length} example words</summary>
@@ -131,7 +131,7 @@ if (examples.some((word) => !words.includes(word.toLowerCase())))
       </div>
     </aside>
   </div>
-  <section class="container collection-guide">
+  <section class="container collection-guide" id="clue-guide" tabindex="-1">
     <slot />
   </section>
   <section

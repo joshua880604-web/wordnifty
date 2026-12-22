@@ -51,7 +51,7 @@ describe("collection examples remain within the page's actual dictionary conditi
             (!f.ends || word.endsWith(f.ends.toLowerCase())) &&
             (!f.contains ||
               [...f.contains.toLowerCase()].every((letter) =>
-                word.includes(letter),
+                word.split(letter).length >= f.contains!.toLowerCase().split(letter).length,
               )) &&
             (!f.unique || new Set(word).size === word.length)
           );

@@ -23,6 +23,7 @@ export const fiveLetterCollections: readonly FiveLetterCollectionDefinition[] =
       value: "A",
       examplePattern: "A??LE",
       examples: ["ABOUT", "ACTOR", "ADAPT", "AGREE", "ALARM", "APPLE"],
+      searches: ["a-ending-e", "a-ending-le", "a-two-as"],
     },
     {
       slug: "5-letter-words-starting-with-c",
@@ -181,7 +182,7 @@ export const fiveLetterCollections: readonly FiveLetterCollectionDefinition[] =
       value: "E",
       examplePattern: "??A?E",
       examples: ["ABOVE", "APPLE", "BRAVE", "CRANE", "HOUSE", "STONE"],
-      searches: ["e-ending-ee"],
+      searches: ["e-ending-ee", "e-two-es", "e-starting-st"],
     },
     {
       slug: "5-letter-words-ending-in-ee",

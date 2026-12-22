@@ -144,7 +144,7 @@ if (app) {
     return filters;
   }
 
-  function adjustFinder(field: FinderField, value = "") {
+  function adjustFinder(field: FinderField, value = "", focusTarget?: HTMLElement) {
     const control = form.elements.namedItem(field);
     if (!(control instanceof HTMLInputElement) || control.readOnly) return;
     detachLinkedInput();
@@ -152,7 +152,55 @@ if (app) {
     if (control.type === "checkbox") control.checked = false;
     else control.value = value;
     search();
-    control.focus();
+    (focusTarget ?? control).focus();
+  }
+
+  const refine = root.querySelector<HTMLElement>(".collection-refine");
+  function updateRefinements(matches: string[]) {
+    if (!refine) return;
+    const group = refine.querySelector<HTMLElement>(".finder-presets")!;
+    group.replaceChildren();
+    refine.hidden = matches.length === 0;
+    if (!matches.length) return;
+    const viewResults = refine.querySelector("a")!;
+    viewResults.textContent =
+      `View ${matches.length.toLocaleString("en")} ${matches.length === 1 ? "result" : "results"} ↓`;
+    // Count the entire current result set, including words below "Show more".
+    // A position with multiple values cannot already be fixed by any clue.
+    for (const [index, preferred, field] of [
+      [0, "a", "starts"],
+      [4, "e", "ends"],
+      [2, "a", "letters"],
+      [1, "", "letters"],
+      [3, "", "letters"],
+    ] as const) {
+      // Offer an inner gap when the beginning, middle and ending are fixed.
+      if ((index === 1 || index === 3) && group.childElementCount) break;
+      const counts = new Map<string, number>();
+      for (const word of matches) {
+        const letter = word[index];
+        counts.set(letter, (counts.get(letter) ?? 0) + 1);
+      }
+      if (counts.size < 2) continue;
+      const letter = counts.has(preferred)
+        ? preferred
+        : [...counts.keys()].sort((a, b) => counts.get(b)! - counts.get(a)! || a.localeCompare(b))[0];
+      const upper = letter.toUpperCase();
+      const label = field === "starts" ? `Starts with ${upper}`
+        : field === "ends" ? `Ends in ${upper}`
+        : index === 2 ? `${upper} in the middle` : `${upper} in position ${index + 1}`;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `${label} · ${counts.get(letter)!.toLocaleString("en")}`;
+      button.addEventListener("click", () => {
+        const pattern = finderView?.pattern || "?????";
+        const next = field === "letters" ? pattern.slice(0, index) + letter + pattern.slice(index + 1) : letter;
+        adjustFinder(field, next.toUpperCase(), viewResults);
+      });
+      group.append(button);
+    }
+    refine.querySelector("span")!.textContent = group.childElementCount
+      ? "Keep current clues" : "Current matches";
   }
 
   const middlePosition = root.querySelector<HTMLButtonElement>(".middle-position");
@@ -180,6 +228,11 @@ if (app) {
   switchOrder?.addEventListener("click", changeOrder);
   function updateFinderClues(filters: Filters) {
     if (tool !== "word-finder") return;
+    // Retire the previous counts during both the debounce and the worker request.
+    if (refine) {
+      refine.querySelectorAll("button").forEach(button => { button.disabled = true; });
+      refine.querySelector("a")!.textContent = "Updating results…";
+    }
     const clues = root.querySelector<HTMLElement>(".finder-clues")!;
     const list = clues.querySelector(".condition-list")!;
     const preview = root.querySelector<HTMLElement>(".finder-pattern")!;
@@ -581,6 +634,7 @@ if (app) {
     if (rackLengths) rackLengths.hidden = true;
     request++;
     words = [];
+    updateRefinements(words);
     visible = 0;
     results.replaceChildren();
     more.hidden = true;
@@ -649,6 +703,7 @@ if (app) {
         return;
       }
       words = event.data.words;
+      updateRefinements(words);
       resultRack = input.value;
       resultVowelCounts = tool === "word-finder" && filters.vowels !== undefined;
       if (signature !== lastSearchSignature) {

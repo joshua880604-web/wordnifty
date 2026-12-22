@@ -11,6 +11,11 @@ export interface CollectionSearch {
 }
 
 export const collectionSearches: readonly CollectionSearch[] = [
+  { id: "a-ending-e", tool: "word-finder", label: "A first, E last", description: "Keep three positions open.", filters: { min: 5, max: 5, starts: "A", ends: "E" }, words: ["ABOVE", "AGREE", "APPLE"] },
+  { id: "a-ending-le", tool: "word-finder", label: "A first, LE last", description: "Fix L fourth and E fifth.", input: "A??LE", filters: { min: 5, max: 5, starts: "A" }, words: ["AGILE", "AISLE", "APPLE"] },
+  { id: "a-two-as", tool: "word-finder", label: "At least two As", description: "Count the starting A and one more anywhere.", filters: { min: 5, max: 5, starts: "A", contains: "AA" }, words: ["ADAPT", "ALARM", "AWARE"] },
+  { id: "e-two-es", tool: "word-finder", label: "At least two Es", description: "Allow another E anywhere before the final E.", filters: { min: 5, max: 5, ends: "E", contains: "EE" }, words: ["EAGLE", "GEESE", "THESE"] },
+  { id: "e-starting-st", tool: "word-finder", label: "ST first, E last", description: "Leave the third and fourth positions open.", filters: { min: 5, max: 5, starts: "ST", ends: "E" }, words: ["STAGE", "STAKE", "STONE"] },
   { id: "or-ending-tor", tool: "word-finder", label: "Ends in TOR", description: "Put T immediately before OR.", input: "??TOR", filters: { min: 5, max: 5, ends: "OR" }, words: ["ACTOR", "MOTOR", "ROTOR"] },
   { id: "or-ending-nor", tool: "word-finder", label: "Ends in NOR", description: "Keep N in the middle and vary the opening pair.", input: "??NOR", filters: { min: 5, max: 5, ends: "OR" }, words: ["DONOR", "MINOR", "TENOR"] },
   { id: "or-ending-hor", tool: "word-finder", label: "Ends in HOR", description: "Try the three matches with H third.", input: "??HOR", filters: { min: 5, max: 5, ends: "OR" }, words: ["ABHOR", "EPHOR", "ICHOR"] },

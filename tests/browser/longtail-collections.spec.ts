@@ -13,6 +13,7 @@ const sourceWords = [
   ),
 ].sort();
 const counts: Record<string, number> = {
+  "5-letter-words-starting-with-a": 717,
   "5-letter-words-ending-in-or": 63,
   "5-letter-words-ending-in-ot": 51,
   "5-letter-words-ending-in-te": 114,
@@ -137,8 +138,12 @@ for (const collection of collections) {
         (!example.input || [...example.input].every((letter, i) => letter === "?" || word[i] === letter)) &&
         (!example.filters.starts || word.startsWith(example.filters.starts)) &&
         (!example.filters.ends || word.endsWith(example.filters.ends)) &&
-        (!example.filters.contains || [...example.filters.contains].every((letter) => word.includes(letter))) &&
+        (!example.filters.contains || [...example.filters.contains].every((letter) =>
+            word.split(letter).length >= example.filters.contains!.split(letter).length)) &&
         (!example.filters.unique || new Set(word).size === word.length),
+      );
+      await expect(page.locator(`#count-${id}`)).toHaveText(
+        `${matches.length.toLocaleString("en")} ${matches.length === 1 ? "match" : "matches"}`,
       );
       await expect(page.locator(".result-title")).toHaveText(resultTitle(matches.length));
       for (const word of example.words)

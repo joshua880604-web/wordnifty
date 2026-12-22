@@ -480,7 +480,7 @@ for (const condition of [
     word: "WATER",
   },
 ]) {
-  test(`${condition.route} applies defaults, switches presets, and resets`, async ({
+  test(`${condition.route} applies defaults, refines a pattern, and resets`, async ({
     page,
   }) => {
     await page.goto(condition.route);
@@ -496,25 +496,16 @@ for (const condition of [
     await expect(
       page.getByRole("button", { name: `Copy ${condition.word}`, exact: true }),
     ).toBeVisible();
-    await page
-      .getByRole("button", { name: "A in the middle", exact: true })
-      .click();
-    await expect(page.getByLabel("Starts with", { exact: true })).toHaveValue(
-      "",
+    const quick = page.getByRole("group", { name: "Narrow current matches" });
+    const option = quick.getByRole("button").first();
+    const count = (await option.innerText()).split(" · ")[1];
+    await option.click();
+    await expect(page.getByLabel(condition.field, { exact: true })).toHaveValue(condition.value);
+    await expect(page.locator(".result-title")).toHaveText(
+      `${count} ${count === "1" ? "word" : "words"} found`,
     );
-    await expect(page.getByLabel("Ends with", { exact: true })).toHaveValue("");
-    await expect(page.locator(".result-title")).toHaveText("1,219 words found");
-    await page.getByRole("button", { name: "Ends in E", exact: true }).click();
-    await expect(page.getByLabel("Your pattern")).toHaveValue("");
-    await expect(page.getByLabel("Ends with", { exact: true })).toHaveValue(
-      "E",
-    );
-    await expect(page.locator(".result-title")).toHaveText("1,485 words found");
-    await page
-      .getByRole("button", { name: "Starts with A", exact: true })
-      .click();
-    await expect(page.getByLabel("Ends with", { exact: true })).toHaveValue("");
-    await expect(page.locator(".result-title")).toHaveText("717 words found");
+    const pattern = await page.getByLabel("Your pattern").inputValue();
+    expect([...condition.example].every((c, i) => c === "?" || c === pattern[i])).toBe(true);
     await page
       .getByRole("button", { name: "Reset filters", exact: true })
       .click();
@@ -527,6 +518,29 @@ for (const condition of [
     );
   });
 }
+
+test("the unrestricted five-letter finder still switches between searches", async ({ page }) => {
+  await page.goto("/5-letter-words/");
+  await page
+    .getByRole("button", { name: "A in the middle", exact: true })
+    .click();
+  await expect(page.getByLabel("Starts with", { exact: true })).toHaveValue(
+    "",
+  );
+  await expect(page.getByLabel("Ends with", { exact: true })).toHaveValue("");
+  await expect(page.locator(".result-title")).toHaveText("1,219 words found");
+  await page.getByRole("button", { name: "Ends in E", exact: true }).click();
+  await expect(page.getByLabel("Your pattern")).toHaveValue("");
+  await expect(page.getByLabel("Ends with", { exact: true })).toHaveValue(
+    "E",
+  );
+  await expect(page.locator(".result-title")).toHaveText("1,485 words found");
+  await page
+    .getByRole("button", { name: "Starts with A", exact: true })
+    .click();
+  await expect(page.getByLabel("Ends with", { exact: true })).toHaveValue("");
+  await expect(page.locator(".result-title")).toHaveText("717 words found");
+});
 
 test("mobile five-letter tools keep the input and alternate clues within reach", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

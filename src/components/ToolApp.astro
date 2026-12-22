@@ -16,7 +16,7 @@ interface Props {
   defaultVowelMode?: VowelMode;
   defaultExcludeY?: boolean;
   examplePattern?: string;
-  collectionSearches?: readonly CollectionSearch[];
+  collectionSearches?: readonly (CollectionSearch & { count: number })[];
 }
 const {
   tool,
@@ -30,7 +30,7 @@ const {
   defaultVowelMode = "occurrences",
   defaultExcludeY = false,
   examplePattern,
-  collectionSearches = [],
+  collectionSearches,
 } = Astro.props;
 const helper = tool === "five-letter-word-helper";
 const finder = tool === "word-finder";
@@ -169,7 +169,7 @@ const example =
       </div>
     )}
     {
-      finder && fixedLength === 5 && (
+      finder && fixedLength === 5 && !collectionSearches && (
         <div
           class="finder-presets"
           role="group"
@@ -188,14 +188,26 @@ const example =
         </div>
       )
     }
-    {collectionSearches.length > 0 && (
+    {collectionSearches && (
+      <div class="collection-refine" hidden>
+        <div class="refine-heading">
+          <span>Keep current clues</span>
+          <a href="#live-results">View results ↓</a>
+        </div>
+        <div class="finder-presets" role="group" aria-label="Narrow current matches"></div>
+      </div>
+    )}
+    {collectionSearches && collectionSearches.length > 0 && (
       <fieldset class="collection-searches">
-        <legend>Add another clue</legend>
-        <p>Choose an example to replace the current clues, then edit it to fit your puzzle.</p>
+        <legend>Try an example</legend>
+        <p>Each example replaces your current clues.</p>
         <div class="collection-search-grid">
           {collectionSearches.map((example) => (
             <div>
-              <button class="button secondary" type="button" data-search-example={example.id}>{example.label}</button>
+              <button class="button secondary" type="button" data-search-example={example.id} aria-describedby={`count-${example.id}`}>
+                {example.label}
+              </button>
+              <span class="example-count" id={`count-${example.id}`}>{example.count.toLocaleString("en")} {example.count === 1 ? "match" : "matches"}</span>
               <p>{example.description}<span>{example.words.join(" · ")}</span></p>
             </div>
           ))}
@@ -429,7 +441,7 @@ const example =
   >
   <div class="result-panel" aria-busy="false">
     <div class="result-toolbar">
-      <h2 class="result-title" tabindex={finder || anagram || unscrambler ? -1 : undefined}>Your words will appear here</h2><div
+      <h2 class="result-title" id={collectionSearches ? "live-results" : undefined} tabindex={finder || anagram || unscrambler ? -1 : undefined}>Your words will appear here</h2><div
         class="result-actions"
       >
         <label class="sort-label"

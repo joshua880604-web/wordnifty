@@ -2867,6 +2867,24 @@ span.condition-chip {
   opacity: 0.5;
   cursor: default;
 }
+#clue-guide, #live-results {
+  scroll-margin-top: 16px;
+}
+.collection-refine {
+  margin-block: 16px;
+  font-size: 13px;
+}
+.refine-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-weight: 650;
+}
+.collection-refine .finder-presets {
+  margin: 6px 0 0;
+}
 .collection-searches {
   margin: 1.4rem 0;
   padding: 1rem;
@@ -2889,6 +2907,12 @@ span.condition-chip {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
   gap: 1rem;
 }
+.example-count {
+  display: inline-block;
+  margin: 4px 0 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
 .collection-search-grid .button {
   padding: 0.65rem 0.8rem;
   min-height: 44px;
@@ -2904,6 +2928,16 @@ span.condition-chip {
   color: var(--navy);
   font-size: 0.7rem;
   letter-spacing: 0.03em;
+}
+@media (max-width: 600px) {
+  .collection-searches {
+    margin-block: 12px;
+    padding: 8px 12px 12px;
+  }
+  .collection-searches > p { margin: 0 0 8px; }
+  .collection-search-grid { gap: 10px; }
+  .collection-search-grid p { margin-top: 3px; line-height: 1.45; }
+  .collection-search-grid p span { display: inline; margin-left: 6px; }
 }
 .pair-views {
   margin-bottom: 12px;
