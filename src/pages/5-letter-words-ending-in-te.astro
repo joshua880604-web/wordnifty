@@ -1,11 +1,19 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
 
+const ate = await fiveLetterWords("??ATE");
+const ite = await fiveLetterWords("??ITE");
+const ute = await fiveLetterWords("??UTE");
+const tte = await fiveLetterWords("??TTE");
+const twoT = await fiveLetterWords("???TE", { contains: "TT" });
+const w = await fiveLetterWords("W?ITE");
 const questions = [
-  ["What are some five-letter words ending in TE?", "CRATE, FLUTE, LATTE, PLATE, QUITE and WHITE all match ???TE. T comes fourth and E comes last."],
-  ["What five-letter words end in ATE?", "CRATE, GRATE, PLATE, SKATE, SLATE and STATE are six of the 25 matches. Choose Ends in ATE and add a first letter to narrow them down."],
-  ["Can I find words with two Ts ending in TE?", "Enter TT in Contains letters with TE in Ends with. This allows the Ts to be separated, as in TASTE. Choose Ends in TTE for adjacent Ts, as in LATTE."],
-  ["Is QUITE or QUIET a match for QU?TE?", "QUITE fits because I fills the gap and the last two letters are TE. QUIET ends in ET. Both words use the same five letters."],
+  ["Which five-letter words end in ATE?", `There are ${ate.length.toLocaleString("en")} matches. If L is second, ?LATE includes PLATE for a dish and SLATE for a roofing material. CRATE fits the broader ??ATE clue but has R second.`],
+  ["What if the word ends in UTE?", `Among ${ute.length.toLocaleString("en")} matches, a wind instrument suggests FLUTE, a sloping passage suggests CHUTE and a path suggests ROUTE. All three spell the final letters UTE, even when speakers pronounce them differently.`],
+  ["Can a five-letter word end in TE and start with T?", "Yes. TASTE, TORTE and TRITE fit T??TE. TASTE can be a flavor, a TORTE is a cake and TRITE describes something overused."],
+  ["Which ending should I use for a clue meaning “silent”?", "Choose ET for QUIET. For “entirely,” choose TE for QUITE. Both fit QUI?? until you fix the order of the last two letters."],
 ] as const;
 ---
 
@@ -13,18 +21,16 @@ const questions = [
   title="5 Letter Words Ending in TE — Word List & Finder | WordNifty"
   description="Find five-letter words ending in TE. Compare ATE, ITE and UTE endings, check a double T as in LATTE, or tell QUITE and QUIET apart."
   heading="5 Letter Words Ending in TE"
-  introduction="Start with T fourth and E last. The middle letter separates PLATE, WHITE and FLUTE into three groups. If you have a second T in the middle, try TTE."
+  introduction="QUITE and QUIET have the same five letters. In “quite a surprise,” T comes before E. In “a quiet room,” E comes before T. Only QUITE belongs on this TE list."
   ends="TE"
-  examples={["CRATE", "FLUTE", "LATTE", "PLATE", "QUITE", "WHITE"]}
+  examples={["QUITE", "WHITE", "WRITE", "PLATE", "SLATE", "FLUTE", "LATTE", "TASTE"]}
   questions={questions}
 >
-  <h2>Which letter comes before TE?</h2>
-  <ul>
-    <li><strong>??ATE</strong> gives 25 matches. Add S in Starts with to keep SKATE, SLATE, SPATE and STATE. Only the second letter changes.</li>
-    <li><strong>??ITE</strong> gives 18 matches. For <strong>W?ITE</strong>, a color suggests WHITE and a clue about putting words on paper suggests WRITE.</li>
-    <li><strong>??UTE</strong> gives 12 matches, including BRUTE, FLUTE and ROUTE.</li>
-    <li><strong>??TTE</strong> gives 11 matches. BUTTE is a steep hill, LATTE is a coffee drink and MATTE can describe a finish with little shine.</li>
-  </ul>
-  <h2>Check the order of T and E</h2>
-  <p>QUITE can mean “completely,” while QUIET can mean “silent.” If the clue calls for QUIET, switch to <a href="/5-letter-words-ending-in-et/">words ending in ET</a>. For a final E with T somewhere earlier, start with <a href="/5-letter-words-ending-in-e/">words ending in E</a> and add T in Contains letters.</p>
+  <h2>A color or an action?</h2>
+  <p>The <strong>??ITE</strong> group has {ite.length} entries. Fix W at the front with <strong>W?ITE</strong> and {w.length} remain. For the color of snow, put H in the gap to make WHITE. For “put pen to paper,” put R there to make WRITE. The W in WRITE is silent.</p>
+  <GuidePatterns patterns={["W?ITE", "?LATE", "??TTE"]} />
+  <h2>When a second T belongs next to the first</h2>
+  <p>With TE at the end, <strong>TT</strong> in Contains letters gives {twoT.length} words. That includes STATE, where an A separates the Ts. To keep them together at the end, enter <strong>??TTE</strong> in Your pattern for {tte.length} matches.</p>
+  <p>A coffee with milk suggests LATTE. A finish without shine suggests MATTE. Both put A second. The first letter tells you which one you have.</p>
+  <p>Reverse the final pair to explore <a href="/5-letter-words-ending-in-et/">ET words such as QUIET</a>. For a T farther from the end, start with <a href="/5-letter-words-ending-in-e/">final E words</a> and add T in Contains letters.</p>
 </FiveLetterCollection>

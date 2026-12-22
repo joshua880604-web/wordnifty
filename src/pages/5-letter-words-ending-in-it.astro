@@ -1,11 +1,19 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const bit = await fiveLetterWords("??BIT");
+const sit = await fiveLetterWords("??SIT");
+const lit = await fiveLetterWords("??LIT");
+const twice = await fiveLetterWords("???IT", { contains: "II" });
+const unique = await fiveLetterWords("???IT", { unique: true });
+const pair = await fiveLetterWords("?I?IT");
 const questions = [
-  ["What are some five-letter words ending in IT?", "ADMIT, DEBIT, FRUIT, HABIT, ORBIT, SPLIT and VISIT all match ???IT."],
-  ["Which five-letter words end in BIT?", "HABIT, ORBIT and DEBIT are three of the nine entries ending in BIT. For a known O first, try O?BIT."],
-  ["Can a word ending in IT contain two Is?", "Yes. VISIT has I second and fourth. Type II in Contains letters with IT in Ends with to require at least two copies."],
-  ["What if I know the middle letter is L?", "Use ??LIT. SPLIT, UNLIT and RELIT fit. In each case only the first two positions vary."],
-  ["Is TITLE a word ending in IT?", "TITLE has IT in positions two and three. It ends in LE. Use Contains sequence for IT anywhere together."],
+  ["What five-letter word ending in BIT is a unit?", "A CUBIT is a traditional measure of length based on the forearm. A QUBIT is a unit of quantum information. Look at the subject of the clue to choose C or Q."],
+  ["Which words end in SIT?", `The ${sit.length.toLocaleString("en")} matches include VISIT and POSIT. To stop by a friend’s house is to VISIT. To propose an idea for consideration is to POSIT. Of those two, only VISIT repeats I.`],
+  ["Can I find IT words with no repeated letters?", `With IT in Ends with and the other clues cleared, No repeated letters leaves ${unique.length.toLocaleString("en")} words. FRUIT and ADMIT stay. VISIT loses its place because I occurs twice.`],
+  ["Where does IT sit in TITLE?", "I is second and T third. TITLE ends in LE, so clear Ends with and type IT in Contains sequence to find it. Keep IT in Ends with for a word like SPLIT."],
 ] as const;
 ---
 
@@ -13,14 +21,17 @@ const questions = [
   title="5 Letter Words Ending in IT — Word List & Finder | WordNifty"
   description="Explore five-letter words ending in IT, including FRUIT, ORBIT and VISIT. Narrow the list to BIT, SIT or LIT and check repeated letters."
   heading="5 Letter Words Ending in IT"
-  introduction="FRUIT, ORBIT and VISIT all put I fourth and T last. If you know the middle letter too, choose SIT, BIT or LIT to leave just the first two letters open."
+  introduction="An ORBIT is a path around a body in space. A HABIT is something you do regularly. A DEBIT can take money out of an account. All three fit ??BIT, so the clue can give you the first two letters."
   ends="IT"
-  examples={["ADMIT", "DEBIT", "FRUIT", "HABIT", "ORBIT", "VISIT"]}
+  examples={["ORBIT", "HABIT", "DEBIT", "CUBIT", "FRUIT", "VISIT", "UNLIT", "SPLIT"]}
   questions={questions}
 >
-  <h2>Work back from the T</h2>
-  <p>In <strong>???IT</strong>, the middle square decides which group to open below. The seven SIT matches include VISIT and POSIT. A B gives nine BIT matches, including DEBIT and ORBIT. An L leaves five LIT matches, including SPLIT and UNLIT.</p>
-  <h2>Does the final I count toward a repeated letter?</h2>
-  <p>Yes. With IT in Ends with, entering a single I in Contains letters adds nothing because every match already has one. Enter <strong>II</strong> to require another I, as in VISIT. Choose No repeated letters for the opposite case. That leaves 49 words, including HABIT and FRUIT.</p>
-  <p>If you know only T, try the broader <a href="/5-letter-words-ending-in-t/">T ending list</a>. If the last two letters might be ET, compare <a href="/5-letter-words-ending-in-et/">ET endings such as QUIET</a>. For a pair inside a word like TITLE, clear Ends with and enter IT in Contains sequence.</p>
+  <h2>Was the candle lit before?</h2>
+  <p>For <strong>??LIT</strong>, the first two letters tell a story. The candle was <strong>UNLIT</strong> until someone struck a match. When it went out, they <strong>RELIT</strong> it. If the clue means “divide,” the same last three letters give SPLIT.</p>
+  <p>There are {lit.length} matches for ??LIT and {bit.length} for <strong>??BIT</strong>. If the clue is about measurement, compare the two units in the questions below.</p>
+  <GuidePatterns patterns={["??BIT", "??LIT", "?I?IT"]} />
+  <h2>How many Is do you have?</h2>
+  <p>The I in IT already fills the fourth square. A single I in Contains letters changes nothing. Enter <strong>II</strong> there for {twice.length} words with at least one more I.</p>
+  <p>When the second square is also I, <strong>?I?IT</strong> leaves {pair.length} options. A finger can be a DIGIT. A boundary can be a LIMIT. For a short stay with a friend, try VISIT.</p>
+  <p>If the fourth letter is uncertain, explore <a href="/5-letter-words-ending-in-t/">all T endings</a>. In QUIET the I comes third, so look under <a href="/5-letter-words-ending-in-et/">ET endings</a>.</p>
 </FiveLetterCollection>

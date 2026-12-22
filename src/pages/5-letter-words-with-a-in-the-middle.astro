@@ -1,13 +1,21 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
 import { fiveLetterWords } from "../lib/five-letter-words.server";
+
 const words = await fiveLetterWords("??A??");
+const ear = await fiveLetterWords("?EAR?");
+const oat = await fiveLetterWords("?OAT?");
+const sta = await fiveLetterWords("STA??");
+const staE = await fiveLetterWords("STA?E");
+const distinct = await fiveLetterWords("STA?E", { unique: true });
+const finalE = await fiveLetterWords("??A?E");
+const two = await fiveLetterWords("??A??", { contains: "AA" });
 const questions = [
-  ["What are some five-letter words with A in the middle?", "BRAIN, CRANE, GRACE, PLANT, SHAPE and TRAIN all have A in the third position. The pattern is ??A??: two positions before A and two after it."],
-  ["How many five-letter words have A as the third letter?", `This build of our general English dictionary has ${words.length.toLocaleString("en")} matches. The complete list includes uncommon entries, regional spellings and inflections; it is not an official daily-puzzle answer list.`],
-  ["Which five-letter words have EAR in the middle?", "HEART, LEARN and PEARL match ?EAR?. E is second, A third and R fourth. Choose EAR in the middle to apply exactly those positions."],
-  ["Is ARO in the middle an A-in-the-middle condition?", "No. In ?ARO?, A is second and R is the central third letter. CAROL is an example. Clear or edit the default pattern for that different condition; it does not belong in the main list here."],
-  ["How do I require A in the middle and E at the end?", "Use ??A?E, or keep ??A?? and enter E in Ends with. CRANE, GRACE and SHAPE fit. All active conditions apply together."],
+  ["What starts with ST and has A in the middle?", `STA?? gives ${sta.length.toLocaleString("en")} words. STAIR is a step, START is a beginning and STARE is a long look. An I in the fourth square rules out the last two.`],
+  ["Which five-letter words have A third and E last?", `There are ${finalE.length.toLocaleString("en")} matches for ??A?E. A lifting machine could be a CRANE. A fruit could be a GRAPE. For “outline,” try SHAPE.`],
+  ["Can the middle A be the second A in the word?", `Yes. The A in the middle of ADAPT follows the A at the start. With ??A?? in Your pattern, put AA in Contains letters for ${two.length.toLocaleString("en")} words with at least two As. That also allows a later A, as in DRAMA.`],
+  ["Why does CAROL disappear when I fix A in the middle?", "CAROL has A second and R third. If you know the sequence ARO, replace ??A?? with ?ARO? in the finder. The alphabetical list on this page keeps A third."],
 ] as const;
 ---
 
@@ -15,22 +23,18 @@ const questions = [
   title="5 Letter Words with A in the Middle — Third-Letter Finder | WordNifty"
   description={`Find ${words.length.toLocaleString("en")} five-letter words with A third. Browse the complete list, try EAR or OAT in the middle, and combine known endings, positions and exclusions.`}
   heading="5 Letter Words with A in the Middle"
-  introduction="BRAIN, CRANE, PLANT and TRAIN put A in the third position. Start with ??A??, browse the full list, then add another known position or a required ending to narrow the live results."
+  introduction={`In HEART, the A sits between E and R. In COATS, it sits between O and T. Both put A third. If you know a neighboring letter, use it to narrow the ${words.length.toLocaleString("en")} words that fit ??A??.`}
   pattern="??A??"
-  examples={["BRAIN", "CRANE", "GRACE", "PLANT", "SHAPE", "TRAIN"]}
+  examples={["HEART", "PEARL", "LEARN", "COATS", "GOATS", "STAGE", "STARE", "STATE"]}
   questions={questions}
 >
-  <h2>Middle means position three</h2>
-  <p>A five-letter word has one middle position: the third. The pattern <strong>??A??</strong> keeps A there and leaves four unknown letters. BRAIN and TRAIN fit; APPLE contains A in position one and belongs to a different search. Adding A to Contains letters alone would allow it anywhere.</p>
-  <h2>Use consecutive clues around the middle</h2>
-  <ul>
-    <li><strong>?EAR?</strong> puts E second, A third and R fourth. HEART, LEARN and PEARL fit this narrower condition.</li>
-    <li><strong>?OAT?</strong> puts O second, A third and T fourth. BOATS, COATS and GOATS fit.</li>
-    <li><strong>??A?E</strong> fixes A third and E fifth. CRANE, GRACE and SHAPE fit. The A third, E last example applies both positions.</li>
-  </ul>
-  <p>Letter order matters. ?ARO? has R in the middle, even though the fragment includes A. For a different position, edit the pattern or use the <a href="/word-finder/">Word Finder</a>. Each ? always represents one position.</p>
-  <h2>Keep your conditions consistent</h2>
-  <p>A second A is allowed. Contains letters AA requires at least two As in total, including the A already fixed in the pattern. No repeated letters rules out every repeated character, whether adjacent or separated. Excluding A while it is fixed in position three produces no matches.</p>
-  <p>Changes save in this browser when local progress is enabled. Reset filters restores ??A?? and clears added clues. The list below contains all {words.length.toLocaleString("en")} default matches, grouped alphabetically; the live finder can order them by Common first.</p>
-  <p>For another central vowel, browse <a href="/5-letter-words-with-i-in-the-middle/">five-letter words with I in the middle</a> or <a href="/5-letter-words-with-o-in-the-middle/">O in the middle</a>. Use the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a> when combining colored feedback from several guesses.</p>
+  <h2>Build the word from the center out</h2>
+  <p>In <strong>?EAR?</strong>, only the outside letters are missing. Of the {ear.length} matches, try HEART for an organ, PEARL for a gem or LEARN for a verb meaning “gain knowledge.” Each clue supplies a different pair of outer letters.</p>
+  <p>Switch the neighbors to O and T and <strong>?OAT?</strong> gives {oat.length} words. A final S still leaves several choices. A harbor might hold BOATS, a closet holds COATS and a pasture might have GOATS.</p>
+  <GuidePatterns patterns={["?EAR?", "?OAT?", "STA?E"]} />
+  <h2>Which letter goes between STA and E?</h2>
+  <p>With <strong>STA?E</strong>, dancers might stand on a STAGE, a gardener might drive in a STAKE and bread left out overnight might go STALE.</p>
+  <p>Try STA?E in the finder and check <strong>No repeated letters</strong>. The count drops from {staE.length} to {distinct.length}. Only STATE falls out, because T occupies both the second and fourth squares.</p>
+  <p>For more beginnings, explore <a href="/5-letter-words-starting-with-st/">ST words</a>. If the center is still uncertain, compare <a href="/5-letter-words-with-i-in-the-middle/">middle I</a> and <a href="/5-letter-words-with-o-in-the-middle/">middle O</a>, or enter the letters you know in the <a href="/word-finder/">Word Finder</a>.</p>
+  <p>For a green A in the middle and a gray A elsewhere in the same guess, keep the green A. Enter the full guess in the <a href="/five-letter-word-helper/">Five-Letter Word Helper</a> to check how many As can remain.</p>
 </FiveLetterCollection>

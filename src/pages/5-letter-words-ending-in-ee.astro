@@ -1,26 +1,20 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const total = await fiveLetterWords("???EE");
+const extra = await fiveLetterWords("???EE", { contains: "EEE" });
+const first = await fiveLetterWords("E??EE");
+const second = await fiveLetterWords("?E?EE");
+const hasR = await fiveLetterWords("???EE", { contains: "R" });
+const ree = await fiveLetterWords("??REE");
+const see = await fiveLetterWords("??SEE");
 const questions = [
-  [
-    "What are some five-letter words ending in EE?",
-    "AGREE, EMCEE, PUREE, RUPEE, SPREE, and THREE have E in both final positions. The complete list includes every matching entry in our dictionary, including uncommon and regional words.",
-  ],
-  [
-    "Is ending in EE the same as containing two Es?",
-    "No. Ends with EE fixes the fourth and fifth letters as E. Contains letters EE requires at least two Es anywhere. EERIE, GEESE, and THESE meet the latter rule but do not end in EE. On this page, the EE ending stays in place unless you edit it.",
-  ],
-  [
-    "How do I require R as well as the EE ending?",
-    "Keep EE in Ends with and put R in Contains letters. R can be anywhere before the ending: RUPEE has R first, while PUREE and THREE have R third. Add a five-position pattern if its exact position is known.",
-  ],
-  [
-    "Which five-letter words end in SEE?",
-    "BESEE, FUSEE, RESEE, and UPSEE are the four matches in our dictionary. These are uncommon entries. Use ??SEE as the pattern or SEE in Ends with to keep the final three letters together.",
-  ],
-  [
-    "Will every word here be accepted by my game?",
-    "Not necessarily. This is a general English dictionary with regional spellings, inflections, and uncommon words, rather than an official Wordle, Scrabble, or Words With Friends list. Common first changes the order of results; it does not certify game acceptance.",
-  ],
+  ["Which five-letter words end in SEE?", `The ${see.length.toLocaleString("en")} matches here are BESEE, FUSEE, RESEE and UPSEE. These are uncommon spellings, so check your game’s dictionary before playing one.`],
+  ["How can a word have three Es but no EEE?", "In EMCEE the first E is separated from the final pair by M and C. Use EEE in Contains letters to count copies. Entering EEE in Contains sequence would require three adjacent Es, which no entry here has."],
+  ["Does a double E always go at the end?", "No. GREEN has EE in the middle. THREE puts EE last. For either position, clear Ends with and put EE in Contains sequence. To include separated Es as in THESE, use Contains letters instead."],
+  ["What if only one E is allowed?", "An EE ending already consumes two copies. Change Ends with to E and use No repeated letters if every letter must be distinct. If other letters can repeat, check the results for extra Es individually."],
 ] as const;
 ---
 
@@ -28,46 +22,20 @@ const questions = [
   title="5 Letter Words Ending in EE — Word List & Finder | WordNifty"
   description="Find five-letter words ending in EE, including AGREE, PUREE, and THREE. Browse the complete word list and refine it by starting letters, positions, or exclusions."
   heading="5 Letter Words Ending in EE"
-  introduction="Know the last two letters are EE? Start with words such as AGREE, PUREE, and THREE, then add the other letters or positions you know. Both final Es are already required."
+  introduction={`PUREE and RUPEE use the same five letters. Swap P and R to turn a smooth food into a unit of currency. Both are among the ${total.length.toLocaleString("en")} words ending in EE.`}
   ends="EE"
-  examples={["AGREE", "EMCEE", "PUREE", "RUPEE", "SPREE", "THREE"]}
+  examples={["PUREE", "RUPEE", "THREE", "AGREE", "SPREE", "EMCEE", "LEVEE", "MELEE"]}
   questions={questions}
 >
-  <h2>Keep both final Es in place</h2>
-  <p>
-    EE is already filled in under Ends with. The equivalent five-position
-    pattern is <strong>???EE</strong>: three unknown letters followed by E and E.
-    Writing the ending as “E E” describes the same two final positions.
-  </p>
+  <h2>Is R part of the ending?</h2>
+  <p>With EE fixed, put R in Contains letters. That gives {hasR.length} words, including both RUPEE and PUREE. Move R to the third square with <strong>??REE</strong> and {ree.length} remain. PUREE stays and RUPEE drops out.</p>
+  <p>For a number, try THREE. For a burst of shopping, try SPREE. To share the same opinion is to AGREE.</p>
+  <GuidePatterns patterns={["??REE", "E??EE", "?E?EE"]} />
+  <h2>Find the extra E</h2>
+  <p>Of the {total.length} words, <strong>{extra.length} have a third E</strong>. It can go in just two places in this list.</p>
   <ul>
-    <li>
-      <strong>Ends EE, includes R</strong> allows R in any earlier position.
-      PUREE, RUPEE, and THREE fit; R does not have to be third.
-    </li>
-    <li>
-      <strong>??SEE</strong> fixes S third as well as E fourth and fifth. The
-      four matches are uncommon dictionary entries. Choose Ends in SEE above
-      to load this smaller set and edit the unknown positions.
-    </li>
-    <li>
-      <strong>Exclude letters</strong> removes letters wherever they occur.
-      Excluding E conflicts with the known EE ending. Keep both Es if they
-      are confirmed, and exclude only the other letters you have ruled out.
-    </li>
+    <li><strong>E??EE</strong> gives {first.length} matches. An EMCEE introduces performers.</li>
+    <li><strong>?E?EE</strong> gives {second.length}. A LEVEE holds water back. A MELEE is a confused fight.</li>
   </ul>
-  <h2>EE at the end, a pair elsewhere, or two separate Es?</h2>
-  <p>
-    Ends with EE fixes the last two positions. Contains sequence EE keeps the
-    two letters next to each other but can place them elsewhere. Contains
-    letters EE requires at least two Es without fixing their positions.
-    GEESE has adjacent Es before its ending; THESE has separated Es. Neither
-    belongs in the EE-ending list.
-  </p>
-  <p>
-    For those other positions or word lengths, use the
-    {" "}<a href="/word-finder/">Word Finder</a>. For a broader ending, browse
-    {" "}<a href="/5-letter-words-ending-in-e/">five-letter words ending in E</a>.
-    This page’s alphabetical list stays fixed at five letters and final EE;
-    Reset filters restores that same starting condition.
-  </p>
+  <p>Try EEE in Contains letters to see both groups. To compare words with other letters before the final E, open the <a href="/5-letter-words-ending-in-e/">final E list</a>. For another length, use the <a href="/word-finder/">Word Finder</a>.</p>
 </FiveLetterCollection>
