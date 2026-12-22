@@ -1,28 +1,21 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
 import { fiveLetterWords } from "../lib/five-letter-words.server";
-const words = await fiveLetterWords("", { ends: "E" });
+
+const words = await fiveLetterWords("????E");
+const repeated = await fiveLetterWords("????E", { contains: "EE" });
+const together = await fiveLetterWords("????E", { sequence: "EE" });
+const endingEE = await fiveLetterWords("???EE");
+const exactlyTwo = repeated.filter(word => [...word].filter(letter => letter === "e").length === 2);
+const secondA = await fiveLetterWords("?A??E");
+const thirdA = await fiveLetterWords("??A?E");
+const oneVowel = await fiveLetterWords("????E", { vowels: 1 });
 const questions = [
-  [
-    "What are some five-letter words ending in E?",
-    "ABOVE, APPLE, BRAVE, CRANE, HOUSE, and STONE are examples. The full alphabetical list includes every matching entry from our dictionary.",
-  ],
-  [
-    "How do I find five-letter words with A in the middle and E at the end?",
-    "Enter ??A?E as the pattern and leave E in Ends with. The middle letter is the third of five positions. Matches include BLAME, BRAVE, CRANE, GRACE, and SHAPE.",
-  ],
-  [
-    "How do I require two copies of E?",
-    "Enter EE in Contains letters while keeping E in Ends with. The ending E counts as one of those copies. EERIE, GEESE, and THESE are examples with at least two Es.",
-  ],
-  [
-    "Which five-letter words end in EE?",
-    "AGREE, EMCEE, and THREE have E in both final positions. Put EE in Ends with or use ???EE as the pattern. Contains letters EE instead allows two Es anywhere, so it can also match EERIE, GEESE, and THESE, which do not end in EE.",
-  ],
-  [
-    "Does E at the end always mean a silent E?",
-    "No. This list filters spelling rather than pronunciation. Many entries, such as STONE, have a silent final E, while words such as AGAVE and some borrowed or regional words follow different pronunciation patterns.",
-  ],
+  ["How many five-letter words end in E and have exactly two Es?", `There are ${exactlyTwo.length} here. EAGLE and THREE qualify. The Contains letters field sets a minimum, so EE also returns words with a third E, such as GEESE.`],
+  ["Which words end in E with no other vowels?", `RHYME, STYLE and THYME are among ${oneVowel.length} matches with just one vowel letter. Set Vowel count to 1 and choose Total occurrences. This counts A, E, I, O and U, leaving Y available.`],
+  ["Can a final E be pronounced?", "Yes. Compare the silent E in STONE with the final vowel sound in AGAVE. Use the spelling for letter clues and check the pronunciation separately for a rhyme."],
+  ["What if the last E is green and another E is gray?", "If only one E in that guess is green and all its other Es are gray, the answer has exactly one E. Keep the final E. Excluding E everywhere would also remove the green one."],
 ] as const;
 ---
 
@@ -30,77 +23,21 @@ const questions = [
   title={`${words.length.toLocaleString("en")} Five-Letter Words Ending in E | WordNifty`}
   description="Find words ending in E, from APPLE to STONE. Narrow the list to EE, LE or SE endings, add a beginning or use ??A?E for a middle A."
   heading="5 Letter Words Ending in E"
-  introduction="Know the last letter is E? Browse examples such as APPLE, BRAVE, and CRANE, or combine that ending with the letters and positions you already know."
+  introduction={`Of ${words.length.toLocaleString("en")} five-letter words ending in E, ${repeated.length} have at least two Es. Only ${endingEE.length} end in EE. Compare EAGLE, GEESE and THREE to see where the extra E goes.`}
   ends="E"
-  examples={[
-    "ABOVE",
-    "APPLE",
-    "BRAVE",
-    "CRANE",
-    "GRACE",
-    "HOUSE",
-    "SHAPE",
-    "STONE",
-  ]}
+  examples={["EAGLE", "GEESE", "THREE", "HOUSE", "HASTE", "TABLE", "CRANE", "STYLE"]}
   questions={questions}
 >
-  <h2>Work backward from the final E</h2>
-  <p>
-    E is already entered in Ends with. You can leave the pattern blank, or use
-    ????E to show the same ending as a five-position pattern. Known letters can
-    go in any of the first four positions.
-  </p>
+  <h2>Three ways to search for a second E</h2>
+  <p>Keep E in Ends with and try each clue separately. The same two letters in different fields give three different lists.</p>
   <ul>
-    <li>
-      <strong>???EE</strong> fixes both final letters as E. AGREE, EMCEE, and
-      THREE fit. Choose Ends in EE above to load this pattern and edit the
-      remaining positions.
-    </li>
-    <li>
-      <strong>??A?E</strong> puts A in the middle and E at the end. Examples include
-      BRAVE, CRANE, GRACE, and SHAPE.
-    </li>
-    <li>
-      <strong>E???E</strong> matches EAGLE, ERASE and ELITE. If the final letter
-      is uncertain, try <a href="/5-letter-words-starting-with-e/">words starting with E</a>.
-    </li>
-    <li>
-      <strong>Starts with ST</strong> narrows the list to the consecutive opening
-      ST. STAGE, STAKE, STALE, STARE, STATE, and STONE are examples.
-    </li>
-    <li>
-      <strong>Contains letters EE</strong> requires at least two Es anywhere in the
-      word. The final E is included in that total. EERIE, GEESE, and THESE meet
-      that requirement but do not end in EE.
-    </li>
+    <li><strong>Contains letters EE</strong> gives {repeated.length} words. EAGLE qualifies with an E at each end. For a known <a href="/5-letter-words-starting-with-e/">initial E</a> as well, use E???E.</li>
+    <li><strong>Contains sequence EE</strong> gives {together.length}. In GEESE the pair sits in the middle, followed by S and a final E.</li>
+    <li><strong>Ends with EE</strong> narrows the list to <a href="/5-letter-words-ending-in-ee/">{endingEE.length} double-E endings</a>. THREE and AGREE even share the last three letters.</li>
   </ul>
-  <p>
-    To browse just the consecutive double-E ending, open the complete
-    {" "}<a href="/5-letter-words-ending-in-ee/">five-letter words ending in EE</a>{" "}
-    list. Its finder starts with both final positions fixed as E.
-  </p>
-  <p>
-    If L is immediately before the final E, use the
-    {" "}<a href="/5-letter-words-ending-in-le/">five-letter LE collection</a>.
-    It keeps both final positions fixed and lets you add A first, A second,
-    or an ALE ending.
-  </p>
-  <p>
-    For other word lengths, use the <a href="/word-finder/">Word Finder</a> and
-    enter E or EE in Ends with. This page’s alphabetical list stays fixed at
-    five-letter words ending in E.
-  </p>
-  <p>
-    If the first letter is also known to be S, browse
-    {" "}<a href="/5-letter-words-starting-with-s-and-ending-with-e/">five-letter words starting with S and ending with E</a>{" "}
-    with both ends already filled in.
-  </p>
-  <p>
-    A gray E beside a green E can mean that only one copy is allowed. For that
-    kind of repeated-letter feedback, use the <a
-      href="/five-letter-word-helper/">Five-Letter Word Helper</a
-    > to apply the complete guess history.
-  </p>
-  <p>If T comes immediately before E, browse <a href="/5-letter-words-ending-in-te/">words ending in TE</a> by the letter before that pair, as in PLATE, WHITE and FLUTE.</p>
-  <p>For an S right before the E, try <a href="/5-letter-words-ending-in-se/">SE endings</a>. You can also start with a known first letter and load E last on the <a href="/5-letter-words-starting-with-d/">D</a> or <a href="/5-letter-words-starting-with-g/">G</a> page.</p>
+  <GuidePatterns patterns={["E???E", "?EE?E", "??REE"]} />
+  <h2>Where does A go before the final E?</h2>
+  <p>A in the second square gives <strong>{secondA.length} matches for ?A??E</strong>, including TABLE and HASTE. Move A to the middle and <strong>??A?E</strong> gives {thirdA.length}, including CRANE and GRACE.</p>
+  <p>Look at the fourth square next. TABLE belongs with <a href="/5-letter-words-ending-in-le/">LE endings</a>, HOUSE with <a href="/5-letter-words-ending-in-se/">SE endings</a> and HASTE with <a href="/5-letter-words-ending-in-te/">TE endings</a>.</p>
+  <p>With a first letter in hand, try <a href="/5-letter-words-starting-with-s-and-ending-with-e/">S???E</a> or add E last to the <a href="/5-letter-words-starting-with-d/">D</a> or <a href="/5-letter-words-starting-with-g/">G</a> list. The <a href="/five-letter-word-helper/">color helper</a> can check repeated Es across guesses. For another word length, use the <a href="/word-finder/">Word Finder</a>.</p>
 </FiveLetterCollection>

@@ -1,30 +1,17 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const sto = await fiveLetterWords("STO??");
+const stor = await fiveLetterWords("STOR?");
+const lastE = await fiveLetterWords("ST??E");
+const distinct = await fiveLetterWords("ST??E", { unique: true });
 const questions = [
-  [
-    "What are some five-letter words starting with ST?",
-    "STACK, STAND, STICK, STONE, STORE, and STRIP begin with consecutive S and T. Use the complete word list or add more clues to reduce the matches.",
-  ],
-  [
-    "Is starting with ST the same as containing S and T?",
-    "No. Starts with ST fixes S first and T second. Contains sequence ST keeps them together but allows another position, as in PASTE. Contains letters ST allows them separately, as in SATIN. Use Word Finder if ST is not at the beginning.",
-  ],
-  [
-    "Can I browse STA, STI, or STR words?",
-    "Yes. Choose one of the examples to replace the current clues, or put STA, STI, or STR in Starts with. Word length stays at five. The full alphabetical list is grouped by the first three letters, including STA, STE, STI, STO, STR, STU, and STY.",
-  ],
-  [
-    "How do I find five-letter words starting with ST and ending in E?",
-    "Use ST??E as the pattern, with ST in Starts with and E in Ends with. STAGE, STONE, and STORE fit. Each question mark stands for one unknown letter; edit either position when you learn another clue.",
-  ],
-  [
-    "What if ST is at the end instead?",
-    "Use Word Finder and enter ST in Ends with. This page’s full list is for ST at the beginning, so it is a different task. For all five-letter words starting with S, use the broader S collection.",
-  ],
-  [
-    "Does a match mean the word is valid in my game?",
-    "No. Our general English dictionary includes regional spellings, inflections, and uncommon entries. Check your game’s accepted dictionary. Common first helps order results but does not turn them into an official game list.",
-  ],
+  ["What five-letter words start with ST and end in E?", `ST??E gives ${lastE.length} matches, including STAGE, STILE and STOVE. With No repeated letters, ${distinct.length} remain. STATE loses its place because T appears twice.`],
+  ["Which ST words have R as the third letter?", "STRAP, STRIP and STRUM all fit STR??. For “play a guitar,” try STRUM. If R could also be fourth, use Contains letters R to keep words like STORM."],
+  ["Can an ST word end in another T?", "Yes. START, STILT and STOUT fit ST??T. Keep repeats available because the opening ST already uses a T."],
+  ["How do I search for S and T in other positions?", "Clear Starts with. Enter ST in Ends with for a word like COAST, or in Contains sequence for an adjacent pair anywhere, as in PASTE. Contains letters also allows a gap, as in SATIN."],
 ] as const;
 ---
 
@@ -32,47 +19,20 @@ const questions = [
   title="5 Letter Words Starting with ST — Word List & Finder | WordNifty"
   description="Find five-letter words starting with ST, such as STACK, STICK, and STONE. Browse by the third letter, load STA or STI examples, and add your other clues."
   heading="5 Letter Words Starting with ST"
-  introduction="Keep S first and T second, then work on the three remaining positions. Browse words such as STACK, STICK, and STONE, or add a longer opening, an ending, or excluded letters."
+  introduction="STACK, STICK, STOCK and STUCK are the four matches for ST?CK. If the puzzle gives you ST and a final K, check whether C belongs just before it."
   starts="ST"
-  examples={["STACK", "STAND", "STICK", "STONE", "STORE", "STRIP"]}
+  examples={["STACK", "STICK", "STOCK", "STUCK", "STAMP", "STOMP", "STUMP", "STORK"]}
   questions={questions}
 >
-  <h2>Choose the next letter after ST</h2>
-  <p>
-    Starts with is already set to ST. The five-position pattern
-    {" "}<strong>ST???</strong> leaves three unknown letters. In the full list below,
-    open a three-letter group such as STA, STI, or STR to browse that opening.
-  </p>
+  <h2>Which vowel fits between ST and CK?</h2>
+  <p>A <strong>STACK</strong> of books forms a pile. A small branch is a <strong>STICK</strong>. A shop keeps goods in <strong>STOCK</strong>, and a jammed door is <strong>STUCK</strong>. Each has five different letters, so a no-repeats clue leaves all four in play.</p>
+  <p>The same trick works with <strong>ST?MP</strong>. A letter in the mail may need a STAMP. To walk heavily is to STOMP. The part of a tree left after cutting is a STUMP.</p>
+  <GuidePatterns patterns={["ST?CK", "ST?MP", "STOR?"]} />
+  <h2>From STO to one last square</h2>
+  <p>The STO group has {sto.length} words. Adding R fourth reduces it to {stor.length}. For <strong>STOR?</strong>, the last letter depends on the definition.</p>
   <ul>
-    <li>
-      <strong>STA??</strong> fixes A third. STACK, STAGE, and START fit. The
-      Starts with STA example loads the same beginning without requiring a
-      pattern.
-    </li>
-    <li>
-      <strong>STI??</strong> fixes I third. STICK, STILL, and STING fit. A longer
-      prefix always stays consecutive at the beginning.
-    </li>
-    <li>
-      <strong>STR??</strong> fixes R third. STRAP, STRIP, and STRUM fit. Add an
-      ending when another letter is known; all clues apply together.
-    </li>
-    <li>
-      <strong>ST??E</strong> keeps ST first and E last. STAGE, STONE, and STORE
-      fit without fixing either letter between the opening and ending.
-    </li>
+    <li>A shop gives STORE. A long-legged bird gives STORK.</li>
+    <li>Thunder suggests STORM. A tale suggests STORY.</li>
   </ul>
-  <h2>Keep the beginning separate from other positions</h2>
-  <p>
-    A search for words ending in ST asks for different positions. PASTE
-    contains consecutive ST away from the beginning, while SATIN contains S
-    and T separately. To search those conditions or another word length,
-    use the <a href="/word-finder/">Word Finder</a>.
-  </p>
-  <p>
-    If only the first S is known, browse
-    {" "}<a href="/5-letter-words-starting-with-s/">five-letter words starting with S</a>.
-    Here, Reset filters returns to the original ST beginning and five-letter
-    length. The alphabetical list below always shows that complete starting set.
-  </p>
+  <p>For an open clue like st---, try <strong>STA</strong> for STAIN or STAIR and <strong>STI</strong> for STING or STINT. If the T could move, compare <a href="/5-letter-words-starting-with-s/">other S words</a> or keep <a href="/5-letter-words-starting-with-s-and-ending-with-e/">S first and E last</a>. For a longer word, use the <a href="/word-finder/">Word Finder</a>.</p>
 </FiveLetterCollection>

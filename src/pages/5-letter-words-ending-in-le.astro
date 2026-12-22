@@ -1,12 +1,20 @@
 ---
 import FiveLetterCollection from "../layouts/FiveLetterCollection.astro";
+import GuidePatterns from "../components/GuidePatterns.astro";
+import { fiveLetterWords } from "../lib/five-letter-words.server";
+
+const initialA = await fiveLetterWords("A??LE");
+const secondA = await fiveLetterWords("?A?LE");
+const thirdA = await fiveLetterWords("??ALE");
+const withA = await fiveLetterWords("???LE", { contains: "A" });
+const overlap = await fiveLetterWords("???LE", { contains: "AA" });
+const onlyE = await fiveLetterWords("???LE", { vowels: 1 });
+const distinctVowel = await fiveLetterWords("???LE", { vowels: 1, vowelMode: "distinct" });
 const questions = [
-  ["What are some five-letter words ending in LE?", "AGILE, AMPLE, APPLE, CABLE, SMILE, and TABLE have L fourth and E fifth. The complete list includes every matching entry in our general English dictionary."],
-  ["Do L E and LE mean the same ending?", "Yes, when the clue specifies the final two letters. Enter LE without spaces in Ends with, or use ???LE as the five-position pattern. A clue that only says the word contains L and E does not fix their positions."],
-  ["How do I require A in the second position?", "Use ?A?LE as the pattern. CABLE, FABLE, and TABLE fit. A is second, L fourth, and E fifth; the first and third positions remain unknown. This is different from requiring A first."],
-  ["Which words start with A and end in LE?", "AGILE, AMBLE, and APPLE fit. Choose A first, LE last or use A??LE with A in Starts with and LE in Ends with. Only the second and third letters remain unknown."],
-  ["Does an ALE or LEAT ending belong in this list?", "ALE ends in LE, so SCALE, SHALE, and STALE belong here. LEAT ends in AT, and LET ends in ET; neither ending satisfies final LE. Keeping the last two positions fixed avoids mixing these different clues."],
-  ["Are these all official game words?", "No. Our general English dictionary includes regional spellings, inflections, and uncommon entries. Check your game’s accepted dictionary. Common first changes result order without certifying that a game accepts a word."],
+  ["Which five-letter words end in LE with no other vowels?", `Counting A, E, I, O and U, the words with just one vowel occurrence are ${onlyE.map(word => word.toUpperCase()).join(", ")}. To allow extra Es, set Vowel count to 1 and choose Different letters. That gives ${distinctVowel.length} matches, including BELLE.`],
+  ["What words end in ABLE?", "CABLE, FABLE, GABLE and TABLE fit ?ABLE. A story with a moral suggests FABLE. The triangular part of a wall under a pitched roof suggests GABLE."],
+  ["Where can I find an LE word with two Ls?", "Enter LL in Contains letters with LE still at the end. LADLE has its Ls apart. BELLE puts them together, so it also fits ??LLE."],
+  ["Does the ending LE always make a separate syllable?", "No. TABLE has two syllables, while SMILE and AISLE have one each. For a spoken clue, say the word aloud before deciding."],
 ] as const;
 ---
 
@@ -14,35 +22,21 @@ const questions = [
   title="5 Letter Words Ending in LE — Word List & Finder | WordNifty"
   description="Find five-letter words ending in LE. Explore ALE endings, put A first or second, and use known letters to narrow the complete list of matching words."
   heading="5 Letter Words Ending in LE"
-  introduction="Keep L fourth and E fifth, then work on the three letters before them. Start with AGILE, APPLE, or TABLE and add the positions or letters your puzzle has already revealed."
+  introduction={`With A first, ${initialA.length} words end in LE, including AISLE and APPLE. Put A second and you get ${secondA.length}, including CABLE and TABLE. What if you only know there’s an A somewhere?`}
   ends="LE"
-  examples={["AGILE", "AMPLE", "APPLE", "CABLE", "SMILE", "TABLE"]}
+  examples={["AISLE", "APPLE", "AMPLE", "CABLE", "TABLE", "WHALE", "MAPLE", "STYLE"]}
   questions={questions}
 >
-  <h2>Place the next known letter around the LE ending</h2>
-  <p>
-    LE is already entered in Ends with. The equivalent pattern is
-    {" "}<strong>???LE</strong>: three unknown letters followed by L and E.
-    A clue written with spaces as “L E” still describes those two consecutive
-    final positions. Enter LE without spaces in the ending field.
-  </p>
+  <h2>Why do three groups add up to one extra word?</h2>
+  <p>Keep LE at the end and enter A in Contains letters. There are <strong>{withA.length} different words</strong>. Try placing A in each open square to see how the groups overlap.</p>
   <ul>
-    <li><strong>??ALE</strong> puts A third as well as LE last. SCALE, SHALE, and STALE fit. Choose Ends in ALE to load this longer ending.</li>
-    <li><strong>?A?LE</strong> fixes A second. CABLE, FABLE, and TABLE fit, while the first and third letters remain open.</li>
-    <li><strong>A??LE</strong> fixes A first instead. AGILE, AMBLE, and APPLE fit; this is a different clue from A in the second position.</li>
+    <li><strong>A??LE</strong> gives {initialA.length}. An AISLE is a passage between rows. An AMBLE is a leisurely walk.</li>
+    <li><strong>?A?LE</strong> gives {secondA.length}. Think MAPLE for a tree or LADLE for a soup spoon.</li>
+    <li><strong>??ALE</strong> gives {thirdA.length}. A WHALE is a marine mammal. STALE describes bread that has lost its freshness.</li>
   </ul>
-  <h2>Keep LE at the end rather than anywhere in the word</h2>
-  <p>
-    BLEAT has consecutive LE inside the word, but its final letters are AT.
-    It does not belong in the LE-ending set. Contains letters LE also allows
-    the two letters separately, as in LEARN. For those other positions or
-    word lengths, use the <a href="/word-finder/">Word Finder</a>.
-  </p>
-  <p>
-    Every LE-ending word also ends in E. To relax the known L, browse
-    {" "}<a href="/5-letter-words-ending-in-e/">five-letter words ending in E</a>.
-    Here, Reset filters restores both final letters and the five-letter length;
-    the full alphabetical list always shows that complete LE set.
-  </p>
-  <p>For the reversed final pair, use the <a href="/5-letter-words-ending-in-el/">EL-ending list</a>. BAGEL ends in EL, while TABLE ends in LE; the order of the last two letters matters.</p>
+  <p>Those counts add up to {initialA.length + secondA.length + thirdA.length}. The extra match is <strong>{overlap.join(", ").toUpperCase()}</strong>, which has A in both the first and third squares.</p>
+  <GuidePatterns patterns={["?A?LE", "??ALE", "A?PLE"]} />
+  <h2>APPLE or AMPLE?</h2>
+  <p>With P in the middle, <strong>A?PLE</strong> gives two choices. A fruit needs another P. For “more than enough,” put M in the gap. Type A?PLE in the finder and turn on <strong>No repeated letters</strong>. Only AMPLE remains.</p>
+  <p>For the reverse order, see <a href="/5-letter-words-ending-in-el/">EL endings</a>. If L could move, try <a href="/5-letter-words-ending-in-e/">all final E words</a>. For a pair inside the word, as in BLEAT, put LE in Contains sequence in the <a href="/word-finder/">Word Finder</a>.</p>
 </FiveLetterCollection>

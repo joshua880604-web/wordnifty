@@ -3,6 +3,12 @@ import { test, expect } from "@playwright/test";
 test.use({ viewport: { width: 360, height: 760 }, reducedMotion: "reduce" });
 
 const guides = [
+  ["starting-with-sh", ["SH??E", "SH?RE", "SH?NE"]],
+  ["starting-with-st", ["ST?CK", "ST?MP", "STOR?"]],
+  ["ending-in-e", ["E???E", "?EE?E", "??REE"]],
+  ["ending-in-le", ["?A?LE", "??ALE", "A?PLE"]],
+  ["starting-with-c", ["C?A?E", "CRA?E", "C???C"]],
+  ["starting-with-a", ["A?A?E", "A???A", "AN??E"]],
   ["ending-in-al", ["??TAL", "??NAL", "PE?AL"]],
   ["ending-in-el", ["?A?EL", "??EEL", "?EVEL"]],
   ["ending-in-ly", ["?A?LY", "DA?LY", "DO?LY"]],
